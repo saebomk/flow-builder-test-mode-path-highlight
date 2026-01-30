@@ -2,7 +2,7 @@
 
 Automation UX Prototype built with Lightning Web Runtime (LWR) and Lightning Base Components.
 
-## What's In
+## What's Inside
 
 - Automation Home Blueprint
 - Flow Builder Blueprint
