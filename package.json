@@ -21,6 +21,9 @@
     "lwc": "latest",
     "lwr": "0.18.1"
   },
+  "overrides": {
+    "typescript": "4.9.5"
+  },
   "engines": {
     "node": ">=18.0.0"
   },
