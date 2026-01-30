@@ -3,7 +3,6 @@ __lwr_cache__
 dist
 site
 
-.vscode
 .DS_Store
 
 .env
