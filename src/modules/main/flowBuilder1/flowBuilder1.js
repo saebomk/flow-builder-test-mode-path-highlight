@@ -1,4 +1,4 @@
-import { LightningElement } from 'lwc';
+import { LightningElement, track } from 'lwc';
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2;
@@ -22,6 +22,15 @@ export default class FlowBuilder1 extends LightningElement {
   panStartY = 0;
   scrollStartX = 0;
   scrollStartY = 0;
+
+  // Add element menu state
+  @track showAddElementMenu = false;
+  @track addElementMenuPosition = { top: 0, left: 0 };
+  @track activeConnectorId = null;
+  
+  // Panel state
+  @track showSendToFlowPanel = false;
+  
 
   get flowNameWithVersion() {
     return `${this.flowName} - V1`;
@@ -191,6 +200,64 @@ export default class FlowBuilder1 extends LightningElement {
     }));
   }
 
+  handleAddElementClick(event) {
+    event.stopPropagation();
+    const button = event.currentTarget;
+    const connectorId = button.dataset.connectorId;
+    const rect = button.getBoundingClientRect();
+    
+    // Position menu below and centered on the button
+    this.addElementMenuPosition = {
+      top: rect.bottom + 8,
+      left: rect.left + (rect.width / 2) - 100
+    };
+    this.activeConnectorId = connectorId;
+    this.showAddElementMenu = true;
+  }
+
+  handleCloseButtonClick(event) {
+    event.stopPropagation();
+    this.showAddElementMenu = false;
+    this.activeConnectorId = null;
+  }
+
+  isConnectorActive(connectorId) {
+    return this.activeConnectorId === connectorId;
+  }
+
+  handleAddElementSelect(event) {
+    const selectedValue = event.detail.value;
+    console.log('Add element selected:', selectedValue);
+    this.showAddElementMenu = false;
+    this.activeConnectorId = null;
+    
+    // Handle specific element types
+    if (selectedValue === 'send-to-flow') {
+      this.selectedElement = null; // Close element details panel
+      this.showSendToFlowPanel = true;
+    }
+    // TODO: Implement element creation logic for other types
+  }
+  
+  handleSendToFlowPanelClose() {
+    this.showSendToFlowPanel = false;
+  }
+  
+  handleSendToFlowPanelSave(event) {
+    console.log('Send to flow saved:', event.detail);
+    this.showSendToFlowPanel = false;
+    // TODO: Add the send to flow element to the canvas
+  }
+
+  handleAddElementMenuClose() {
+    this.showAddElementMenu = false;
+    this.activeConnectorId = null;
+  }
+
+  get addElementMenuStyle() {
+    return `position: fixed; top: ${this.addElementMenuPosition.top}px; left: ${this.addElementMenuPosition.left}px; z-index: 10000;`;
+  }
+
   handleToolboxClick() {
     const panel = 'toolbox';
     if (this.activePanel === panel) {
@@ -223,6 +290,7 @@ export default class FlowBuilder1 extends LightningElement {
     if (!nodeId) return;
     const node = this.getAllElementNodes().find((n) => n.id === nodeId);
     if (node && !node.isEndElement) {
+      this.showSendToFlowPanel = false; // Close Send to Flow panel
       this.selectedElement = node;
       event.currentTarget?.focus?.();
     }
@@ -530,7 +598,7 @@ export default class FlowBuilder1 extends LightningElement {
     };
   }
 
-  processBranchCard(card, index) {
+  processBranchCard(card, index, branchId) {
     const iconClasses = {
       assignment: 'background-orange slds-icon-standard-assignment',
       end: 'background-red slds-icon_container_circle slds-icon-utility-stop'
@@ -541,6 +609,7 @@ export default class FlowBuilder1 extends LightningElement {
     if (this.selectedElement && card.id === this.selectedElement.id) {
       cardClass += ' is-active';
     }
+    const connectorId = `connector-${branchId}-card-${index}`;
     return {
       ...card,
       iconClass: `slds-icon_container ${iconClasses[card.type] || ''}`,
@@ -550,6 +619,8 @@ export default class FlowBuilder1 extends LightningElement {
       hasDescription: !!card.elementDescription,
       descriptionTooltip: card.elementDescription ? `${card.label} element description: ${card.elementDescription}` : '',
       showConnectorAbove: index > 0,
+      connectorId,
+      isConnectorActive: this.activeConnectorId === connectorId,
       incomingConnectionsLabel: incomingCount > 0 ? `+${incomingCount} connections` : '',
       tabIndex: card.isEndElement ? '-1' : '0'
     };
@@ -598,9 +669,12 @@ export default class FlowBuilder1 extends LightningElement {
       strokeColor,
       strokeWidth: '2'
     };
-    return nodes.map(node => {
+    return nodes.map((node, nodeIndex) => {
+      const connectorId = `connector-${node.id}`;
       const base = {
         ...node,
+        connectorId,
+        isConnectorActive: this.activeConnectorId === connectorId,
         showTotalRunsRow: node.showMetrics && this.isFlowActivated,
         iconClass: this.getIconClass(node),
         iconSize: this.getIconSize(node),
@@ -632,16 +706,22 @@ export default class FlowBuilder1 extends LightningElement {
           base.rightBranch.strokeColor = strokeColor;
           base.rightBranch.strokeWidth = strokeWidthBranch;
         }
+        const leftConnectorId = `connector-${node.id}-left`;
+        const rightConnectorId = `connector-${node.id}-right`;
         base.leftBranchStraightConnector = base.leftBranch ? {
           ...straightConnectorWithBadgeData,
-          connectorLabel: node.leftBranchLabel
+          connectorLabel: node.leftBranchLabel,
+          connectorId: leftConnectorId,
+          isConnectorActive: this.activeConnectorId === leftConnectorId
         } : null;
         base.rightBranchStraightConnector = base.rightBranch ? {
           ...straightConnectorWithBadgeData,
-          connectorLabel: node.rightBranchLabel
+          connectorLabel: node.rightBranchLabel,
+          connectorId: rightConnectorId,
+          isConnectorActive: this.activeConnectorId === rightConnectorId
         } : null;
-        base.leftBranchCards = (node.leftBranchCards || []).map((c, i) => this.processBranchCard(c, i));
-        base.rightBranchCards = (node.rightBranchCards || []).map((c, i) => this.processBranchCard(c, i));
+        base.leftBranchCards = (node.leftBranchCards || []).map((c, i) => this.processBranchCard(c, i, `${node.id}-left`));
+        base.rightBranchCards = (node.rightBranchCards || []).map((c, i) => this.processBranchCard(c, i, `${node.id}-right`));
       }
       return base;
     });

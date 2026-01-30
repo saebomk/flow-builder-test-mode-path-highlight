@@ -28,10 +28,40 @@ export default class MainHomeNavigation extends LightningElement {
       // Listen for browser back/forward navigation
       window.addEventListener('popstate', (event) => {
         this.currentPath = window.location.pathname;
-        if (event.state && event.state.tab) {
-          this.activeTab = event.state.tab;
+        
+        if (event.state) {
+          // Restore saved state
+          if (event.state.tab) {
+            // If navigating back to flowDetails but we don't have the flow detail data,
+            // redirect to the appropriate tab based on breadcrumb
+            if (event.state.tab === 'flowDetails' && !this.selectedFlowDetail) {
+              const breadcrumb = event.state.flowDetailBreadcrumb;
+              this.activeTab = breadcrumb === 'Orchestrations' ? 'orchestrations' : 'flows';
+            } else {
+              this.activeTab = event.state.tab;
+            }
+          } else {
+            this.setActiveTabFromPath(this.currentPath);
+          }
+          
+          // Restore currentView - use 'home' for regular tabs
+          if (event.state.currentView === 'flowBuilder1' || event.state.currentView === 'flowBuilder2') {
+            this.currentView = event.state.currentView;
+          } else {
+            this.currentView = 'home';
+          }
+          
+          // Clear flow detail when navigating back if we're not on flowDetails
+          if (this.activeTab !== 'flowDetails') {
+            this.selectedFlowDetail = null;
+            this.selectedFlowId = null;
+          }
         } else {
+          // No state, reset to defaults based on path
           this.setActiveTabFromPath(this.currentPath);
+          this.currentView = 'home';
+          this.selectedFlowDetail = null;
+          this.selectedFlowId = null;
         }
       });
     }
@@ -51,10 +81,26 @@ export default class MainHomeNavigation extends LightningElement {
     }
   }
 
-  navigateToTab(tab) {
+  navigateToTab(tab, flowDetailForHistory = null) {
     const path = this.tabPaths[tab] || '/';
+    // When navigating to a tab, ensure we're in the main home view
+    this.currentView = 'home';
+    
+    // Clear flow detail state when navigating away from flow details
+    if (tab !== 'flowDetails') {
+      this.selectedFlowDetail = null;
+      this.selectedFlowId = null;
+    }
+    
     if (typeof window !== 'undefined') {
-      window.history.pushState({ tab }, '', path);
+      // Only store serializable data in history state
+      const state = {
+        tab,
+        currentView: 'home',
+        flowDetailId: flowDetailForHistory?.id || null,
+        flowDetailBreadcrumb: flowDetailForHistory?.breadcrumbLabel || null
+      };
+      window.history.pushState(state, '', path);
       this.currentPath = path;
     }
     this.activeTab = tab;
@@ -138,6 +184,9 @@ export default class MainHomeNavigation extends LightningElement {
     event.preventDefault();
     const tab = event.currentTarget.dataset.tab;
     if (tab) {
+      // Reset flow builder state when clicking nav tabs
+      this.currentView = 'home';
+      this.selectedFlowId = null;
       this.navigateToTab(tab);
     }
   }
@@ -163,7 +212,7 @@ export default class MainHomeNavigation extends LightningElement {
     const flow = event.detail.flow;
     if (flow) {
       this.selectedFlowDetail = { ...flow, breadcrumbLabel: 'Flows' };
-      this.navigateToTab('flowDetails');
+      this.navigateToTab('flowDetails', this.selectedFlowDetail);
     }
   }
 
@@ -172,7 +221,7 @@ export default class MainHomeNavigation extends LightningElement {
     const flow = event.detail.flow;
     if (flow) {
       this.selectedFlowDetail = { ...flow, breadcrumbLabel: 'Flows' };
-      this.navigateToTab('flowDetails');
+      this.navigateToTab('flowDetails', this.selectedFlowDetail);
     }
   }
 
@@ -181,7 +230,7 @@ export default class MainHomeNavigation extends LightningElement {
     const orchestration = event.detail.orchestration;
     if (orchestration) {
       this.selectedFlowDetail = { ...orchestration, breadcrumbLabel: 'Orchestrations' };
-      this.navigateToTab('flowDetails');
+      this.navigateToTab('flowDetails', this.selectedFlowDetail);
     }
   }
 
@@ -199,12 +248,34 @@ export default class MainHomeNavigation extends LightningElement {
   // Handler for opening flow from Flow Details page
   handleFlowDetailsOpenFlow(event) {
     const flowId = event.detail?.flowId;
-    this.selectedFlowDetail = null;
+    const flowApiName = event.detail?.flowApiName;
     this.selectedFlowId = flowId;
+    
+    // Determine which flow builder to show
+    let newView = 'home';
     if (flowId === '1') {
-      this.currentView = 'flowBuilder1';
+      newView = 'flowBuilder1';
     } else if (flowId === '2') {
-      this.currentView = 'flowBuilder2';
+      newView = 'flowBuilder2';
     }
+    
+    // Create URL-friendly slug from API name
+    const flowSlug = flowApiName ? flowApiName.toLowerCase().replace(/_/g, '-') : `flow-${flowId}`;
+    
+    // Update URL with flow name and save complete state
+    if (typeof window !== 'undefined') {
+      const state = {
+        flowId,
+        flowApiName,
+        currentView: newView,
+        selectedFlowDetail: null,
+        tab: this.activeTab
+      };
+      window.history.pushState(state, '', `/${flowSlug}`);
+      this.currentPath = `/${flowSlug}`;
+    }
+    
+    this.selectedFlowDetail = null;
+    this.currentView = newView;
   }
 }

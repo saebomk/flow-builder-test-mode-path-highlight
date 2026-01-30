@@ -1,0 +1,93 @@
+<template>
+  <div class="menu-panel">
+    <!-- Fixed Header -->
+    <div class="menu-header-fixed">
+      <!-- Title -->
+      <h2 class="menu-title">Add Element</h2>
+      
+      <!-- Search Box -->
+      <div class="menu-search">
+        <lightning-input 
+          type="search" 
+          placeholder="Search..." 
+          variant="label-hidden"
+          label="Search elements"
+          value={searchTerm}
+          onchange={handleSearchChange}>
+        </lightning-input>
+      </div>
+    </div>
+    
+    <!-- Scrollable Content -->
+    <div class="menu-scrollable">
+      <!-- Group Item -->
+      <template if:true={groupItem}>
+        <div class="menu-item-container">
+          <button class="menu-item menu-item-with-icon" data-value={groupItem.value} onclick={handleItemClick}>
+            <span class="menu-item-icon">
+              <lightning-icon icon-name={groupItem.icon} size="small" alternative-text={groupItem.label}></lightning-icon>
+            </span>
+            <span class="menu-item-label">{groupItem.label}</span>
+            <template if:true={groupItem.showInfo}>
+              <span class="menu-item-info">
+                <lightning-icon icon-name="utility:info" size="xx-small" alternative-text="Info"></lightning-icon>
+              </span>
+            </template>
+          </button>
+        </div>
+      </template>
+      
+      <!-- Interaction Section -->
+      <template if:true={showInteractionSection}>
+        <div class="menu-section">
+          <div class="menu-section-header">Interaction</div>
+          <template for:each={interactionItems} for:item="item">
+            <button key={item.id} class="menu-item menu-item-with-icon" data-value={item.value} onclick={handleItemClick}>
+              <span class={item.iconClass}>
+                <lightning-icon icon-name={item.icon} size="small" alternative-text={item.label}></lightning-icon>
+              </span>
+              <span class="menu-item-label">{item.label}</span>
+            </button>
+          </template>
+        </div>
+      </template>
+      
+      <!-- Logic Section -->
+      <template if:true={showLogicSection}>
+        <div class="menu-section">
+          <div class="menu-section-header">Logic</div>
+          <template for:each={logicItems} for:item="item">
+            <button key={item.id} class="menu-item menu-item-with-icon" data-value={item.value} onclick={handleItemClick}>
+              <span class={item.iconClass}>
+                <lightning-icon icon-name={item.icon} size="small" alternative-text={item.label}></lightning-icon>
+              </span>
+              <span class="menu-item-label">{item.label}</span>
+            </button>
+          </template>
+        </div>
+      </template>
+      
+      <!-- Data Section -->
+      <template if:true={showDataSection}>
+        <div class="menu-section">
+          <div class="menu-section-header">Data</div>
+          <template for:each={dataItems} for:item="item">
+            <button key={item.id} class="menu-item menu-item-with-icon" data-value={item.value} onclick={handleItemClick}>
+              <span class={item.iconClass}>
+                <lightning-icon icon-name={item.icon} size="small" alternative-text={item.label}></lightning-icon>
+              </span>
+              <span class="menu-item-label">{item.label}</span>
+            </button>
+          </template>
+        </div>
+      </template>
+
+      <!-- No Results Message -->
+      <template if:true={noResults}>
+        <div class="no-results">
+          <p>No elements found</p>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>

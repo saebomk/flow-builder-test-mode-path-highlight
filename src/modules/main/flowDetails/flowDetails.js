@@ -24,7 +24,11 @@ export default class FlowDetails extends LightningElement {
 
   handleOpenFlow() {
     this.dispatchEvent(new CustomEvent('openflow', {
-      detail: { flowId: this.flowDetail?.id }
+      detail: { 
+        flowId: this.flowDetail?.id,
+        flowApiName: this.flowDetail?.apiName,
+        flowLabel: this.flowDetail?.label
+      }
     }));
   }
 

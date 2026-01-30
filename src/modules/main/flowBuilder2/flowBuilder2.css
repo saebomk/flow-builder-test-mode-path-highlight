@@ -726,3 +726,39 @@ main {
     stroke-width: var(--alc-connector-default-width) !important;
     fill: none !important;
 }
+
+/* Close button style - blue background with white X */
+.trigger-wrapper .connector-close {
+    background-color: var(--slds-g-color-brand-base-50, #0176d3);
+    border-color: var(--slds-g-color-neutral-base-100, #fff);
+    animation: rotateIn 0.3s ease-out;
+}
+
+@keyframes rotateIn {
+    from {
+        transform: rotate(-90deg);
+    }
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+.trigger-wrapper .connector-close:hover {
+    background-color: var(--slds-g-color-brand-base-40, #014486);
+}
+
+.trigger-wrapper .connector-close lightning-icon {
+    --sds-c-icon-color-foreground-default: var(--slds-g-color-neutral-base-100, #fff);
+    --slds-c-icon-color-foreground: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+/* Add Element Menu Inline */
+.add-element-menu-inline {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    margin-top: -4px;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 10;
+}

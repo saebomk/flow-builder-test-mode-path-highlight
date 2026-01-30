@@ -1,0 +1,64 @@
+<template>
+  <div class={panelClasses} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={panelHidden}>
+    <template if:true={element}>
+      <div class="slds-panel__header slds-panel__header_custom">
+        <div class="slds-media slds-media_center slds-has-flexi-truncate">
+          <div class="slds-media__figure">
+            <span class={iconClass}>
+              <lightning-icon icon-name={element.iconName} size={iconSize} variant="inverse" alternative-text={element.description}></lightning-icon>
+            </span>
+          </div>
+          <div class="slds-media__body slds-truncate">
+            <h2 id="element-panel-header-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={element.description}>
+              {element.description}
+            </h2>
+          </div>
+        </div>
+        <div class="slds-panel__header-actions">
+          <button 
+            class="slds-button slds-button_icon slds-button_icon-small slds-panel__close" 
+            title="Close Panel"
+            aria-label="Close Panel"
+            onclick={handleClose}>
+            <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close Panel"></lightning-icon>
+            <span class="slds-assistive-text">Close Panel</span>
+          </button>
+        </div>
+      </div>
+      <div class="slds-panel__body">
+        <div class="element-details-section slds-p-bottom_medium slds-m-bottom_medium">
+          <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+              <div class="slds-form-element">
+                <lightning-input
+                  label="Label"
+                  value={element.label}
+                  onchange={handleLabelChange}
+                  data-field="label">
+                </lightning-input>
+              </div>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+              <div class="slds-form-element">
+                <lightning-input
+                  label="API Name"
+                  value={element.apiName}
+                  onchange={handleApiNameChange}
+                  data-field="apiName">
+                </lightning-input>
+              </div>
+            </div>
+          </div>
+          <div class="slds-form-element">
+            <lightning-textarea
+              label="Description"
+              value={element.elementDescription}
+              onchange={handleDescriptionChange}
+              data-field="elementDescription">
+            </lightning-textarea>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

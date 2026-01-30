@@ -1,4 +1,4 @@
-import { LightningElement } from 'lwc';
+import { LightningElement, track } from 'lwc';
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2;
@@ -22,6 +22,15 @@ export default class FlowBuilder2 extends LightningElement {
   panStartY = 0;
   scrollStartX = 0;
   scrollStartY = 0;
+
+  // Add element menu state
+  @track showAddElementMenu = false;
+  @track addElementMenuPosition = { top: 0, left: 0 };
+  @track activeConnectorId = null;
+  
+  // Panel state
+  @track showSendToFlowPanel = false;
+  
 
   get flowNameWithVersion() {
     return `${this.flowName} - V1`;
@@ -251,6 +260,64 @@ export default class FlowBuilder2 extends LightningElement {
     }));
   }
 
+  handleAddElementClick(event) {
+    event.stopPropagation();
+    const button = event.currentTarget;
+    const connectorId = button.dataset.connectorId;
+    const rect = button.getBoundingClientRect();
+    
+    // Position menu below and centered on the button
+    this.addElementMenuPosition = {
+      top: rect.bottom + 8,
+      left: rect.left + (rect.width / 2) - 100
+    };
+    this.activeConnectorId = connectorId;
+    this.showAddElementMenu = true;
+  }
+
+  handleCloseButtonClick(event) {
+    event.stopPropagation();
+    this.showAddElementMenu = false;
+    this.activeConnectorId = null;
+  }
+
+  isConnectorActive(connectorId) {
+    return this.activeConnectorId === connectorId;
+  }
+
+  handleAddElementSelect(event) {
+    const selectedValue = event.detail.value;
+    console.log('Add element selected:', selectedValue);
+    this.showAddElementMenu = false;
+    this.activeConnectorId = null;
+    
+    // Handle specific element types
+    if (selectedValue === 'send-to-flow') {
+      this.selectedElement = null; // Close element details panel
+      this.showSendToFlowPanel = true;
+    }
+    // TODO: Implement element creation logic for other types
+  }
+  
+  handleSendToFlowPanelClose() {
+    this.showSendToFlowPanel = false;
+  }
+  
+  handleSendToFlowPanelSave(event) {
+    console.log('Send to flow saved:', event.detail);
+    this.showSendToFlowPanel = false;
+    // TODO: Add the send to flow element to the canvas
+  }
+
+  handleAddElementMenuClose() {
+    this.showAddElementMenu = false;
+    this.activeConnectorId = null;
+  }
+
+  get addElementMenuStyle() {
+    return `position: fixed; top: ${this.addElementMenuPosition.top}px; left: ${this.addElementMenuPosition.left}px; z-index: 10000;`;
+  }
+
   handleToolboxClick() {
     const panel = 'toolbox';
     if (this.activePanel === panel) {
@@ -283,6 +350,7 @@ export default class FlowBuilder2 extends LightningElement {
     if (!nodeId) return;
     const node = this.compoundNodes.find((n) => n.id === nodeId);
     if (node && !node.isEndElement) {
+      this.showSendToFlowPanel = false; // Close Send to Flow panel
       this.selectedElement = node;
       event.currentTarget?.focus?.();
     }
@@ -648,8 +716,11 @@ export default class FlowBuilder2 extends LightningElement {
       // Cards from "Loop on Contacts" (index 4) onwards are on a nested branch (left branch of "Contacts Found")
       // They need an additional offset to align with the nested branch's vertical line
       const isNestedBranch = index >= 4;
+      const connectorId = `connector-${node.id}`;
       const base = {
         ...node,
+        connectorId,
+        isConnectorActive: this.activeConnectorId === connectorId,
         showTotalRunsRow: this.status === 'Activated' && Boolean(node.showMetrics),
         /* When flow is not activated, hide the metric row with SLDS utility class */
         metricRowHideClass: this.status === 'Activated' ? '' : 'slds-hide',
@@ -694,6 +765,8 @@ export default class FlowBuilder2 extends LightningElement {
         const badgeExtraLength = 20;
         const cardBorderWidth = 1;
         const connectorWithBadgeHeight = (cardSpacing + badgeExtraLength) + (cardBorderWidth * 2);
+        const leftConnectorId = `connector-${node.id}-left`;
+        const rightConnectorId = `connector-${node.id}-right`;
         if (base.leftBranch) {
           base.leftBranchStraightConnector = {
             pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + badgeExtraLength + cardBorderWidth}`,
@@ -705,7 +778,9 @@ export default class FlowBuilder2 extends LightningElement {
             connectorClass: 'straight',
             connectorContainerStyle: `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
             strokeColor,
-            strokeWidth: '2'
+            strokeWidth: '2',
+            connectorId: leftConnectorId,
+            isConnectorActive: this.activeConnectorId === leftConnectorId
           };
         }
         if (base.rightBranch) {
@@ -719,7 +794,9 @@ export default class FlowBuilder2 extends LightningElement {
             connectorClass: 'straight',
             connectorContainerStyle: `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
             strokeColor,
-            strokeWidth: '2'
+            strokeWidth: '2',
+            connectorId: rightConnectorId,
+            isConnectorActive: this.activeConnectorId === rightConnectorId
           };
         }
       }
@@ -728,6 +805,7 @@ export default class FlowBuilder2 extends LightningElement {
         const badgeExtraLength = 20;
         const h = cardSpacing + badgeExtraLength; // For Each has badge
         const cardBorderWidth = 1;
+        const forEachConnectorId = `connector-${node.id}-foreach`;
         // For Each connector: center-aligned vertical line from bottom of loop card (72px with badge)
         base.forEachConnector = {
           pathData: `M 2, ${-cardBorderWidth} L 2, ${h + cardBorderWidth}`,
@@ -739,7 +817,9 @@ export default class FlowBuilder2 extends LightningElement {
           connectorClass: 'straight',
           connectorContainerStyle: `height: ${h + (cardBorderWidth * 2)}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
           strokeColor,
-          strokeWidth: '2'
+          strokeWidth: '2',
+          connectorId: forEachConnectorId,
+          isConnectorActive: this.activeConnectorId === forEachConnectorId
         };
         // After Last connector: matches production - path starts at left (touches Loop card), C-shape down right then back left to next card
         // Production path: M 2,2 L 2,18 A 16,16 → 18,34 L 176.5,34 A 16,16 → 192.5,50 L 192.5,rightVertEndY A 16,16 → 176.5,bottomHorizY L 18,bottomHorizY A 16,16 → 2,bottomLeftVertEnd L 2,pathEndY
@@ -777,6 +857,7 @@ export default class FlowBuilder2 extends LightningElement {
           const badgeLeft = W;
           const badgeTop = 120;
           
+          const afterLastConnectorId = `connector-${node.id}-afterlast`;
           base.afterLastBranch = {
             pathData,
             svgWidth,
@@ -789,7 +870,9 @@ export default class FlowBuilder2 extends LightningElement {
             strokeColor,
             strokeWidth: strokeWidthBranch,
             badgeStyle: `left: ${badgeLeft}px; top: ${badgeTop}px; transform: translate(-50%, -50%);`,
-            triggerStyle: `left: ${leftX - 2}px; top: ${(bottomLeftVertEnd + pathEndY) / 2 - 90}px; transform: translate(-50%, -50%);`
+            triggerStyle: `left: ${leftX - 2}px; top: ${(bottomLeftVertEnd + pathEndY) / 2 - 90}px; transform: translate(-50%, -50%);`,
+            connectorId: afterLastConnectorId,
+            isConnectorActive: this.activeConnectorId === afterLastConnectorId
           };
         }
       }
@@ -827,6 +910,7 @@ export default class FlowBuilder2 extends LightningElement {
           if (!base.loopBackPaths) {
             base.loopBackPaths = [];
           }
+          const loopBackConnectorId = `connector-${node.id}-loopback-${backNode.id}`;
           base.loopBackPaths.push({
             id: backNode.id,
             pathData,
@@ -837,7 +921,9 @@ export default class FlowBuilder2 extends LightningElement {
             connectorClass: 'loopBack',
             strokeColor,
             strokeWidth: strokeWidthBranch,
-            triggerStyle: `position: absolute; left: ${rightX - 2}px; top: ${bottomRightVertEnd - 16}px; transform: translate(-50%, -50%);`
+            triggerStyle: `position: absolute; left: ${rightX - 2}px; top: ${bottomRightVertEnd - 16}px; transform: translate(-50%, -50%);`,
+            connectorId: loopBackConnectorId,
+            isConnectorActive: this.activeConnectorId === loopBackConnectorId
           });
         });
       }

@@ -1,0 +1,70 @@
+/* Send to Flow Panel Styles - based on element-details-panel */
+:host {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    z-index: 200;
+    pointer-events: auto;
+}
+
+.element-details-panel {
+    height: 100%;
+    background-color: var(--slds-g-color-neutral-base-100, #fff);
+    display: flex;
+    flex-direction: column;
+}
+
+.element-details-panel.slds-panel_docked {
+    position: relative;
+}
+
+.slds-panel_docked {
+    display: block !important;
+    position: relative;
+    height: 100%;
+}
+
+.element-details-panel .slds-panel__header_custom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2);
+    flex-shrink: 0;
+}
+
+.element-details-panel .slds-panel__header_custom .slds-media {
+    flex: 1;
+    min-width: 0;
+}
+
+.slds-panel__body {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.element-details-section {
+    margin-inline: calc(var(--slds-g-spacing-3) * -1);
+    padding-inline: var(--slds-g-spacing-3);
+}
+
+/* Icon styling */
+.icon-blue {
+    background-color: var(--slds-g-color-palette-blue-20, #032d60);
+    border-radius: 4px;
+}
+
+.icon-blue lightning-icon {
+    --slds-c-icon-color-background: var(--slds-g-color-palette-blue-20, #032d60);
+}
+
+/* Footer */
+.slds-panel__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: var(--slds-g-spacing-3);
+    border-top: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+    flex-shrink: 0;
+}
