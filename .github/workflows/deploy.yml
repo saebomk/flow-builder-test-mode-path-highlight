@@ -35,7 +35,7 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build
+        run: npm run build:prod-compat
 
       - name: Upload preview artifact
         if: github.event_name == 'pull_request'
