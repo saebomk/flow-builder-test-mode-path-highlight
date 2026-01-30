@@ -367,6 +367,8 @@ main {
     --sds-c-icon-color-background: var(--slds-g-color-palette-teal-50);
     --slds-c-icon-color-background: var(--slds-g-color-palette-teal-50);
     --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
+    --slds-c-icon-radius-border: 9999px;
+    border-radius: 9999px;
 }
 
 .background-pink {
@@ -385,6 +387,8 @@ main {
     --sds-c-icon-color-background: var(--slds-g-color-palette-red-50);
     --slds-c-icon-color-background: var(--slds-g-color-palette-red-50);
     --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
+    --slds-c-icon-radius-border: 9999px;
+    border-radius: 9999px;
 }
 
 .text-container {
