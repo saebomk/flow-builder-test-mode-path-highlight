@@ -18,11 +18,6 @@
   ],
   "assets": [
     {
-      "alias": "favicon",
-      "dir": "$rootDir/src/assets/favicon.ico",
-      "urlPath": "/favicon.ico"
-    },
-    {
       "alias": "slds",
       "dir": "$rootDir/node_modules/@salesforce-ux/design-system/assets",
       "urlPath": "/public/slds"
