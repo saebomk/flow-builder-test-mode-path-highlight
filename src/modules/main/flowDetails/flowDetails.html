@@ -1,0 +1,174 @@
+<template>
+  <template if:true={flowDetail}>
+    <div class="flow-detail-view slds-grid slds-wrap">
+      <div class="slds-col slds-size_1-of-1">
+        <div class="slds-page-header slds-page-header_record-home flow-detail-header">
+          <div class="slds-grid slds-grid_align-spread slds-wrap">
+            <div class="slds-media slds-media_center slds-has-flexi-truncate">
+              <div class="slds-media__figure slds-m-right_small">
+                <div class="slds-avatar slds-avatar_large" style="background-color: #007eb1">
+                  <lightning-icon icon-name={flowIcon} alternative-text="Flow" size="medium"></lightning-icon>
+                </div>
+              </div>
+              <div class="slds-media__body">
+                <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
+                  <ol class="slds-list_horizontal">
+                    <li class="slds-breadcrumb__item">
+                      <a href="#" onclick={handleBack} class="slds-text-link_reset">{flowDetail.breadcrumbLabel}</a>
+                    </li>
+                  </ol>
+                </nav>
+                <h1 class="slds-page-header__title slds-m-right_small slds-align-middle slds-truncate" title={flowDetail.label}>{flowDetail.label}</h1>
+              </div>
+            </div>
+            <div class="slds-no-flex slds-grid slds-grid_vertical-align-center">
+              <ul class="slds-button-group-list" role="presentation">
+                <li class="slds-button-group-item">
+                  <lightning-button label="Open Flow" variant="neutral" onclick={handleOpenFlow} title="Open Flow"></lightning-button>
+                </li>
+                <li class="slds-button-group-item">
+                  <lightning-button label="Open Latest Version" variant="neutral" onclick={handleOpenLatestVersion} title="Open Latest Version"></lightning-button>
+                </li>
+                <li class="slds-button-group-item">
+                  <lightning-button-menu alternative-text="Show more actions" icon-name="utility:down" variant="border-filled"></lightning-button-menu>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="slds-grid slds-wrap slds-page-header__detail-row slds-m-top_small">
+            <div class="slds-page-header__detail-block slds-m-right_large">
+              <p class="slds-text-title slds-truncate" title="Type">Type</p>
+              <p class="slds-text-body_regular slds-truncate">{flowDetail.type}</p>
+            </div>
+            <div class="slds-page-header__detail-block slds-m-right_large">
+              <p class="slds-text-title slds-truncate" title="Associated Record">Associated Record</p>
+              <p class="slds-text-body_regular slds-truncate">{flowDetail.associatedRecord}</p>
+            </div>
+            <div class="slds-page-header__detail-block slds-m-right_large">
+              <p class="slds-text-title slds-truncate" title="Progress Status">Progress Status</p>
+              <p class="slds-text-body_regular slds-truncate">
+                <span class={badgeClass}>{flowDetail.status}</span>
+              </p>
+            </div>
+            <div class="slds-page-header__detail-block slds-m-right_large">
+              <p class="slds-text-title slds-truncate" title="Last Modified Date">Last Modified Date</p>
+              <p class="slds-text-body_regular slds-truncate">{flowDetail.lastModified}</p>
+            </div>
+            <div class="slds-page-header__detail-block">
+              <p class="slds-text-title slds-truncate" title="Flow Owner">Flow Owner</p>
+              <p class="slds-text-body_regular slds-truncate">{flowDetail.createdBy}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slds-col slds-size_1-of-1 slds-medium-size_8-of-12 slds-large-size_8-of-12">
+        <article class="slds-card slds-card_boundary slds-m-top_medium">
+          <div class="slds-tabs_card">
+            <lightning-tabset class="flow-detail-tabs">
+              <lightning-tab label="Details" title="Details">
+                <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+                  <div class="slds-form slds-form_stacked">
+                    <div class="slds-form-element slds-m-bottom_small">
+                      <label class="slds-form-element__label" for="flow-label">Flow Label</label>
+                      <div class="slds-form-element__control">
+                        <span class="slds-form-element__static">{flowDetail.label}</span>
+                      </div>
+                    </div>
+                    <div class="slds-form-element slds-m-bottom_small">
+                      <label class="slds-form-element__label" for="api-name">API Name</label>
+                      <div class="slds-form-element__control">
+                        <span class="slds-form-element__static">{flowDetail.apiName}</span>
+                      </div>
+                    </div>
+                    <div class="slds-form-element slds-m-bottom_small">
+                      <label class="slds-form-element__label" for="description">Description</label>
+                      <div class="slds-form-element__control">
+                        <span class="slds-form-element__static">{flowDetail.description}</span>
+                      </div>
+                    </div>
+                    <div class="slds-form-element slds-m-bottom_small">
+                      <label class="slds-form-element__label" for="flow-type">Flow Type</label>
+                      <div class="slds-form-element__control">
+                        <span class="slds-form-element__static">{flowDetail.flowType}</span>
+                      </div>
+                    </div>
+                    <div class="slds-form-element slds-m-bottom_small">
+                      <label class="slds-form-element__label" for="associated-record">Associated Record</label>
+                      <div class="slds-form-element__control">
+                        <span class="slds-form-element__static">{flowDetail.associatedRecord}</span>
+                      </div>
+                    </div>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                      <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element slds-m-bottom_small">
+                          <label class="slds-form-element__label" for="created-date">Created Date</label>
+                          <div class="slds-form-element__control">
+                            <span class="slds-form-element__static">{flowDetail.createdDate}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element slds-m-bottom_small">
+                          <label class="slds-form-element__label" for="created-by">Created By</label>
+                          <div class="slds-form-element__control">
+                            <span class="slds-form-element__static">{flowDetail.createdBy}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                      <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element slds-m-bottom_small">
+                          <label class="slds-form-element__label" for="last-modified-date">Last Modified Date</label>
+                          <div class="slds-form-element__control">
+                            <span class="slds-form-element__static">{flowDetail.lastModified}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element slds-m-bottom_small">
+                          <label class="slds-form-element__label" for="last-modified-by">Last Modified</label>
+                          <div class="slds-form-element__control">
+                            <span class="slds-form-element__static">{flowDetail.lastModifiedBy}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                      <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element slds-m-bottom_small">
+                          <label class="slds-form-element__label" for="subcategory">Subcategory</label>
+                          <div class="slds-form-element__control">
+                            <span class="slds-form-element__static">{flowDetail.subcategory}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element slds-m-bottom_small">
+                          <label class="slds-form-element__label" for="category">Category</label>
+                          <div class="slds-form-element__control">
+                            <span class="slds-form-element__static">{flowDetail.category}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </lightning-tab>
+              <lightning-tab label="Versions" title="Versions">
+                <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+                  <p class="slds-text-body_regular">Version history for this flow.</p>
+                </div>
+              </lightning-tab>
+              <lightning-tab label="Usage" title="Usage">
+                <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+                  <p class="slds-text-body_regular">Where this flow is used across the org.</p>
+                </div>
+              </lightning-tab>
+            </lightning-tabset>
+          </div>
+        </article>
+      </div>
+    </div>
+  </template>
+</template>

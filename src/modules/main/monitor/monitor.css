@@ -1,0 +1,53 @@
+/* Full-width, full-height table page */
+.table-page-full {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* Monitor tab: tabs_card + Flow Interviews table */
+.monitor-tabs.slds-tabs_card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+  overflow: hidden;
+  background-color: var(--sds-g-color-surface-1, #ffffff);
+}
+
+.monitor-tabs .slds-tabs_default {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.monitor-tabs .slds-tabs_default__content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.monitor-tabs .slds-tabs_default__content .slds-card {
+  border: none;
+  border-radius: 0;
+}
+
+/* Monitor Flow Interviews: container with border neutral 80 */
+.monitor-tabs .slds-tabs_default__content .monitor-flow-interviews-card {
+  border: 1px solid var(--slds-g-color-palette-neutral-80, var(--slds-g-color-neutral-base-1, #c9c9c9));
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+}
+
+/* Table Page Header Padding */
+.slds-card__header.slds-page-header {
+  padding: 0.5rem 0.75rem;
+}
+
+.slds-card__body_table {
+  padding: 0;
+}

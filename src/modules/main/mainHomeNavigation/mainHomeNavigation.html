@@ -1,0 +1,208 @@
+<template>
+  <template if:true={showFlowBuilder1}>
+    <main-flow-builder1 onnavigatetohome={handleNavigateToHome}></main-flow-builder1>
+  </template>
+  <template if:true={showFlowBuilder2}>
+    <main-flow-builder2 onnavigatetohome={handleNavigateToHome}></main-flow-builder2>
+  </template>
+  <template if:true={showHome}>
+    <div class="slds-template_default">
+    <div class="slds-template__container">
+      <!-- Global Header -->
+      <header id="oneHeader" class="slds-global-header_container slds-no-print">
+        <div class="slds-global-header slds-grid slds-grid_align-spread">
+          <div class="slds-global-header__item">
+            <div class="slds-global-header__logo">
+              <a href="#" class="slds-global-header__logo-link" title="Salesforce">
+                <img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20preserveAspectRatio='xMinYMid'%20viewBox='0%200%204000%202800'%3e%3cpath%20fill='%2300a1e0'%20d='m1666%20307a700%20700%200%20011123%20148%20866%20866%200%20011211%20795c1%20480-385%20870-861%20870a857%20857%200%2001-170-18%20630%20630%200%2001-825%20260%20719%20719%200%2001-1337-33%20671%20671%200%2001-805-659c0-250%20134-468%20333-584a776%20776%200%20011330-780'/%3e%3c/svg%3e" alt="Salesforce" class="salesforce-logo">
+                <span class="slds-assistive-text">Salesforce</span>
+              </a>
+            </div>
+          </div>
+          <div class="slds-global-header__item slds-global-header__item_search">
+            <div class="slds-grid slds-size_1-of-1 slds-grid--align-center">
+              <div class="slds-search">
+                <lightning-input
+                  type="search"
+                  label="Search"
+                  placeholder="Search..."
+                  variant="label-hidden"
+                  class="slds-search__input">
+                </lightning-input>
+              </div>
+            </div>
+          </div>
+          <div class="slds-global-header__item">
+            <ul class="slds-global-actions">
+              <li class="slds-global-actions__item">
+                <div class="slds-global-actions__favorites slds-dropdown-trigger slds-dropdown-trigger_click">
+                  <div class="slds-button-group">
+                    <button class="slds-button slds-button_icon slds-global-actions__favorites-action slds-button_icon slds-button_icon-border slds-button_icon-small" aria-pressed="false" title="Toggle Favorites">
+                      <lightning-icon icon-name="utility:favorite" size="x-small" alternative-text="Toggle Favorite"></lightning-icon>
+                      <span class="slds-assistive-text">Toggle Favorite</span>
+                    </button>
+                    <button class="slds-button slds-button_icon slds-global-actions__favorites-more slds-button_icon slds-button_icon-border slds-button_icon-small" title="View Favorites">
+                      <lightning-icon icon-name="utility:down" size="x-small" alternative-text="View Favorites"></lightning-icon>
+                      <span class="slds-assistive-text">View Favorites</span>
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li class="slds-global-actions__item">
+                <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
+                  <button class="slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-actions__task slds-global-actions__item-action" aria-haspopup="true" title="Global Actions">
+                    <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Global Actions"></lightning-icon>
+                    <span class="slds-assistive-text">Global Actions</span>
+                  </button>
+                </div>
+              </li>
+              <li class="slds-global-actions__item">
+                <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
+                  <button class="slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-actions__help slds-global-actions__item-action" aria-haspopup="true" title="Help and Training">
+                    <lightning-icon icon-name="utility:question" size="x-small" alternative-text="Help and Training"></lightning-icon>
+                    <span class="slds-assistive-text">Help and Training</span>
+                  </button>
+                </div>
+              </li>
+              <li class="slds-global-actions__item">
+                <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
+                  <button class="slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-actions__setup slds-global-actions__item-action" aria-haspopup="true" title="Setup">
+                    <lightning-icon icon-name="utility:setup" size="x-small" alternative-text="Setup"></lightning-icon>
+                    <span class="slds-assistive-text">Setup</span>
+                  </button>
+                </div>
+              </li>
+              <li class="slds-global-actions__item">
+                <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
+                  <button class="slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-actions__notifications slds-global-actions__item-action" title="no new notifications" aria-live="assertive" aria-atomic="true">
+                    <lightning-icon icon-name="utility:notification" size="x-small" alternative-text="no new notifications"></lightning-icon>
+                    <span class="slds-assistive-text">no new notifications</span>
+                  </button>
+                  <span aria-hidden="true" class="slds-notification-badge">0</span>
+                </div>
+              </li>
+              <li class="slds-global-actions__item">
+                <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
+                  <button class="slds-button slds-global-actions__avatar slds-global-actions__item-action" title="person name" aria-haspopup="true">
+                    <span class="slds-avatar slds-avatar_circle slds-avatar_medium" style="background-color: #1B96FF;">
+                      <abbr class="slds-avatar__initials" title="User">U</abbr>
+                    </span>
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- App Navigation -->
+      <div class="slds-context-bar">
+        <div class="slds-context-bar__primary">
+          <div class="slds-context-bar__item slds-no-hover">
+            <div class="appLauncher slds-context-bar__icon-action" role="navigation" aria-label="App">
+              <button aria-haspopup="dialog" class="slds-button slds-context-bar__button slds-icon-waffle_container" title="App Launcher">
+                <div class="slds-icon-waffle">
+                  <div class="slds-r1"></div>
+                  <div class="slds-r2"></div>
+                  <div class="slds-r3"></div>
+                  <div class="slds-r4"></div>
+                  <div class="slds-r5"></div>
+                  <div class="slds-r6"></div>
+                  <div class="slds-r7"></div>
+                  <div class="slds-r8"></div>
+                  <div class="slds-r9"></div>
+                  <span class="slds-assistive-text">App Launcher</span>
+                </div>
+              </button>
+            </div>
+            <h1 class="appName slds-context-bar__label-action slds-context-bar__app-name">
+              <span class="slds-truncate" title="Automation">Automation</span>
+            </h1>
+          </div>
+        </div>
+        <nav class="slds-context-bar__secondary" role="navigation" aria-label="Global">
+          <ul class="slds-grid slds-has-flexi-truncate" role="list">
+            <li class={homeTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Home" data-tab="home" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Home</span>
+              </a>
+            </li>
+            <li class={flowsTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Flows" data-tab="flows" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Flows</span>
+              </a>
+            </li>
+            <li class={orchestrationsTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Orchestrations" data-tab="orchestrations" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Orchestrations</span>
+              </a>
+            </li>
+            <li class={monitorTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Monitor" data-tab="monitor" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Monitor</span>
+              </a>
+            </li>
+            <li class={actionHubTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Action Hub" data-tab="actionHub" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Action Hub</span>
+              </a>
+            </li>
+            <li class={flowLogsTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Flow Logs" data-tab="flowLogs" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Flow Logs</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Main Content Area -->
+        <div class="slds-brand-band slds-brand-band_medium slds-brand-band_cover">
+          <div class="slds-template__container">
+          <div class={mainContentClass}>
+
+            <!-- Flow Details Page -->
+            <template if:true={isFlowDetailsPage}>
+              <main-flow-details
+                flow-detail={selectedFlowDetail}
+                onback={handleFlowDetailsBack}
+                onopenflow={handleFlowDetailsOpenFlow}>
+              </main-flow-details>
+            </template>
+
+            <!-- Flows Tab: All Flows page component -->
+            <template if:true={isFlowsTab}>
+              <main-flows onflowselect={handleAllFlowsFlowSelect} onnewflow={handleNewClick}></main-flows>
+            </template>
+
+            <!-- Orchestrations Tab: Orchestrations page component -->
+            <template if:true={isOrchestrationsTab}>
+              <main-orchestrations onorchestrationselect={handleOrchestrationSelect} onneworchestration={handleNewClick}></main-orchestrations>
+            </template>
+
+            <!-- Monitor Tab: Monitor page component -->
+            <template if:true={isMonitorTab}>
+              <main-monitor></main-monitor>
+            </template>
+
+            <!-- Action Hub Tab: Action Hub page component -->
+            <template if:true={isActionHubTab}>
+              <main-action-hub></main-action-hub>
+            </template>
+
+            <!-- Flow Logs Tab: Flow Logs page component -->
+            <template if:true={isFlowLogsTab}>
+              <main-flow-logs onnewflow={handleNewClick}></main-flow-logs>
+            </template>
+
+            <!-- Home Tab: Automation Home Page component -->
+            <template if:true={isHomeTab}>
+              <main-home onflowselect={handleHomePageFlowSelect} onnewflow={handleNewClick}></main-home>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </template>
+</template>

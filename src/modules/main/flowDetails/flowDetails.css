@@ -1,0 +1,13 @@
+/* Flow Detail View Styles */
+.flow-detail-view {
+  padding: var(--slds-g-spacing-4, 1rem);
+}
+
+.flow-detail-header {
+  background: var(--slds-g-color-neutral-base-95, #f3f3f3);
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+}
+
+.flow-detail-tabs {
+  --slds-c-tabs-list-sizing-border: none;
+}

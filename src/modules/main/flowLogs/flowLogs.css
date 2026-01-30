@@ -1,0 +1,15 @@
+/* Flow Logs card */
+.flow-logs-card {
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.slds-card__body_table {
+  padding: 0;
+}
+
+/* Table Page Header Padding */
+.slds-card__header.slds-page-header {
+  padding: 0.5rem 0.75rem;
+}

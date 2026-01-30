@@ -1,0 +1,47 @@
+/* Card Styles */
+.slds-card {
+  border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+  overflow: hidden;
+  background-color: var(--sds-g-color-surface-1, #ffffff);
+}
+
+.slds-card__body {
+  overflow: hidden;
+}
+
+/* Table Page Header Padding */
+.slds-card__header.slds-page-header {
+  padding: 0.5rem 0.75rem;
+}
+
+/* Table Page Header Label Text Alignment */
+.slds-card__header.slds-page-header .slds-grid.slds-wrap {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 0;
+  padding: 0;
+}
+
+.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child p {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+}
+
+.slds-card__body_table {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+}

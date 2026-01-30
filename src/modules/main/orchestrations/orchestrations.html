@@ -1,0 +1,87 @@
+<template>
+  <div class="table-page-full">
+    <article class="slds-card slds-card_full-height orchestrations-card">
+      <div class="slds-card__header slds-page-header">
+        <div class="slds-grid slds-grid_align-spread">
+          <div class="slds-media slds-media_center">
+            <div class="slds-media__figure slds-m-right_small">
+              <div class="slds-avatar slds-avatar_large" style="background-color: #007eb1">
+                <lightning-icon icon-name="standard:orchestrator" alternative-text="Orchestration" size="medium"></lightning-icon>
+              </div>
+            </div>
+            <div class="slds-media__body">
+              <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
+                <ol class="slds-list_horizontal">
+                  <li class="slds-breadcrumb__item">
+                    <span>Orchestrations</span>
+                  </li>
+                </ol>
+              </nav>
+              <h1 class="slds-page-header__title slds-truncate">All Orchestrations</h1>
+            </div>
+          </div>
+          <div class="slds-no-flex">
+            <ul class="slds-button-group">
+              <li class="slds-button-group-item">
+                <lightning-button label="New" variant="neutral" onclick={handleNewClick}></lightning-button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="slds-grid slds-wrap slds-m-top_small">
+          <div class="slds-col">
+            <p class="slds-text-body_small">
+              <span aria-live="polite" role="status">{statusText}</span>
+            </p>
+          </div>
+          <div class="slds-col slds-no-flex slds-grid slds-align-bottom">
+            <lightning-input 
+              type="search" 
+              label="Search this list"
+              placeholder="Search this list..." 
+              variant="label-hidden"
+              class="slds-m-left_large">
+            </lightning-input>
+            <div class="slds-button-group slds-m-left_xx-small">
+              <lightning-button-icon icon-name="utility:settings" variant="border-filled" alternative-text="List View Controls"></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:edit" variant="border-filled" alternative-text="Edit List"></lightning-button-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slds-card__body slds-card__body_table">
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="All Orchestrations">
+          <thead>
+            <tr class="slds-line-height_reset">
+              <th scope="col"><div class="slds-truncate" title="Orchestration Label">Orchestration Label</div></th>
+              <th scope="col"><div class="slds-truncate" title="Progress Status">Progress Status</div></th>
+              <th scope="col"><div class="slds-truncate" title="Type">Type</div></th>
+              <th scope="col" aria-sort="descending"><div class="slds-truncate" title="Last Modified Date">Last Modified Date</div></th>
+              <th scope="col"><div class="slds-truncate" title="Actions">Actions</div></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template iterator:it={orchestrations}>
+              <tr key={it.value.id} class="slds-hint-parent">
+                <th scope="row" data-label="Orchestration Label">
+                  <div class="slds-truncate">
+                    <a href="#" onclick={handleOrchestrationClick} data-orchestration-id={it.value.id} class="slds-text-link_reset">{it.value.label}</a>
+                  </div>
+                </th>
+                <td data-label="Progress Status">
+                  <span label={it.value.status} class={it.value.statusClass}>{it.value.status}</span>
+                </td>
+                <td data-label="Type"><div class="slds-truncate">{it.value.type}</div></td>
+                <td data-label="Last Modified Date"><div class="slds-truncate">{it.value.lastModified}</div></td>
+                <td data-label="Actions">
+                  <lightning-button-menu alternative-text="Show actions" icon-name="utility:down" variant="border-filled"></lightning-button-menu>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</template>

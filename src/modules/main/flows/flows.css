@@ -1,0 +1,59 @@
+/* Full-width, full-height table page */
+.table-page-full {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.table-page-full .slds-card_full-height {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.table-page-full .slds-card__body_table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+/* All Flows card: no border, no background */
+.all-flows-card {
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Table Page Header Padding */
+.slds-card__header.slds-page-header {
+  padding: 0.5rem 0.75rem;
+}
+
+/* Table Page Header Label Text Alignment */
+.slds-card__header.slds-page-header .slds-grid.slds-wrap {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 0;
+  padding: 0;
+}
+
+.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child p {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+}

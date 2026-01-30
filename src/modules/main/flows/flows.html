@@ -1,0 +1,68 @@
+<template>
+  <div class="table-page-full">
+    <article class="slds-card slds-card_full-height all-flows-card">
+      <div class="slds-card__header slds-page-header">
+        <div class="slds-grid slds-grid_align-spread">
+          <div class="slds-media slds-media_center">
+            <div class="slds-media__figure slds-m-right_small">
+              <div class="slds-avatar slds-avatar_large" style="background-color: #007eb1">
+                <lightning-icon icon-name="standard:flow" alternative-text="Flow" size="medium"></lightning-icon>
+              </div>
+            </div>
+            <div class="slds-media__body">
+              <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
+                <ol class="slds-list_horizontal">
+                  <li class="slds-breadcrumb__item">
+                    <span>Flows</span>
+                  </li>
+                </ol>
+              </nav>
+              <h1 class="slds-page-header__title slds-truncate">All Flows</h1>
+            </div>
+          </div>
+          <div class="slds-no-flex">
+            <ul class="slds-button-group">
+              <li class="slds-button-group-item">
+                <lightning-button label="New" variant="neutral" onclick={handleNewClick}></lightning-button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="slds-grid slds-wrap slds-m-top_small">
+          <div class="slds-col">
+            <p class="slds-text-body_small">
+              <span aria-live="polite" role="status">{statusText}</span>
+            </p>
+          </div>
+          <div class="slds-col slds-no-flex slds-grid slds-align-bottom">
+            <lightning-input 
+              type="search" 
+              label="Search this list"
+              placeholder="Search this list..." 
+              variant="label-hidden"
+              class="slds-m-left_large">
+            </lightning-input>
+            <div class="slds-button-group slds-m-left_xx-small">
+              <lightning-button-icon icon-name="utility:settings" variant="border-filled" alternative-text="List View Controls"></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:edit" variant="border-filled" alternative-text="Edit List"></lightning-button-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slds-card__body slds-card__body_table">
+        <lightning-datatable
+          key-field="id"
+          data={flows}
+          columns={columns}
+          hide-checkbox-column
+          sorted-by={sortedBy}
+          sorted-direction={sortedDirection}
+          default-sort-direction="desc"
+          onsort={handleSort}
+          onrowaction={handleRowAction}>
+        </lightning-datatable>
+      </div>
+    </article>
+  </div>
+</template>

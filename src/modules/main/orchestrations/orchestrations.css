@@ -1,0 +1,50 @@
+/* Full-width, full-height table page */
+.table-page-full {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.table-page-full .slds-card_full-height {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.table-page-full .slds-card__body_table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.table-page-full .slds-card__body_table .slds-table {
+  width: 100%;
+}
+
+/* Remove card border and background for full-page table view */
+.orchestrations-card {
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Remove padding from table body */
+.slds-card__body_table {
+  padding: 0;
+}
+
+/* Card Styles */
+.slds-card {
+  border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+  overflow: hidden;
+  background-color: var(--sds-g-color-surface-1, #ffffff);
+}
+
+/* Table Page Header Padding */
+.slds-card__header.slds-page-header {
+  padding: 0.5rem 0.75rem;
+}

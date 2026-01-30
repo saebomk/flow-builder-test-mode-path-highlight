@@ -1,0 +1,266 @@
+<template>
+  <!-- First Row: Recently Modified Flows -->
+  <div class="slds-grid slds-gutters slds-m-bottom_medium">
+    <div class="slds-col slds-size_1-of-1">
+      <article class="slds-card">
+        <div class="slds-card__header slds-page-header">
+          <div class="slds-grid slds-grid_align-spread">
+            <div class="slds-media slds-media_center">
+              <div class="slds-media__figure slds-m-right_small">
+                <div class="slds-avatar slds-avatar_large" style="background-color: #007eb1">
+                  <lightning-icon icon-name="standard:flow" alternative-text="Flow" size="medium"></lightning-icon>
+                </div>
+              </div>
+              <div class="slds-media__body">
+                <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
+                  <ol class="slds-list_horizontal">
+                    <li class="slds-breadcrumb__item">
+                      <span>Flows</span>
+                    </li>
+                  </ol>
+                </nav>
+                <h1 class="slds-page-header__title slds-truncate">Recently Modified</h1>
+              </div>
+            </div>
+            <div class="slds-no-flex">
+              <ul class="slds-button-group">
+                <li class="slds-button-group-item">
+                  <lightning-button label="New" variant="neutral" onclick={handleNewClick}></lightning-button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="slds-grid slds-wrap slds-m-top_small">
+            <div class="slds-col">
+              <p class="slds-text-body_small">
+                <span aria-live="polite" role="status">2 items • Sorted by Last Modified Date • Filtered by All flows • Updated 37 minutes ago</span>
+              </p>
+            </div>
+            <div class="slds-col slds-no-flex slds-grid slds-align-bottom">
+              <lightning-input 
+                type="search" 
+                label="Search this list"
+                placeholder="Search this list..." 
+                variant="label-hidden"
+                class="slds-m-left_large">
+              </lightning-input>
+              <div class="slds-button-group slds-m-left_xx-small">
+                <lightning-button-icon 
+                  icon-name="utility:settings" 
+                  variant="border-filled"
+                  alternative-text="List View Controls">
+                </lightning-button-icon>
+                <lightning-button-icon 
+                  icon-name="utility:refresh" 
+                  variant="border-filled"
+                  alternative-text="Refresh"
+                  onclick={handleRefreshRecentlyModified}>
+                </lightning-button-icon>
+                <lightning-button-icon 
+                  icon-name="utility:edit" 
+                  variant="border-filled"
+                  alternative-text="Edit List">
+                </lightning-button-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slds-card__body slds-card__body_table">
+          <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="Recently Modified Flows">
+            <thead>
+              <tr class="slds-line-height_reset">
+                <th scope="col">
+                  <div class="slds-truncate" title="Flow Label">Flow Label</div>
+                </th>
+                <th scope="col">
+                  <div class="slds-truncate" title="Progress Status">Progress Status</div>
+                </th>
+                <th scope="col">
+                  <div class="slds-truncate" title="Flow Type">Flow Type</div>
+                </th>
+                <th scope="col" aria-sort="descending">
+                  <div class="slds-truncate" title="Last Modified Date">Last Modified Date</div>
+                </th>
+                <th scope="col">
+                  <div class="slds-truncate" title="Actions">Actions</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <template iterator:it={recentlyModifiedFlows}>
+                <tr key={it.value.id} class="slds-hint-parent">
+                  <th scope="row" data-label="Flow Label">
+                    <div class="slds-truncate">
+                      <template if:true={it.value.navigatable}>
+                        <a href="#" onclick={handleFlowClick} data-flow-id={it.value.id} class="slds-text-link_reset">{it.value.label}</a>
+                      </template>
+                      <template if:false={it.value.navigatable}>
+                        <span class="slds-truncate">{it.value.label}</span>
+                      </template>
+                    </div>
+                  </th>
+                  <td data-label="Progress Status">
+                    <span label={it.value.status} class={it.value.statusClass}>{it.value.status}</span>
+                  </td>
+                  <td data-label="Flow Type">
+                    <div class="slds-truncate">{it.value.type}</div>
+                  </td>
+                  <td data-label="Last Modified Date">
+                    <div class="slds-truncate">{it.value.lastModified}</div>
+                  </td>
+                  <td data-label="Actions">
+                    <lightning-button-menu 
+                      alternative-text="Show actions"
+                      icon-name="utility:down"
+                      variant="border-filled">
+                    </lightning-button-menu>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Second Row: Onboarding Cards and Errored Flows -->
+  <div class="slds-grid slds-gutters">
+    <div class="slds-col slds-size_1-of-3">
+      <div class="slds-grid slds-grid_vertical">
+        <div class="slds-card slds-m-bottom_small">
+          <div class="slds-card__header">
+            <h2 class="slds-card__header-title">Join the Flow Community</h2>
+          </div>
+          <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+            <p class="slds-text-body_regular">
+              Share ideas and collaborate with other Trailblazers about all things Salesforce Flow.
+            </p>
+            <p class="slds-m-top_small">
+              <lightning-formatted-url 
+                label="Check It Out"
+                value="https://success.salesforce.com/_ui/core/chatter/groups/GroupProfilePage?g=0F9300000001rzcCAA"
+                target="_blank">
+              </lightning-formatted-url>
+            </p>
+          </div>
+        </div>
+        <div class="slds-card slds-m-bottom_small">
+          <div class="slds-card__header">
+            <h2 class="slds-card__header-title">Learn About Salesforce Flow</h2>
+          </div>
+          <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+            <p class="slds-text-body_regular">
+              Follow guided learning paths to create, manage, and run automation with clicks not code using Salesforce Flow.
+            </p>
+            <p class="slds-m-top_small">
+              <lightning-formatted-url 
+                label="Start Learning"
+                value="https://trailhead.salesforce.com/en/content/learn/trails/automate_business_processes"
+                target="_blank">
+              </lightning-formatted-url>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slds-col slds-size_2-of-3">
+      <article class="slds-card">
+        <div class="slds-card__header slds-page-header">
+          <div class="slds-grid slds-grid_align-spread">
+            <div class="slds-media slds-media_center">
+              <div class="slds-media__figure slds-m-right_small">
+                <div class="slds-avatar slds-avatar_large" style="background-color: #007eb1">
+                  <lightning-icon icon-name="standard:flow" alternative-text="Flow" size="medium"></lightning-icon>
+                </div>
+              </div>
+              <div class="slds-media__body">
+                <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
+                  <ol class="slds-list_horizontal">
+                    <li class="slds-breadcrumb__item">
+                      <span>Flows</span>
+                    </li>
+                  </ol>
+                </nav>
+                <h1 class="slds-page-header__title slds-truncate">Errored Flows</h1>
+              </div>
+            </div>
+          </div>
+          <div class="slds-grid slds-wrap slds-m-top_small">
+            <div class="slds-col">
+              <p class="slds-text-body_small">
+                <span aria-live="polite" role="status">0 items • Sorted by Flow Label • Filtered by All flows - Progress Status • Updated 37 minutes ago</span>
+              </p>
+            </div>
+            <div class="slds-col slds-no-flex slds-grid slds-align-bottom">
+              <div class="slds-button-group slds-m-left_xx-small">
+                <lightning-button-icon 
+                  icon-name="utility:settings" 
+                  variant="border-filled"
+                  alternative-text="List View Controls">
+                </lightning-button-icon>
+                <lightning-button-icon 
+                  icon-name="utility:refresh" 
+                  variant="border-filled"
+                  alternative-text="Refresh"
+                  onclick={handleRefreshErrored}>
+                </lightning-button-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slds-card__body slds-card__body_table">
+          <template if:true={hasErroredFlows}>
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="Errored Flows">
+              <thead>
+                <tr class="slds-line-height_reset">
+                  <th scope="col" aria-sort="ascending">
+                    <div class="slds-truncate" title="Flow Label">Flow Label</div>
+                  </th>
+                  <th scope="col">
+                    <div class="slds-truncate" title="Progress Status">Progress Status</div>
+                  </th>
+                  <th scope="col">
+                    <div class="slds-truncate" title="Actions">Actions</div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <template iterator:it={erroredFlows}>
+                  <tr key={it.value.id} class="slds-hint-parent">
+                    <th scope="row" data-label="Flow Label">
+                      <div class="slds-truncate">{it.value.label}</div>
+                    </th>
+                    <td data-label="Progress Status">
+                      <lightning-badge label={it.value.status} class="slds-badge_error"></lightning-badge>
+                    </td>
+                    <td data-label="Actions">
+                      <lightning-button-menu 
+                        alternative-text="Show actions"
+                        icon-name="utility:down"
+                        variant="border-filled">
+                      </lightning-button-menu>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </template>
+          <template if:false={hasErroredFlows}>
+            <div class="slds-text-align_center slds-p-around_large">
+              <div class="slds-illustration slds-illustration_small">
+                <svg class="slds-illustration__svg" viewBox="0 0 400 200" aria-hidden="true">
+                  <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                    <path d="M150 120h100v10h-100v-10zM150 140h80v10h-80v-10z" fill="#9FAAB5"></path>
+                    <path d="M150 100h60v10h-60v-10z" fill="#9FAAB5"></path>
+                  </g>
+                </svg>
+              </div>
+              <p class="slds-text-body_regular slds-m-top_medium">No items to display.</p>
+            </div>
+          </template>
+        </div>
+      </article>
+    </div>
+  </div>
+</template>
