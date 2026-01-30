@@ -47,14 +47,21 @@
         </nav>
         <div class="slds-builder-header__item slds-builder-header__utilities">
           <div class="slds-builder-header__utilities-item">
-            <a href="#" class="slds-builder-header__item-action slds-media slds-media_center">
-              <div class="slds-media__figure">
-                <span class="slds-icon_container slds-current-color">
-                  <lightning-icon icon-name="utility:help" size="x-small" alternative-text="Help"></lightning-icon>
-                </span>
-              </div>
-              <div class="slds-media__body">Help</div>
-            </a>
+            <button
+              type="button"
+              class="slds-button slds-button_icon slds-button_icon-container-more slds-button_icon-inverse slds-builder-header__item-action"
+              aria-haspopup="true"
+              aria-expanded="false"
+              title="Flow Builder Help"
+              aria-label="Flow Builder Help">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520">
+                <use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#help"></use>
+              </svg>
+              <svg class="slds-button__icon slds-button__icon_x-small" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520">
+                <use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use>
+              </svg>
+              <span class="slds-assistive-text">Flow Builder Help</span>
+            </button>
           </div>
         </div>
       </header>
@@ -64,22 +71,14 @@
     <div class="slds-builder-toolbar" role="toolbar">
       <div class="builder-toolbar__left-group">
         <div class="slds-builder-toolbar__item-group" aria-label="Panel Actions">
-          <button 
-            class="slds-button slds-button_icon slds-button_icon-border" 
-            title="Toolbox" 
-            aria-label="Toolbox"
+          <lightning-button-icon-stateful
+            icon-name="utility:toggle_panel_left"
+            alternative-text="Toolbox"
+            title="Toolbox"
+            variant="border"
+            selected={isToolboxSelected}
             onclick={handleToolboxClick}>
-            <lightning-icon icon-name="utility:toggle_panel_left" size="x-small" alternative-text="Toolbox"></lightning-icon>
-            <span class="slds-assistive-text">Toolbox</span>
-          </button>
-          <button 
-            class="slds-button slds-button_icon slds-button_icon-border" 
-            title="Errors and Warnings" 
-            aria-label="Errors and Warnings"
-            onclick={handleErrorsClick}>
-            <lightning-icon icon-name="utility:error" size="x-small" alternative-text="Errors and Warnings"></lightning-icon>
-            <span class="slds-assistive-text">Errors and Warnings</span>
-          </button>
+          </lightning-button-icon-stateful>
         </div>
         <div class="slds-builder-toolbar__item-group builder-toolbar__canvas-group" aria-label="Canvas Actions">
           <button class="slds-button slds-button_icon slds-button_icon-border" title="Multi-Select" aria-label="Multi-Select">
@@ -96,17 +95,28 @@
               <span class="slds-assistive-text">Redo</span>
             </button>
           </div>
+          <lightning-button-icon-stateful
+            icon-name="utility:error"
+            alternative-text="Errors and Warnings"
+            title="Errors and Warnings"
+            variant="border"
+            selected={isErrorsSelected}
+            onclick={handleErrorsClick}>
+          </lightning-button-icon-stateful>
           <button class="slds-button slds-button_icon slds-button_icon-border" title="Canvas Settings" aria-label="Canvas Settings">
             <lightning-icon icon-name="utility:settings" size="x-small" alternative-text="Canvas Settings"></lightning-icon>
             <span class="slds-assistive-text">Canvas Settings</span>
           </button>
           <div class="slds-form-element builder-toolbar__layout-select">
             <div class="slds-form-element__control">
-              <div class="slds-select_container">
+              <div class="slds-input-has-icon slds-input-has-icon_right slds-select_container">
                 <select class="slds-select" aria-label="Canvas Layout">
                   <option value="auto-layout">Auto-Layout</option>
                   <option value="free-form">Free-Form</option>
                 </select>
+                <svg class="slds-input__icon slds-input__icon_right slds-icon slds-icon-text-default" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520">
+                  <use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use>
+                </svg>
               </div>
             </div>
           </div>
@@ -115,8 +125,9 @@
       <div class="slds-builder-toolbar__actions" aria-label="Document actions">
         <div class="builder-header-status-info">
           <span class="slds-text-body_small slds-text-color_weak">Last saved on {lastSavedDate}</span>
-          <span class="slds-badge">{status}</span>
+          <span class="slds-badge slds-badge_inverse">{status}</span>
         </div>
+        <button class="slds-button slds-button_neutral">Debug</button>
         <div class="slds-button-group" role="group">
           <button class="slds-button slds-button_neutral">Save as New Version</button>
           <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last">
@@ -134,7 +145,38 @@
     </div>
 
     <!-- Flow Canvas -->
-    <div class="slds-flow-canvas">
+    <div class={canvasContainerClass} onmousedown={handleCanvasMouseDown} onmousemove={handleCanvasMouseMove} onmouseup={handleCanvasMouseUp} onmouseleave={handleCanvasMouseUp} onwheel={handleCanvasWheel}>
+      <!-- Zoom Controls - Left Bottom -->
+      <div class="canvas-zoom-controls" role="group" aria-label="Canvas zoom controls">
+        <div class="slds-button-group">
+          <button 
+            class="slds-button slds-button_icon slds-button_icon-border-filled" 
+            title="Zoom Out" 
+            aria-label="Zoom Out"
+            disabled={isZoomOutDisabled}
+            onclick={handleZoomOut}>
+            <lightning-icon icon-name="utility:dash" size="x-small" alternative-text="Zoom Out"></lightning-icon>
+            <span class="slds-assistive-text">Zoom Out</span>
+          </button>
+          <button 
+            class="slds-button slds-button_icon slds-button_icon-border-filled" 
+            title={fitOrResetTitle}
+            aria-label={fitOrResetTitle}
+            onclick={handleFitOrResetZoom}>
+            <lightning-icon icon-name={fitOrResetIcon} size="x-small" alternative-text={fitOrResetTitle}></lightning-icon>
+            <span class="slds-assistive-text">{fitOrResetTitle}</span>
+          </button>
+          <button 
+            class="slds-button slds-button_icon slds-button_icon-border-filled" 
+            title="Zoom In" 
+            aria-label="Zoom In"
+            disabled={isZoomInDisabled}
+            onclick={handleZoomIn}>
+            <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Zoom In"></lightning-icon>
+            <span class="slds-assistive-text">Zoom In</span>
+          </button>
+        </div>
+      </div>
       <!-- Left Panel -->
       <div class={panelClasses} role="dialog" aria-labelledby="panel-header-title">
         <div class="slds-panel__header">
@@ -158,8 +200,10 @@
       </div>
 
       <!-- Flow Content -->
-      <div class="slds-flow-canvas__content">
-        <div class="card-layout">
+      <div class="slds-flow-canvas__content" data-canvas-scroll>
+        <div class="canvas-scroll-inner">
+          <div class="canvas-zoom-wrapper" data-canvas-content style={canvasZoomWrapperStyle}>
+          <div class="card-layout" style={canvasTransformStyle}>
           <template for:each={processedNodes} for:item="node" for:index="index">
             <!-- Compound Node -->
             <div key={node.id} class="alc-compound-node">
@@ -171,7 +215,9 @@
                        draggable="true" 
                        role="menu"
                        aria-label={node.ariaLabel}
-                       aria-describedby={node.ariaDescribedBy}>
+                       aria-describedby={node.ariaDescribedBy}
+                       data-element-id={node.id}
+                       onclick={handleElementCardClick}>
                     <div class="slds-card__header">
                       <div class="element-info">
                         <div>
@@ -181,7 +227,8 @@
                                 <lightning-button-icon 
                                   class="section-arrow" 
                                   variant="container"
-                                  title="Collapse"
+                                  icon-name={node.collapseIconName}
+                                  title={node.collapseIconTitle}
                                   aria-expanded={node.isExpanded}>
                                 </lightning-button-icon>
                               </div>
@@ -254,6 +301,185 @@
                 </div>
               </div>
 
+              <!-- Decision branches (Yes/No with branched cards) -->
+              <template if:true={node.showDecisionBranches}>
+                <div class="decision-branches">
+                  <div class="decision-branch decision-branch-left">
+                    <template if:true={node.leftBranch}>
+                      <div class="logic-connector branchLeft" style={node.leftBranch.containerStyle}>
+                        <svg height={node.leftBranch.svgHeight} width={node.leftBranch.svgWidth} class="branchLeft" style={node.leftBranch.svgStyle}>
+                          <g><path d={node.leftBranch.pathData} stroke={node.leftBranch.strokeColor} stroke-width={node.leftBranch.strokeWidth} fill="none"></path></g>
+                        </svg>
+                      </div>
+                    </template>
+                  </div>
+                  <div class="decision-branch decision-branch-right">
+                    <template if:true={node.rightBranch}>
+                      <div class="logic-connector branchRight" style={node.rightBranch.containerStyle}>
+                        <svg height={node.rightBranch.svgHeight} width={node.rightBranch.svgWidth} class="branchRight" style={node.rightBranch.svgStyle}>
+                          <g><path d={node.rightBranch.pathData} stroke={node.rightBranch.strokeColor} stroke-width={node.rightBranch.strokeWidth} fill="none"></path></g>
+                        </svg>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+                <div class="decision-connectors">
+                  <template if:true={node.leftBranchStraightConnector}>
+                    <div class="logic-connector straight decision-connector-left has-badge" style={node.leftBranchStraightConnector.connectorContainerStyle}>
+                      <svg height={node.leftBranchStraightConnector.svgHeight} width={node.leftBranchStraightConnector.svgWidth} class="straight" style={node.leftBranchStraightConnector.svgStyle}>
+                        <g><path d={node.leftBranchStraightConnector.pathData} stroke={node.leftBranchStraightConnector.strokeColor} stroke-width={node.leftBranchStraightConnector.strokeWidth} fill="none"></path></g>
+                      </svg>
+                      <div class="connector-badge slds-align_absolute-center">
+                        <span class="slds-badge slds-badge_lightest" title={node.leftBranchStraightConnector.connectorLabel}>{node.leftBranchStraightConnector.connectorLabel}</span>
+                      </div>
+                      <div class="trigger-wrapper">
+                        <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element">
+                          <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                          <span class="slds-assistive-text">Add element</span>
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                  <template if:true={node.rightBranchStraightConnector}>
+                    <div class="logic-connector straight decision-connector-right has-badge" style={node.rightBranchStraightConnector.connectorContainerStyle}>
+                      <svg height={node.rightBranchStraightConnector.svgHeight} width={node.rightBranchStraightConnector.svgWidth} class="straight" style={node.rightBranchStraightConnector.svgStyle}>
+                        <g><path d={node.rightBranchStraightConnector.pathData} stroke={node.rightBranchStraightConnector.strokeColor} stroke-width={node.rightBranchStraightConnector.strokeWidth} fill="none"></path></g>
+                      </svg>
+                      <div class="connector-badge slds-align_absolute-center">
+                        <span class="slds-badge slds-badge_lightest" title={node.rightBranchStraightConnector.connectorLabel}>{node.rightBranchStraightConnector.connectorLabel}</span>
+                      </div>
+                      <div class="trigger-wrapper">
+                        <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element">
+                          <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                          <span class="slds-assistive-text">Add element</span>
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+                <!-- Left branch cards (Yes: Set MeetsEligibility to True → End) -->
+                <div class="branch-flow branch-flow-left">
+                  <template for:each={node.leftBranchCards} for:item="branchCard" for:index="idx">
+                    <div key={branchCard.id} class="branch-card-container">
+                      <template if:true={branchCard.showConnectorAbove}>
+                        <div class="logic-connector straight branch-card-connector">
+                          <svg height="50" width="4" class="straight" style="width: 4px; height: 50px; display: block; margin: 0 auto;">
+                            <g><path d="M 2, 0 L 2, 50" stroke="var(--slds-g-color-palette-neutral-40)" stroke-width="2" fill="none"></path></g>
+                          </svg>
+                          <div class="trigger-wrapper">
+                            <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element">
+                              <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                              <span class="slds-assistive-text">Add element</span>
+                            </button>
+                          </div>
+                        </div>
+                      </template>
+                      <div class="alc-element-card branch-element-card">
+                        <div class="element-card">
+                          <div class={branchCard.cardClass} tabindex={branchCard.tabIndex} draggable="true" role="menu" aria-label={branchCard.ariaLabel} data-element-id={branchCard.id} onclick={handleElementCardClick}>
+                            <div class="slds-card__header">
+                              <div class="element-info">
+                                <span>
+                                  <lightning-icon class={branchCard.iconClass} icon-name={branchCard.iconName} size={branchCard.iconSize} variant="inverse" alternative-text={branchCard.ariaLabel} role="button"></lightning-icon>
+                                </span>
+                                <span class="text-container">
+                                  <div class="label-icon-container">
+                                    <span class="text-element-label slds-align-middle slds-truncate" title={branchCard.label}>{branchCard.label}</span>
+                                  </div>
+                                  <template if:true={branchCard.showDescription}>
+                                    <div class="text-element-type slds-truncate">
+                                      <span class="element-type-label" role="menuitem" title={branchCard.description}>{branchCard.description}</span>
+                                    </div>
+                                  </template>
+                                </span>
+                                <template if:true={branchCard.showMenu}>
+                                  <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small">
+                                    <lightning-button-icon variant="container" icon-name="utility:threedots_vertical" title="Actions" aria-expanded="false" aria-haspopup="menu"></lightning-button-icon>
+                                  </div>
+                                </template>
+                              </div>
+                            </div>
+                            <template if:true={branchCard.showMetrics}>
+                              <template if:true={isFlowActivated}>
+                                <div class="metric-row">
+                                  <div class="top-border-box slds-col slds-grid slds-grid_align-spread">
+                                    <span class="metric-label slds-truncate" title="Total Runs"><a href="#" role="menuitem" tabindex="-1">Total Runs</a></span>
+                                    <span class="metric-value slds-truncate" title={branchCard.metricValue}>{branchCard.metricValue}</span>
+                                  </div>
+                                </div>
+                              </template>
+                            </template>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+                <!-- Right branch cards (No: Set MeetsEligibility to False → End) -->
+                <div class="branch-flow branch-flow-right">
+                  <template for:each={node.rightBranchCards} for:item="branchCard" for:index="idx">
+                    <div key={branchCard.id} class="branch-card-container">
+                      <template if:true={branchCard.showConnectorAbove}>
+                        <div class="logic-connector straight branch-card-connector">
+                          <svg height="50" width="4" class="straight" style="width: 4px; height: 50px; display: block; margin: 0 auto;">
+                            <g><path d="M 2, 0 L 2, 50" stroke="var(--slds-g-color-palette-neutral-40)" stroke-width="2" fill="none"></path></g>
+                          </svg>
+                          <div class="trigger-wrapper">
+                            <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element">
+                              <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                              <span class="slds-assistive-text">Add element</span>
+                            </button>
+                          </div>
+                        </div>
+                      </template>
+                      <div class="alc-element-card branch-element-card">
+                        <div class="element-card">
+                          <div class={branchCard.cardClass} tabindex={branchCard.tabIndex} draggable="true" role="menu" aria-label={branchCard.ariaLabel} data-element-id={branchCard.id} onclick={handleElementCardClick}>
+                            <div class="slds-card__header">
+                              <div class="element-info">
+                                <span>
+                                  <lightning-icon class={branchCard.iconClass} icon-name={branchCard.iconName} size={branchCard.iconSize} variant="inverse" alternative-text={branchCard.ariaLabel} role="button"></lightning-icon>
+                                </span>
+                                <span class="text-container">
+                                  <div class="label-icon-container">
+                                    <span class="text-element-label slds-align-middle slds-truncate" title={branchCard.label}>{branchCard.label}</span>
+                                  </div>
+                                  <template if:true={branchCard.showDescription}>
+                                    <div class="text-element-type slds-truncate">
+                                      <span class="element-type-label" role="menuitem" title={branchCard.description}>{branchCard.description}</span>
+                                    </div>
+                                  </template>
+                                </span>
+                                <template if:true={branchCard.showMenu}>
+                                  <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small">
+                                    <lightning-button-icon variant="container" icon-name="utility:threedots_vertical" title="Actions" aria-expanded="false" aria-haspopup="menu"></lightning-button-icon>
+                                  </div>
+                                </template>
+                              </div>
+                            </div>
+                            <template if:true={branchCard.incomingConnectionsLabel}>
+                              <div class="connection-link-container slds-m-top_x-small">
+                                <a href="#" class="slds-text-body_regular slds-truncate text-incoming-goto" role="menuitem">{branchCard.incomingConnectionsLabel}</a>
+                              </div>
+                            </template>
+                            <template if:true={branchCard.showMetrics}>
+                              <template if:true={isFlowActivated}>
+                                <div class="metric-row">
+                                  <div class="top-border-box slds-col slds-grid slds-grid_align-spread">
+                                    <span class="metric-label slds-truncate" title="Total Runs"><a href="#" role="menuitem" tabindex="-1">Total Runs</a></span>
+                                    <span class="metric-value slds-truncate" title={branchCard.metricValue}>{branchCard.metricValue}</span>
+                                  </div>
+                                </div>
+                              </template>
+                            </template>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
               <!-- Connector -->
               <template if:true={node.showConnector}>
                 <div class={node.logicConnectorClass} style={node.connectorContainerStyle}>
@@ -284,6 +510,72 @@
             </div>
           </template>
         </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Element Details (after flow content for proper stacking) -->
+      <div class={elementPanelClasses} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={elementPanelHidden}>
+        <template if:true={selectedElement}>
+          <div class="slds-panel__header slds-panel__header_custom">
+            <div class="slds-media slds-media_center slds-has-flexi-truncate">
+              <div class="slds-media__figure">
+                <span class={selectedElementIconClass}>
+                  <lightning-icon icon-name={selectedElement.iconName} size={selectedElementIconSize} variant="inverse" alternative-text={selectedElement.description}></lightning-icon>
+                </span>
+              </div>
+              <div class="slds-media__body slds-truncate">
+                <h2 id="element-panel-header-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={selectedElement.description}>
+                  {selectedElement.description}
+                </h2>
+              </div>
+            </div>
+            <div class="slds-panel__header-actions">
+              <button 
+                class="slds-button slds-button_icon slds-button_icon-small slds-panel__close" 
+                title="Close Panel"
+                aria-label="Close Panel"
+                onclick={handleElementPanelClose}>
+                <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close Panel"></lightning-icon>
+                <span class="slds-assistive-text">Close Panel</span>
+              </button>
+            </div>
+          </div>
+          <div class="slds-panel__body">
+            <div class="element-details-section slds-p-bottom_medium slds-m-bottom_medium">
+              <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <div class="slds-form-element">
+                    <lightning-input
+                      label="Label"
+                      value={selectedElement.label}
+                      onchange={handleElementLabelChange}
+                      data-field="label">
+                    </lightning-input>
+                  </div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                  <div class="slds-form-element">
+                    <lightning-input
+                      label="API Name"
+                      value={selectedElement.apiName}
+                      onchange={handleElementApiNameChange}
+                      data-field="apiName">
+                    </lightning-input>
+                  </div>
+                </div>
+              </div>
+              <div class="slds-form-element">
+                <lightning-textarea
+                  label="Description"
+                  value={selectedElement.elementDescription}
+                  onchange={handleElementDescriptionChange}
+                  data-field="elementDescription">
+                </lightning-textarea>
+              </div>
+            </div>
+          </div>
+        </template>
       </div>
     </div>
   </main>

@@ -11,6 +11,8 @@ main {
     align-items: stretch;
     height: 100%;
     width: 100%;
+    min-height: 0;
+    overflow: hidden;
 }
 
 /* Builder Header Styles */
@@ -97,14 +99,6 @@ main {
     margin-inline-start: 0;
 }
 
-.builder-toolbar__left-group .slds-button-group .slds-button {
-    margin-inline-start: 0 !important;
-}
-
-.builder-toolbar__left-group .slds-button-group .slds-button + .slds-button {
-    margin-inline-start: 0 !important;
-}
-
 .builder-toolbar__canvas-group {
     display: flex;
     gap: 0;
@@ -117,6 +111,22 @@ main {
 
 .builder-toolbar__layout-select {
     margin-left: 0;
+    width: 120px;
+}
+
+.builder-toolbar__layout-select .slds-form-element__control,
+.builder-toolbar__layout-select .slds-select_container {
+    width: 100%;
+}
+
+/* Use #down icon instead of default CSS chevron for layout select */
+.builder-toolbar__layout-select .slds-select_container::before,
+.builder-toolbar__layout-select .slds-select_container::after {
+    display: none;
+}
+
+.builder-toolbar__layout-select .slds-input-has-icon_right .slds-select {
+    padding-inline-end: var(--slds-g-spacing-6);
 }
 
 .builder-header-status-info {
@@ -126,29 +136,81 @@ main {
     margin-right: var(--sds-g-spacing-3, 0.75rem);
 }
 
-/* Flow Canvas Styles */
+/* Flow Canvas Styles - constrained to viewport */
 .slds-flow-canvas {
     width: 100%;
-    height: 100%;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
     background-color: var(--slds-g-color-surface-2, #f3f3f3);
     overflow: hidden;
     position: relative;
     display: flex;
-    flex: 1;
-    min-height: 0;
 }
 
 .slds-flow-canvas__content {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
+    min-height: 0;
     overflow: auto;
-    min-height: 100vh;
-    height: 100%;
     position: relative;
+    padding: 24px 48px 80px 48px;
+    box-sizing: border-box;
+}
+
+/* Inner scroll wrapper - center-aligns content to canvas */
+.canvas-scroll-inner {
+    width: 100%;
+    min-width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Zoom Controls - Left Bottom */
+.canvas-zoom-controls {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    z-index: 50;
+    pointer-events: auto;
+    transition: left 0.3s ease-in-out;
+}
+
+:host([data-panel-open="true"]) .canvas-zoom-controls {
+    left: calc(25rem + 24px);
+}
+
+.canvas-zoom-controls .slds-button-group {
+    box-shadow: none;
+}
+
+/* Canvas zoom wrapper - defines scrollable area when zoomed, center-aligns content */
+.canvas-zoom-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-inline: auto;
+}
+
+.canvas-zoom-wrapper .card-layout {
+    will-change: transform;
+    transition: transform 0.25s ease-out;
+}
+
+/* Panning cursor on canvas background */
+.slds-flow-canvas:not(.slds-flow-canvas_panning) .slds-flow-canvas__content {
+    cursor: grab;
+}
+
+.slds-flow-canvas.slds-flow-canvas_panning .slds-flow-canvas__content {
+    cursor: grabbing;
 }
 
 /* Left Panel Styles */
-:host .slds-panel {
+:host .slds-panel_docked-left {
     display: block;
     position: absolute;
     top: 0;
@@ -160,9 +222,48 @@ main {
     pointer-events: none;
 }
 
-:host([data-panel-open="true"]) .slds-panel {
+:host([data-panel-open="true"]) .slds-panel_docked-left {
     transform: translateX(0);
     pointer-events: auto;
+}
+
+/* Right Panel: Element Details */
+:host .element-details-panel {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    z-index: 200;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+    pointer-events: none;
+}
+
+:host([data-element-panel-open="true"]) .element-details-panel.slds-is-open {
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.element-details-panel.slds-panel_docked {
+    position: absolute;
+}
+
+.element-details-panel .slds-panel__header_custom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2);
+}
+
+.element-details-panel .slds-panel__header_custom .slds-media {
+    flex: 1;
+    min-width: 0;
+}
+
+.element-details-panel .element-details-section {
+    margin-inline: calc(var(--slds-g-spacing-3) * -1);
+    padding-inline: var(--slds-g-spacing-3);
 }
 
 .slds-panel_docked {
@@ -181,10 +282,10 @@ main {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    min-height: 2000px;
+    min-height: 0;
     padding: var(--sds-g-spacing-4, 1rem);
-    /* Extra left padding so loop-back connector (left: -190.5px) is visible */
-    padding-left: 600px;
+    /* Symmetric padding to center flow and accommodate loop-back connector (left: -190.5px) */
+    padding-inline: 300px;
 }
 
 /* Compound Node Styles */
@@ -234,10 +335,19 @@ main {
     border-radius: var(--slds-g-radius-border-2, 0.25rem);
     box-shadow: var(--slds-g-shadow-1, 0 1px 2px rgba(0, 0, 0, 0.05));
     width: var(--alc-element-card-width, 285px);
+    cursor: pointer;
 }
 
 .base-card.is-end-element {
     cursor: default;
+}
+
+/* Focused/active state for element cards (tabindex="0" excludes end elements) */
+:host .base-card[tabindex="0"]:focus,
+:host .base-card[tabindex="0"].is-active {
+    background-color: #f4f6f9;
+    border-color: var(--slds-g-color-palette-blue-50, #0176d3);
+    box-shadow: 0 0 0 2px white, 0 0 0 3px var(--slds-g-color-palette-blue-40, #0b5cab), 0 0 6px 3px var(--slds-g-color-palette-blue-40, #0b5cab);
 }
 
 .base-card .slds-card__header {
@@ -252,6 +362,13 @@ main {
     gap: var(--sds-g-spacing-2, 0.5rem);
     flex: 1;
     min-width: 0;
+}
+
+/* Button (collapse) and icon align horizontally, button first */
+.element-info > div:first-child > span {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
 }
 
 .collapse-icon-wrapper {
@@ -270,18 +387,26 @@ main {
 
 .background-green {
     --sds-c-icon-color-background: var(--slds-g-color-palette-teal-50);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-teal-50);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
 }
 
 .background-pink {
     --sds-c-icon-color-background: var(--slds-g-color-palette-pink-60);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-pink-60);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
 }
 
 .background-orange {
     --sds-c-icon-color-background: rgb(221, 122, 1);
+    --slds-c-icon-color-background: rgb(221, 122, 1);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
 }
 
 .background-red {
     --sds-c-icon-color-background: var(--slds-g-color-palette-red-50);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-red-50);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
 }
 
 .text-container {
@@ -322,11 +447,25 @@ main {
 .description-container {
     display: flex;
     align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
 }
 
 .element-menu {
     display: flex;
     align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.alc-element-card:hover .description-container,
+.alc-element-card:hover .element-menu,
+.alc-element-card:focus-within .description-container,
+.alc-element-card:focus-within .element-menu {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .element-menu-body-container {
@@ -410,7 +549,7 @@ main {
 .connector-badge {
     position: absolute;
     left: 50%;
-    top: 22%;
+    top: 25%;
     transform: translate(-50%, -50%);
     z-index: 2;
     pointer-events: none;
@@ -421,15 +560,20 @@ main {
 .trigger-wrapper {
     position: absolute;
     left: 50%;
-    top: 65%;
+    top: 50%;
     transform: translate(-50%, -50%);
+}
+
+/* When badge is present, move + button down to avoid overlap */
+.logic-connector.has-badge .trigger-wrapper {
+    top: 65%;
     z-index: 10;
     pointer-events: auto;
 }
 
 .trigger-wrapper .slds-button_icon {
     background-color: var(--slds-g-color-surface-1, #ffffff);
-    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #dddbda);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-palette-neutral-40);
     border-radius: var(--slds-g-radius-border-circle, 50%);
     box-shadow: var(--slds-g-shadow-1, 0 1px 2px rgba(0, 0, 0, 0.1));
 }
@@ -439,7 +583,9 @@ main {
 }
 
 .trigger-wrapper lightning-icon {
-    --sds-c-icon-color-foreground: var(--slds-g-color-brand-base-50);
+    --sds-c-icon-color-foreground-default: var(--slds-g-color-palette-blue-40);
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-palette-blue-40);
+    --slds-c-icon-color-foreground: var(--slds-g-color-palette-blue-40);
 }
 
 /* Decision branches row: left branch (to main path) | right branch + End */
@@ -449,7 +595,7 @@ main {
     flex-direction: row;
     width: 100%;
     max-width: var(--alc-element-card-width, 285px);
-    height: 94px;
+    height: 62px;
     align-items: flex-start;
     position: relative;
     overflow: visible;
@@ -490,7 +636,7 @@ main {
     flex-direction: row;
     width: 100%;
     max-width: var(--alc-element-card-width, 285px);
-    height: 80px;
+    height: 72px;
     margin-top: -14px;
     align-items: flex-start;
     position: relative;
@@ -509,10 +655,10 @@ main {
     left: calc(50% + 193px);
 }
 
-/* Right branch End card: same top as main path cards (below 80px connectors row) */
+/* Right branch End card: same top as main path cards (below 72px connectors row) */
 .branch-end-card {
     position: absolute;
-    top: 80px;
+    top: 72px;
     left: calc(50% + 202px);
     transform: translateX(-50%);
     width: var(--alc-element-card-width, 285px);

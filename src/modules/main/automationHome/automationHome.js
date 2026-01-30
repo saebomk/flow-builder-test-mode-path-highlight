@@ -265,6 +265,13 @@ export default class AutomationHome extends LightningElement {
     return this.selectedFlowDetail.status === 'Activated' ? 'success' : 'warning';
   }
 
+  get selectedFlowDetailBadgeClass() {
+    if (!this.selectedFlowDetail) return 'slds-badge slds-theme_success';
+    return this.selectedFlowDetail.status === 'Activated'
+      ? 'slds-badge slds-theme_success'
+      : 'slds-badge slds-theme_warning';
+  }
+
   get selectedFlowDetailIcon() {
     if (!this.selectedFlowDetail) return 'standard:flow';
     return this.selectedFlowDetail.breadcrumbLabel === 'Orchestrations' ? 'standard:orchestrator' : 'standard:flow';

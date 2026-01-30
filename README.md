@@ -2,6 +2,11 @@
 
 Automation UX Prototype built with Lightning Web Runtime (LWR) and Lightning Base Components.
 
+## What's In
+
+- Automation Home Blueprint
+- Flow Builder Blueprint
+
 ## Designer - Cursor Quick Start
 1. Click the green **"Use this template"** button at the top-right of this page.
 2. Choose **“Create a new repository”**

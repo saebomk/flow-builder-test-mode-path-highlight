@@ -211,7 +211,7 @@
                         <div class="slds-page-header__detail-block slds-m-right_large">
                           <p class="slds-text-title slds-truncate" title="Progress Status">Progress Status</p>
                           <p class="slds-text-body_regular slds-truncate">
-                            <lightning-badge label={selectedFlowDetail.status} variant={selectedFlowDetailBadgeVariant}></lightning-badge>
+                            <span class={selectedFlowDetailBadgeClass}>{selectedFlowDetail.status}</span>
                           </p>
                         </div>
                         <div class="slds-page-header__detail-block slds-m-right_large">
@@ -417,7 +417,7 @@
                               </div>
                             </th>
                             <td data-label="Progress Status">
-                              <span label={it.value.status} class="slds-badge slds-theme_success">Activated</span>
+                              <span label={it.value.status} class={it.value.statusClass}>{it.value.status}</span>
                             </td>
                             <td data-label="Flow Type"><div class="slds-truncate">{it.value.type}</div></td>
                             <td data-label="Last Modified Date"><div class="slds-truncate">{it.value.lastModified}</div></td>
@@ -913,7 +913,7 @@
                                 </div>
                               </th>
                               <td data-label="Progress Status">
-                                <span label={it.value.status} class="slds-badge slds-theme_success">Activated</span>
+                                <span label={it.value.status} class={it.value.statusClass}>{it.value.status}</span>
                               </td>
                               <td data-label="Flow Type">
                                 <div class="slds-truncate">{it.value.type}</div>

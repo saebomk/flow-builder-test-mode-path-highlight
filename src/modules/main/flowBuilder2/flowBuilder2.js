@@ -1,11 +1,27 @@
 import { LightningElement } from 'lwc';
 
+const ZOOM_MIN = 0.25;
+const ZOOM_MAX = 2;
+const ZOOM_STEP = 0.25;
+const CANVAS_PADDING = 48;
+
 export default class FlowBuilder2 extends LightningElement {
   flowName = 'Update Related Contact(s) Country';
   activePanel = null; // 'toolbox', 'errors', or null
   panelTitle = 'Panel Header';
+  selectedElement = null; // Node selected for element details panel
   lastSavedDate = 'Dec 15, 2024 2:30 PM';
-  status = 'Draft';
+  status = 'Inactive';
+
+  zoomLevel = 1;
+  initialFitDone = false;
+  contentWidth = 600;
+  contentHeight = 2000;
+  isPanning = false;
+  panStartX = 0;
+  panStartY = 0;
+  scrollStartX = 0;
+  scrollStartY = 0;
 
   get flowNameWithVersion() {
     return `${this.flowName} - V1`;
@@ -147,7 +163,7 @@ export default class FlowBuilder2 extends LightningElement {
       label: 'Update the Contacts',
       description: 'Update Records',
       iconName: 'standard:record_update',
-      position: { left: 0, top: 1009 },
+      position: { left: 0, top: 1129 },
       height: 144,
       elementDescription: 'To update the Contact Records in the Collection after Loop Finishes',
       metricValue: '-',
@@ -162,7 +178,7 @@ export default class FlowBuilder2 extends LightningElement {
       label: 'End',
       description: '',
       iconName: 'utility:stop',
-      position: { left: 0, top: 1153 },
+      position: { left: 0, top: 1325 },
       height: 56,
       elementDescription: '',
       metricValue: '-',
@@ -181,12 +197,51 @@ export default class FlowBuilder2 extends LightningElement {
       } else {
         this.template.host.removeAttribute('data-panel-open');
       }
+      if (this.selectedElement) {
+        this.template.host.setAttribute('data-element-panel-open', 'true');
+      } else {
+        this.template.host.removeAttribute('data-element-panel-open');
+      }
       if (this.isFlowActivated) {
         this.template.host.removeAttribute('data-flow-draft');
       } else {
         this.template.host.setAttribute('data-flow-draft', 'true');
       }
+      if (!this.initialFitDone) {
+        this.scheduleInitialFit();
+      }
     }
+  }
+
+  scheduleInitialFit() {
+    let attempts = 0;
+    const maxAttempts = 20;
+    const tryFit = () => {
+      if (this.initialFitDone || attempts >= maxAttempts) return;
+      const scrollEl = this.template?.querySelector('[data-canvas-scroll]');
+      const cardLayout = this.template?.querySelector('.card-layout');
+      if (scrollEl && cardLayout) {
+        const containerWidth = scrollEl.clientWidth;
+        const containerHeight = scrollEl.clientHeight;
+        const contentWidth = cardLayout.scrollWidth;
+        const contentHeight = cardLayout.scrollHeight;
+        if (containerWidth > 0 && containerHeight > 0 && contentWidth > 0 && contentHeight > 0) {
+          this.contentWidth = contentWidth;
+          this.contentHeight = contentHeight;
+          const availableWidth = containerWidth - CANVAS_PADDING * 2;
+          const availableHeight = containerHeight - CANVAS_PADDING * 2;
+          const contentHeightWithBuffer = contentHeight + 80;
+          const scaleX = availableWidth / contentWidth;
+          const scaleY = availableHeight / contentHeightWithBuffer;
+          this.zoomLevel = Math.min(scaleX, scaleY, 1);
+          this.initialFitDone = true;
+          return;
+        }
+      }
+      attempts += 1;
+      setTimeout(tryFit, 50);
+    };
+    requestAnimationFrame(tryFit);
   }
 
   handleBack() {
@@ -220,21 +275,211 @@ export default class FlowBuilder2 extends LightningElement {
     this.activePanel = null;
   }
 
+  handleElementCardClick(event) {
+    if (event.target.closest('.element-menu, .slds-dropdown-trigger, .collapse-icon-wrapper, .description-container, [aria-haspopup="menu"]')) {
+      return;
+    }
+    const nodeId = event.currentTarget?.dataset?.elementId;
+    if (!nodeId) return;
+    const node = this.compoundNodes.find((n) => n.id === nodeId);
+    if (node && !node.isEndElement) {
+      this.selectedElement = node;
+      event.currentTarget?.focus?.();
+    }
+  }
+
+  handleElementPanelClose() {
+    this.selectedElement = null;
+  }
+
+  handleElementLabelChange(event) {
+    if (this.selectedElement) {
+      this.selectedElement.label = event.target.value;
+    }
+  }
+
+  handleElementApiNameChange(event) {
+    if (this.selectedElement) {
+      this.selectedElement.apiName = event.target.value;
+    }
+  }
+
+  handleElementDescriptionChange(event) {
+    if (this.selectedElement) {
+      this.selectedElement.elementDescription = event.target.value;
+    }
+  }
+
+  get canvasContainerClass() {
+    return `slds-flow-canvas${this.isPanning ? ' slds-flow-canvas_panning' : ''}`;
+  }
+
+  get canvasZoomWrapperStyle() {
+    return `width: ${this.contentWidth * this.zoomLevel}px; min-height: ${this.contentHeight * this.zoomLevel}px;`;
+  }
+
+  get canvasTransformStyle() {
+    return `transform-origin: 50% 50%; transform: scale(${this.zoomLevel});`;
+  }
+
+  get isZoomOutDisabled() {
+    return this.zoomLevel <= ZOOM_MIN;
+  }
+
+  get isZoomInDisabled() {
+    return this.zoomLevel >= ZOOM_MAX;
+  }
+
+  handleZoomOut() {
+    this.adjustScrollForCenterZoom(() => {
+      this.zoomLevel = Math.max(ZOOM_MIN, this.zoomLevel - ZOOM_STEP);
+    });
+  }
+
+  handleZoomIn() {
+    this.adjustScrollForCenterZoom(() => {
+      this.zoomLevel = Math.min(ZOOM_MAX, this.zoomLevel + ZOOM_STEP);
+    });
+  }
+
+  adjustScrollForCenterZoom(zoomCallback) {
+    const scrollEl = this.template.querySelector('[data-canvas-scroll]');
+    if (!scrollEl) {
+      zoomCallback();
+      return;
+    }
+    const prevZoom = this.zoomLevel;
+    const centerX = scrollEl.scrollLeft + scrollEl.clientWidth / 2;
+    const centerY = scrollEl.scrollTop + scrollEl.clientHeight / 2;
+    zoomCallback();
+    setTimeout(() => {
+      const scrollElAfter = this.template.querySelector('[data-canvas-scroll]');
+      const newZoom = this.zoomLevel;
+      if (prevZoom !== newZoom && scrollElAfter) {
+        const scaleRatio = newZoom / prevZoom;
+        scrollElAfter.scrollLeft = centerX * scaleRatio - scrollElAfter.clientWidth / 2;
+        scrollElAfter.scrollTop = centerY * scaleRatio - scrollElAfter.clientHeight / 2;
+      }
+    }, 0);
+  }
+
+  get isCanvasZoomed() {
+    return this.zoomLevel !== 1;
+  }
+
+  get fitOrResetTitle() {
+    return this.isCanvasZoomed ? 'Reset Zoom' : 'Fit to Canvas';
+  }
+
+  get fitOrResetIcon() {
+    return this.isCanvasZoomed ? 'utility:expand_alt' : 'utility:contract_alt';
+  }
+
+  handleFitOrResetZoom() {
+    if (this.isCanvasZoomed) {
+      this.zoomLevel = 1;
+    } else {
+      this.handleFitToCanvas();
+    }
+  }
+
+  handleFitToCanvas() {
+    const scrollEl = this.template.querySelector('[data-canvas-scroll]');
+    const cardLayout = this.template.querySelector('.card-layout');
+    if (scrollEl && cardLayout) {
+      const containerWidth = scrollEl.clientWidth;
+      const containerHeight = scrollEl.clientHeight;
+      const contentWidth = cardLayout.scrollWidth;
+      const contentHeight = cardLayout.scrollHeight;
+      this.contentWidth = contentWidth;
+      this.contentHeight = contentHeight;
+      const availableWidth = containerWidth - CANVAS_PADDING * 2;
+      const availableHeight = containerHeight - CANVAS_PADDING * 2;
+      const scaleX = availableWidth / contentWidth;
+      const scaleY = availableHeight / contentHeight;
+      this.zoomLevel = Math.min(scaleX, scaleY, 1);
+    }
+  }
+
+  handleCanvasMouseDown(event) {
+    if (event.button === 0 && !event.target.closest('.alc-compound-node, .slds-panel, .canvas-zoom-controls, button, a')) {
+      this.isPanning = true;
+      const scrollEl = this.template.querySelector('[data-canvas-scroll]');
+      if (scrollEl) {
+        this.panStartX = event.clientX;
+        this.panStartY = event.clientY;
+        this.scrollStartX = scrollEl.scrollLeft;
+        this.scrollStartY = scrollEl.scrollTop;
+      }
+    }
+  }
+
+  handleCanvasMouseMove(event) {
+    if (this.isPanning) {
+      const scrollEl = this.template.querySelector('[data-canvas-scroll]');
+      if (scrollEl) {
+        const dx = event.clientX - this.panStartX;
+        const dy = event.clientY - this.panStartY;
+        scrollEl.scrollLeft = this.scrollStartX - dx;
+        scrollEl.scrollTop = this.scrollStartY - dy;
+      }
+    }
+  }
+
+  handleCanvasMouseUp() {
+    this.isPanning = false;
+  }
+
+  handleCanvasWheel(event) {
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      const delta = event.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
+      this.adjustScrollForCenterZoom(() => {
+        this.zoomLevel = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoomLevel + delta));
+      });
+    }
+  }
+
   get isPanelOpen() {
     return this.activePanel !== null;
   }
 
+  get isToolboxSelected() {
+    return this.activePanel === 'toolbox';
+  }
+
+  get isErrorsSelected() {
+    return this.activePanel === 'errors';
+  }
+
   get panelClasses() {
-    return `slds-panel slds-size_medium slds-panel_docked slds-panel_docked-left ${this.isPanelOpen ? 'slds-is-open' : ''}`;
+    return `slds-panel slds-size_large slds-panel_docked slds-panel_docked-left ${this.isPanelOpen ? 'slds-is-open' : ''}`;
+  }
+
+  get elementPanelClasses() {
+    return `slds-panel slds-size_x-large slds-panel_docked slds-panel_docked-right element-details-panel ${this.selectedElement ? 'slds-is-open' : ''}`;
+  }
+
+  get elementPanelHidden() {
+    return !this.selectedElement;
+  }
+
+  get selectedElementIconClass() {
+    return this.selectedElement ? this.getIconClass(this.selectedElement) : 'slds-icon_container';
+  }
+
+  get selectedElementIconSize() {
+    return this.selectedElement ? this.getIconSize(this.selectedElement) : 'medium';
   }
 
   // Flow node processing
-  branchConnectorHeight = 80;
+  branchConnectorHeight = 52;
   branchHorizontalLength = 200;
   loopBackHorizontalExtent = 190.5; // Width of loop-back connector (matches production)
 
   calculateAutoLayout() {
-    const cardSpacing = 80;
+    const cardSpacing = 52;
+    const badgeExtraLength = 20;
     const processedNodes = [];
     
     for (let i = 0; i < this.compoundNodes.length; i++) {
@@ -243,17 +488,23 @@ export default class FlowBuilder2 extends LightningElement {
       
       const cardHeight = this.getCardHeight(node);
       let connectorHeight = 0;
+      const hasBadge = !!node.connectorLabel;
+      const baseHeight = hasBadge ? cardSpacing + badgeExtraLength : cardSpacing;
       // Decision nodes use left/right branches instead of a single straight connector
       if (node.type === 'decision' && (node.leftBranchLabel || node.rightBranchLabel)) {
         processedNode.showDecisionBranches = true;
       } else if (node.type === 'loop' && node.afterLastLabel) {
         processedNode.showLoopPaths = true;
-        connectorHeight = cardSpacing;
+        connectorHeight = baseHeight;
       } else if (i < this.compoundNodes.length - 1) {
-        connectorHeight = cardSpacing;
+        connectorHeight = baseHeight;
       }
       
       processedNode.connectorHeight = connectorHeight;
+      if (node.isExpandable) {
+        processedNode.collapseIconName = node.isExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+        processedNode.collapseIconTitle = node.isExpanded ? 'Collapse' : 'Expand';
+      }
       processedNodes.push(processedNode);
     }
     
@@ -354,7 +605,7 @@ export default class FlowBuilder2 extends LightningElement {
     // Calculate the vertical distance needed to reach the next card
     const cardWidth = 285; // --alc-element-card-width
     const cardHeight = 144; // Standard card height
-    const cardSpacing = this.cardSpacing;
+    const cardSpacing = 52;
     
     // Horizontal segment: from right edge of loop card to the right
     const horizontalRight = 100; // Distance to extend right
@@ -417,6 +668,7 @@ export default class FlowBuilder2 extends LightningElement {
         descriptionTooltip: this.getDescriptionTooltip(node),
         showConnector: this.showConnector(node),
         connectorClass: this.getConnectorClass(node),
+        logicConnectorClass: `logic-connector ${this.getConnectorClass(node)}${this.getConnectorLabel(node) ? ' has-badge' : ''}`,
         connectorContainerStyle: this.getConnectorContainerStyle(node),
         connectorLabel: this.getConnectorLabel(node),
         svgWidth: this.getSvgWidth(node),
@@ -437,44 +689,46 @@ export default class FlowBuilder2 extends LightningElement {
           base.rightBranch.strokeColor = strokeColor;
           base.rightBranch.strokeWidth = strokeWidthBranch;
         }
-        // Straight connectors after branches (badge and + like other connectors)
-        const cardSpacing = 80;
+        // Straight connectors after branches (badge and + like other connectors) - 20px extra when badge present
+        const cardSpacing = 52;
+        const badgeExtraLength = 20;
         const cardBorderWidth = 1;
-        const connectorHeight = cardSpacing + (cardBorderWidth * 2);
+        const connectorWithBadgeHeight = (cardSpacing + badgeExtraLength) + (cardBorderWidth * 2);
         if (base.leftBranch) {
           base.leftBranchStraightConnector = {
-            pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + cardBorderWidth}`,
+            pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + badgeExtraLength + cardBorderWidth}`,
             svgWidth: 4,
-            svgHeight: connectorHeight,
-            svgStyle: `width: 4px; height: ${connectorHeight}px; display: block; margin: 0 auto;`,
+            svgHeight: connectorWithBadgeHeight,
+            svgStyle: `width: 4px; height: ${connectorWithBadgeHeight}px; display: block; margin: 0 auto;`,
             connectorLabel: node.leftBranchLabel,
-            connectorHeight: cardSpacing,
+            connectorHeight: cardSpacing + badgeExtraLength,
             connectorClass: 'straight',
-            connectorContainerStyle: `height: ${connectorHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
+            connectorContainerStyle: `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
             strokeColor,
             strokeWidth: '2'
           };
         }
         if (base.rightBranch) {
           base.rightBranchStraightConnector = {
-            pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + cardBorderWidth}`,
+            pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + badgeExtraLength + cardBorderWidth}`,
             svgWidth: 4,
-            svgHeight: connectorHeight,
-            svgStyle: `width: 4px; height: ${connectorHeight}px; display: block; margin: 0 auto;`,
+            svgHeight: connectorWithBadgeHeight,
+            svgStyle: `width: 4px; height: ${connectorWithBadgeHeight}px; display: block; margin: 0 auto;`,
             connectorLabel: node.rightBranchLabel,
-            connectorHeight: cardSpacing,
+            connectorHeight: cardSpacing + badgeExtraLength,
             connectorClass: 'straight',
-            connectorContainerStyle: `height: ${connectorHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
+            connectorContainerStyle: `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
             strokeColor,
             strokeWidth: '2'
           };
         }
       }
       if (node.showLoopPaths) {
-        const cardSpacing = 80;
-        const h = cardSpacing;
+        const cardSpacing = 52;
+        const badgeExtraLength = 20;
+        const h = cardSpacing + badgeExtraLength; // For Each has badge
         const cardBorderWidth = 1;
-        // For Each connector: center-aligned vertical line from bottom of loop card
+        // For Each connector: center-aligned vertical line from bottom of loop card (72px with badge)
         base.forEachConnector = {
           pathData: `M 2, ${-cardBorderWidth} L 2, ${h + cardBorderWidth}`,
           svgWidth: 4,
@@ -487,8 +741,8 @@ export default class FlowBuilder2 extends LightningElement {
           strokeColor,
           strokeWidth: '2'
         };
-        // After Last connector: production has left: 0, top: 0 - path left (x=2) touches Loop card left edge
-        // Path: left vert (top) → arc → top horiz → arc → right long vert → arc → bottom horiz → arc → left vert (bottom)
+        // After Last connector: matches production - path starts at left (touches Loop card), C-shape down right then back left to next card
+        // Production path: M 2,2 L 2,18 A 16,16 → 18,34 L 176.5,34 A 16,16 → 192.5,50 L 192.5,rightVertEndY A 16,16 → 176.5,bottomHorizY L 18,bottomHorizY A 16,16 → 2,bottomLeftVertEnd L 2,pathEndY
         const currentIndex = nodes.findIndex(n => n.id === node.id);
         const nextCard = nodes[currentIndex + 3]; // Skip the two assignment cards in the loop
         if (nextCard && node.afterLastLabel) {
@@ -497,7 +751,7 @@ export default class FlowBuilder2 extends LightningElement {
           const loopCardTop = node.position.top;
           const cardCenterY = cardHeight / 2;
           const R = this.branchPathRadius; // 16
-          const W = this.loopBackHorizontalExtent; // 190.5
+          const W = this.loopBackHorizontalExtent; // 190.5 - matches production
           const leftX = 2;
           const rightX = W + 2; // 192.5
           const topY = 2;
@@ -505,18 +759,18 @@ export default class FlowBuilder2 extends LightningElement {
           const topHorizY = 34;
           const rightVertStartY = 50;
           
-          // Production: left: 0, top: 0 - connector at same position as Loop card, path extends right
           const containerTop = 0;
           const verticalSpan = nextCardTop - (loopCardTop + cardCenterY);
-          const rightVertEndY = verticalSpan - 54;
-          const bottomHorizY = rightVertEndY + R;
-          const bottomLeftVertEnd = bottomHorizY + R;
-          const pathEndY = bottomLeftVertEnd + 24;
+          const afterLastExtend = 30; // Extend bottom vertical line a bit more past Update Records card top
+          const pathEndY = nextCardTop - loopCardTop + afterLastExtend;
+          const bottomLeftVertEnd = pathEndY - 200;
+          const bottomHorizY = bottomLeftVertEnd - R;
+          const rightVertEndY = bottomHorizY - R;
           
-          // Path: starts at left (x=2) = Loop card left edge, goes down - no line going up
+          // Production path: left vert (top) → arc → top horiz → arc → right long vert → arc → bottom horiz → arc → left vert (bottom)
           const pathData = `M ${leftX}, ${topY} L ${leftX}, ${topLeftVertEnd} A ${R} ${R} 0 0 0 ${leftX + R}, ${topHorizY} L ${rightX - R}, ${topHorizY} A ${R} ${R} 0 0 1 ${rightX}, ${rightVertStartY} L ${rightX}, ${rightVertEndY} A ${R} ${R} 0 0 1 ${rightX - R}, ${bottomHorizY} L ${leftX + R}, ${bottomHorizY} A ${R} ${R} 0 0 0 ${leftX}, ${bottomLeftVertEnd} L ${leftX}, ${pathEndY}`;
           
-          const svgWidth = W + 6; // 196.5
+          const svgWidth = W + 6; // 196.5 - matches production
           const svgHeight = Math.max(pathEndY + 4, rightVertEndY + 32);
           
           // Production badge: left: 190.5px, top: 120px
@@ -528,25 +782,22 @@ export default class FlowBuilder2 extends LightningElement {
             svgWidth,
             svgHeight,
             svgStyle: `position: absolute; left: -2px; top: -2px; width: ${svgWidth}px; height: ${svgHeight}px;`,
-            containerStyle: `position: absolute; left: 0; top: ${containerTop}px; width: ${W}px; height: ${svgHeight}px; overflow: visible;`,
+            containerStyle: `position: absolute; left: 142.5px; top: ${containerTop}px; width: ${W}px; height: ${svgHeight}px; overflow: visible;`,
             connectorLabel: node.afterLastLabel,
             connectorHeight: verticalSpan,
             connectorClass: 'loopAfterLast',
             strokeColor,
             strokeWidth: strokeWidthBranch,
             badgeStyle: `left: ${badgeLeft}px; top: ${badgeTop}px; transform: translate(-50%, -50%);`,
-            triggerStyle: `left: ${badgeLeft}px; top: ${badgeTop + 40}px; transform: translate(-50%, -50%);`
+            triggerStyle: `left: ${leftX - 2}px; top: ${(bottomLeftVertEnd + pathEndY) / 2 - 90}px; transform: translate(-50%, -50%);`
           };
         }
       }
       // Check if any node loops back to this node (add loop-back connector to loop card)
+      // Production: left: -190.5px, top: 0, width: 190.5, no badge
       const nodesThatLoopBack = nodes.filter(n => n.loopBackTo === node.id);
       if (nodesThatLoopBack.length > 0) {
-        // This is a loop card - add loop-back connector(s) that connect back to it
-        const cardWidth = 285; // --alc-element-card-width
-        const loopCardHeight = node.height || 144;
         const loopCardTop = node.position.top;
-        const loopCardCenterY = loopCardHeight / 2;
         const R = this.branchPathRadius; // 16
         const W = this.loopBackHorizontalExtent; // 190.5
         const rightX = W + 2; // 192.5
@@ -559,20 +810,19 @@ export default class FlowBuilder2 extends LightningElement {
         // For each node that loops back, create a connector
         nodesThatLoopBack.forEach(backNode => {
           const backCardBottom = backNode.position.top + (backNode.height || 144);
-          // Container top aligns so path y=2 = loop card center; endY = back card bottom in container coords
-          const containerTop = loopCardCenterY - topY;
+          const containerTop = 0; // Production: top: 0
           const endY = backCardBottom - loopCardTop - containerTop;
-          // leftVertEndY + 24 = endY (arc 16 + arc 16 - 8)
-          const leftVertEndY = endY - 24;
+          const loopBackShorten = 72; // Shorten connector by 100px
+          const leftVertEndY = endY - 24 - loopBackShorten;
           const bottomHorizY = leftVertEndY + R;
-          const bottomRightVertEnd = bottomHorizY + R;
-          const pathEndY = bottomRightVertEnd - 8;
+          const bottomRightVertEnd = bottomHorizY - R; // Arc ends above horizontal (production)
+          const pathEndY = bottomRightVertEnd - 64;
           
-          // Production path: rounded U-shape - right vert → arc → top horiz → arc → left long vert → arc → bottom horiz → arc → right vert
+          // Production path: M 192.5,2 L 192.5,18 A 16,16 → 176.5,34 L 18,34 A 16,16 → 2,50 L 2,leftVertEndY A 16,16 → 18,bottomHorizY L 176.5,bottomHorizY A 16,16 → 192.5,bottomRightVertEnd L 192.5,pathEndY
           const pathData = `M ${rightX}, ${topY} L ${rightX}, ${topRightVertEnd} A ${R} ${R} 0 0 1 ${rightX - R}, ${topHorizY} L ${leftX + R}, ${topHorizY} A ${R} ${R} 0 0 0 ${leftX}, ${leftVertStartY} L ${leftX}, ${leftVertEndY} A ${R} ${R} 0 0 0 ${leftX + R}, ${bottomHorizY} L ${rightX - R}, ${bottomHorizY} A ${R} ${R} 0 0 0 ${rightX}, ${bottomRightVertEnd} L ${rightX}, ${pathEndY}`;
           
-          const svgWidth = W + 4; // 194.5
-          const svgHeight = Math.max(endY + 4, leftVertEndY + 32);
+          const svgWidth = W + 4; // 194.5 - matches production
+          const svgHeight = Math.max(pathEndY + 28, leftVertEndY + 32);
           
           if (!base.loopBackPaths) {
             base.loopBackPaths = [];
@@ -583,10 +833,11 @@ export default class FlowBuilder2 extends LightningElement {
             svgWidth,
             svgHeight,
             svgStyle: `position: absolute; left: -2px; top: -2px; width: ${svgWidth}px; height: ${svgHeight}px;`,
-            containerStyle: `position: absolute; left: -${W}px; top: ${containerTop}px; width: ${W}px; height: ${svgHeight}px; overflow: visible; z-index: 1;`,
+            containerStyle: `position: absolute; left: ${-W + 142.5}px; top: ${containerTop}px; width: ${W}px; height: ${svgHeight}px; overflow: visible; z-index: 1;`,
             connectorClass: 'loopBack',
             strokeColor,
-            strokeWidth: strokeWidthBranch
+            strokeWidth: strokeWidthBranch,
+            triggerStyle: `position: absolute; left: ${rightX - 2}px; top: ${bottomRightVertEnd - 16}px; transform: translate(-50%, -50%);`
           });
         });
       }
@@ -594,10 +845,10 @@ export default class FlowBuilder2 extends LightningElement {
       if (node.loopBackTo) {
         // This node loops back to another node - mark it but don't render connector here
         // The connector will be rendered in the loop card's node
-        // Show a spacer so the same gap (cardSpacing) is preserved between this card and the next
+        // Show a spacer for the gap between assignment and update records card (120px)
         base.hasLoopBack = true;
         base.showConnectorSpacer = true;
-        const spacerHeight = 80; // Same as cardSpacing used for other connectors
+        const spacerHeight = 120; // Gap between Add loop item and Update the Contacts card
         base.connectorSpacerStyle = `height: ${spacerHeight}px; position: relative;`;
       }
       return base;
@@ -628,13 +879,13 @@ export default class FlowBuilder2 extends LightningElement {
   getIconClass(node) {
     const baseClasses = 'slds-icon_container';
     const typeClasses = {
-      'start': 'background-green slds-icon__container_circle slds-icon-utility-right',
+      'start': 'background-green slds-icon_container_circle slds-icon-utility-right',
       'getRecords': 'background-pink slds-icon-standard-record-lookup',
       'decision': 'background-orange slds-icon-standard-decision',
       'assignment': 'background-orange slds-icon-standard-assignment',
       'loop': 'background-orange slds-icon-standard-loop',
       'recordUpdate': 'background-pink slds-icon-standard-record-update',
-      'end': 'background-red slds-icon__container_circle slds-icon-utility-stop'
+      'end': 'background-red slds-icon_container_circle slds-icon-utility-stop'
     };
 
     const typeClass = typeClasses[node.type] || '';
@@ -656,6 +907,9 @@ export default class FlowBuilder2 extends LightningElement {
     let classes = 'slds-card base-card border';
     if (node.isEndElement) {
       classes += ' is-end-element';
+    }
+    if (this.selectedElement && node.id === this.selectedElement.id) {
+      classes += ' is-active';
     }
     return classes;
   }
