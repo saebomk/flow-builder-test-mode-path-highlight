@@ -1,0 +1,287 @@
+.slds-template_default {
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    padding: 0;
+  }
+  
+  .slds-template__container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 0;
+  }
+  
+  /* Global Header Styles */
+  .slds-global-header_container {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .slds-global-header_container .slds-global-header {
+    border-bottom: none;
+    box-shadow: none;
+  }
+  
+  .slds-global-header__logo {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+  }
+  
+  .slds-global-header__logo-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--slds-g-color-neutral-base-10, #181818);
+  }
+  
+  .salesforce-logo {
+    height: 1.75rem;
+    width: auto;
+    color: var(--slds-g-color-brand-base-60, #0176d3);
+  }
+  
+  .slds-global-actions {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+  
+  /* Ensure buttons are default size (remove small modifier) */
+  .slds-global-actions__item .slds-button_icon-container {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  
+  /* Action icons size and spacing */
+  .slds-global-actions__item {
+    margin-left: 0.25rem; /* 4px */
+    margin-right: 0.25rem; /* 4px */
+  }
+  
+  .slds-global-actions__item .slds-button__icon {
+    width: 1.25rem; /* 20px */
+    height: 1.25rem; /* 20px */
+  }
+  
+  .slds-global-actions__item svg.slds-button__icon {
+    width: 1.25rem; /* 20px */
+    height: 1.25rem; /* 20px */
+  }
+  
+  /* App Navigation Styles */
+  .slds-context-bar {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+    border-bottom: none;
+    box-shadow: none;
+  }
+  
+  /* Brand Band Styles */
+  .slds-brand-band {
+    flex: 1;
+    overflow-y: auto;
+    position: relative;
+    min-height: 0; /* Allows flex child to shrink below content size */
+  }
+  
+  .slds-brand-band .slds-template__container {
+    padding: 0;
+  }
+  
+  .slds-container_fluid {
+    max-width: 100%;
+    position: relative;
+    padding: 0.75rem; /* 12px */
+  }
+
+  .main-content_table-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  
+  /* Card Styles */
+  .slds-card {
+    border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+    overflow: hidden;
+    background-color: var(--sds-g-color-surface-1, #ffffff);
+  }
+  
+  .slds-card__body {
+    overflow: hidden;
+  }
+
+  /* Table Page Header Padding */
+  .slds-card__header.slds-page-header {
+    padding: 0.5rem 0.75rem; /* 8px top/bottom, 12px left/right */
+  }
+
+  /* No gap between page header and data table - all tables */
+  .slds-card__header.slds-page-header:has(+ .slds-card__body_table) {
+    padding-bottom: 12;
+    margin-bottom: 0;
+  }
+
+  .slds-card__body_table {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  /* Table Page Header Label Text Alignment */
+  .slds-card__header.slds-page-header .slds-grid.slds-wrap {
+    display: flex;
+    align-items: flex-end;
+    margin-top: 0;
+    padding: 0;
+  }
+
+  .slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    margin-left: 0;
+    padding-left: 0;
+    /* Align text start with flow icon - icon is in slds-media__figure with slds-m-right_small */
+    /* The icon starts at the left edge of the card header (accounting for header padding) */
+    /* Since we want text to align with icon, we need to match the icon's left position */
+  }
+
+  .slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child p {
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Full-width, full-height table page (Flows and Orchestrations tabs) */
+  .table-page-full {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .table-page-full .slds-card_full-height {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .table-page-full .slds-card__body_table {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .table-page-full .slds-card__body_table .slds-table {
+    width: 100%;
+  }
+
+  /* Monitor tab: tabs_card + Flow Interviews table */
+  .monitor-tabs.slds-tabs_card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+    overflow: hidden;
+    background-color: var(--sds-g-color-surface-1, #ffffff);
+  }
+
+  .monitor-tabs .slds-tabs_default {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .monitor-tabs .slds-tabs_default__content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .monitor-tabs .slds-tabs_default__content .slds-card {
+    border: none;
+    border-radius: 0;
+  }
+
+  /* Monitor Flow Interviews: container with border neutral 80 */
+  .monitor-tabs .slds-tabs_default__content .monitor-flow-interviews-card {
+    border: 1px solid var(--slds-g-color-palette-neutral-80, var(--slds-g-color-neutral-base-1, #c9c9c9));
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+  }
+
+  /* Action Hub: page header record-home variant */
+  .slds-page-header_record-home .slds-page-header__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .slds-page-header_record-home .slds-page-header__col-title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .slds-page-header_record-home .slds-page-header__col-actions {
+    flex-shrink: 0;
+  }
+
+  .slds-page-header_record-home .filter-fixed {
+    flex: 1;
+    min-width: 12rem;
+    max-width: 20rem;
+  }
+
+  /* Action Hub: custom_notification icon background - indigo 50 */
+  .slds-icon-standard-custom-notification {
+    --slds-c-icon-color-background: var(--slds-g-color-palette-indigo-50, rgb(88, 103, 232));
+  }
+
+  /* Action Hub: card header with item count and search */
+  .action-hub-search {
+    min-width: 12rem;
+  }
+
+  /* Flow Logs: search bar */
+  .flow-logs-search {
+    min-width: 12rem;
+  }
+
+  /* Flow Detail View */
+  .flow-detail-view {
+    width: 100%;
+  }
+
+  .flow-detail-header .slds-page-header__detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .flow-detail-header .slds-page-header__detail-block {
+    max-width: 10rem;
+    margin-right: 1rem;
+  }
+
+  .flow-detail-tabs .slds-tabs_default__content {
+    padding: 1rem;
+  }
+  

@@ -1,0 +1,290 @@
+<template>
+  <main>
+    <!-- Builder Header -->
+    <div class="slds-builder-header_container">
+      <header class="slds-builder-header">
+        <div class="slds-builder-header__item">
+          <button 
+            class="slds-button slds-button_icon slds-builder-header__item-action" 
+            title="Back"
+            aria-label="Back"
+            onclick={handleBack}>
+            <span class="slds-icon_container slds-current-color">
+              <lightning-icon icon-name="utility:back" size="x-small" alternative-text="Back"></lightning-icon>
+              <span class="slds-assistive-text">Back</span>
+            </span>
+          </button>
+        </div>
+        <div class="slds-builder-header__item">
+          <div class="slds-builder-header__item-label slds-media slds-media_center">
+            <div class="slds-media__figure">
+              <span class="slds-icon_container slds-current-color">
+                <lightning-icon icon-name="utility:flow" size="x-small" alternative-text="Flow Builder"></lightning-icon>
+              </span>
+            </div>
+            <div class="slds-media__body">Flow Builder</div>
+          </div>
+        </div>
+        <nav class="slds-builder-header__item slds-builder-header__nav">
+          <ul class="slds-builder-header__nav-list">
+            <li class="slds-builder-header__nav-item">
+              <button class="slds-button slds-builder-header__item-action slds-media slds-media_center"
+                aria-haspopup="true" aria-expanded="false" title="View Options">
+                <span class="slds-media__figure">
+                  <span class="slds-icon_container slds-current-color">
+                    <lightning-icon icon-name="utility:page" size="x-small" alternative-text="Page"></lightning-icon>
+                  </span>
+                </span>
+                <span class="slds-media__body">
+                  <span class="slds-truncate" title={flowNameWithVersion}>{flowNameWithVersion}</span>
+                  <span class="slds-icon_container slds-current-color slds-m-left_small">
+                    <lightning-icon icon-name="utility:down" size="x-small" alternative-text="Open menu"></lightning-icon>
+                  </span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="slds-builder-header__item slds-builder-header__utilities">
+          <div class="slds-builder-header__utilities-item">
+            <a href="#" class="slds-builder-header__item-action slds-media slds-media_center">
+              <div class="slds-media__figure">
+                <span class="slds-icon_container slds-current-color">
+                  <lightning-icon icon-name="utility:help" size="x-small" alternative-text="Help"></lightning-icon>
+                </span>
+              </div>
+              <div class="slds-media__body">Help</div>
+            </a>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- Builder Toolbar -->
+    <div class="slds-builder-toolbar" role="toolbar">
+      <div class="builder-toolbar__left-group">
+        <div class="slds-builder-toolbar__item-group" aria-label="Panel Actions">
+          <button 
+            class="slds-button slds-button_icon slds-button_icon-border" 
+            title="Toolbox" 
+            aria-label="Toolbox"
+            onclick={handleToolboxClick}>
+            <lightning-icon icon-name="utility:toggle_panel_left" size="x-small" alternative-text="Toolbox"></lightning-icon>
+            <span class="slds-assistive-text">Toolbox</span>
+          </button>
+          <button 
+            class="slds-button slds-button_icon slds-button_icon-border" 
+            title="Errors and Warnings" 
+            aria-label="Errors and Warnings"
+            onclick={handleErrorsClick}>
+            <lightning-icon icon-name="utility:error" size="x-small" alternative-text="Errors and Warnings"></lightning-icon>
+            <span class="slds-assistive-text">Errors and Warnings</span>
+          </button>
+        </div>
+        <div class="slds-builder-toolbar__item-group builder-toolbar__canvas-group" aria-label="Canvas Actions">
+          <button class="slds-button slds-button_icon slds-button_icon-border" title="Multi-Select" aria-label="Multi-Select">
+            <lightning-icon icon-name="utility:multi_select_checkbox" size="x-small" alternative-text="Multi-Select"></lightning-icon>
+            <span class="slds-assistive-text">Multi-Select</span>
+          </button>
+          <div class="slds-button-group">
+            <button class="slds-button slds-button_icon slds-button_icon-border" title="Undo" aria-label="Undo">
+              <lightning-icon icon-name="utility:undo" size="x-small" alternative-text="Undo"></lightning-icon>
+              <span class="slds-assistive-text">Undo</span>
+            </button>
+            <button class="slds-button slds-button_icon slds-button_icon-border" title="Redo" aria-label="Redo">
+              <lightning-icon icon-name="utility:redo" size="x-small" alternative-text="Redo"></lightning-icon>
+              <span class="slds-assistive-text">Redo</span>
+            </button>
+          </div>
+          <button class="slds-button slds-button_icon slds-button_icon-border" title="Canvas Settings" aria-label="Canvas Settings">
+            <lightning-icon icon-name="utility:settings" size="x-small" alternative-text="Canvas Settings"></lightning-icon>
+            <span class="slds-assistive-text">Canvas Settings</span>
+          </button>
+          <div class="slds-form-element builder-toolbar__layout-select">
+            <div class="slds-form-element__control">
+              <div class="slds-select_container">
+                <select class="slds-select" aria-label="Canvas Layout">
+                  <option value="auto-layout">Auto-Layout</option>
+                  <option value="free-form">Free-Form</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slds-builder-toolbar__actions" aria-label="Document actions">
+        <div class="builder-header-status-info">
+          <span class="slds-text-body_small slds-text-color_weak">Last saved on {lastSavedDate}</span>
+          <span class="slds-badge">{status}</span>
+        </div>
+        <div class="slds-button-group" role="group">
+          <button class="slds-button slds-button_neutral">Save as New Version</button>
+          <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last">
+            <button class="slds-button slds-button_icon slds-button_icon-border-filled" aria-haspopup="true" aria-expanded="false" title="Show More" aria-label="Show More">
+              <lightning-icon icon-name="utility:down" size="x-small" alternative-text="Show More"></lightning-icon>
+              <span class="slds-assistive-text">Show More</span>
+            </button>
+          </div>
+        </div>
+        <button class="slds-button slds-button_neutral">Save</button>
+        <template if:false={isFlowActivated}>
+          <button class="slds-button slds-button_brand">Activate</button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Flow Canvas -->
+    <div class="slds-flow-canvas">
+      <!-- Left Panel -->
+      <div class={panelClasses} role="dialog" aria-labelledby="panel-header-title">
+        <div class="slds-panel__header">
+          <h2 id="panel-header-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={panelTitle}>
+            {panelTitle}
+          </h2>
+          <div class="slds-panel__header-actions">
+            <button 
+              class="slds-button slds-button_icon slds-button_icon-small slds-panel__close" 
+              title="Close Panel"
+              aria-label="Close Panel"
+              onclick={handlePanelClose}>
+              <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close Panel"></lightning-icon>
+              <span class="slds-assistive-text">Close Panel</span>
+            </button>
+          </div>
+        </div>
+        <div class="slds-panel__body">
+          <div>A panel body accepts any layout or component</div>
+        </div>
+      </div>
+
+      <!-- Flow Content -->
+      <div class="slds-flow-canvas__content">
+        <div class="card-layout">
+          <template for:each={processedNodes} for:item="node" for:index="index">
+            <!-- Compound Node -->
+            <div key={node.id} class="alc-compound-node">
+              <!-- Element Card -->
+              <div class="alc-element-card">
+                <div class="element-card">
+                  <div class={node.cardClass} 
+                       tabindex={node.tabIndex}
+                       draggable="true" 
+                       role="menu"
+                       aria-label={node.ariaLabel}
+                       aria-describedby={node.ariaDescribedBy}>
+                    <div class="slds-card__header">
+                      <div class="element-info">
+                        <div>
+                          <span>
+                            <template if:true={node.isExpandable}>
+                              <div class="collapse-icon-wrapper slds-m-right_xx-small">
+                                <lightning-button-icon 
+                                  class="section-arrow" 
+                                  variant="container"
+                                  title="Collapse"
+                                  aria-expanded={node.isExpanded}>
+                                </lightning-button-icon>
+                              </div>
+                            </template>
+                            <lightning-icon 
+                              class={node.iconClass} 
+                              icon-name={node.iconName} 
+                              size={node.iconSize}
+                              variant="inverse"
+                              alternative-text={node.ariaLabel}
+                              role="button">
+                            </lightning-icon>
+                          </span>
+                        </div>
+                        <span class="text-container">
+                          <div class="label-icon-container">
+                            <span class="text-element-label slds-align-middle slds-truncate" title={node.label}>
+                              {node.label}
+                            </span>
+                          </div>
+                          <template if:true={node.showDescription}>
+                            <div class="text-element-type slds-truncate">
+                              <span tabindex="-1">
+                                <span class="element-type-label" role="menuitem" title={node.description}>
+                                  {node.description}
+                                </span>
+                              </span>
+                            </div>
+                          </template>
+                        </span>
+                        <span class="selection-checkbox-container slds-icon_container slds-visual-picker__text-check"></span>
+                        <template if:true={node.hasDescription}>
+                          <span class="description-container slds-icon_container" aria-description={node.elementDescription}>
+                            <lightning-button-icon 
+                              class="button-icon" 
+                              size="medium" 
+                              variant="bare"
+                              icon-name="utility:info"
+                              title={node.descriptionTooltip}>
+                            </lightning-button-icon>
+                          </span>
+                        </template>
+                        <template if:true={node.showMenu}>
+                          <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small">
+                            <lightning-button-icon 
+                              variant="container"
+                              icon-name="utility:threedots_vertical"
+                              title="Actions"
+                              aria-expanded="false"
+                              aria-haspopup="menu">
+                            </lightning-button-icon>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                    <div class="element-menu-body-container" style="height: 0px"></div>
+                    <template if:true={node.showMetrics}>
+                      <template if:true={isFlowActivated}>
+                        <div class="metric-row">
+                          <div class="top-border-box slds-col slds-grid slds-grid_align-spread">
+                            <span class="metric-label slds-truncate" title="Total Runs">
+                              <a href="#" role="menuitem" tabindex="-1">Total Runs</a>
+                            </span>
+                            <span class="metric-value slds-truncate" title={node.metricValue}>{node.metricValue}</span>
+                          </div>
+                        </div>
+                      </template>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Connector -->
+              <template if:true={node.showConnector}>
+                <div class={node.logicConnectorClass} style={node.connectorContainerStyle}>
+                  <svg height={node.svgHeight} width={node.svgWidth} class={node.connectorClass} style={node.svgStyle}>
+                    <g>
+                      <path d={node.pathData} stroke={node.strokeColor} stroke-width={node.strokeWidth} fill="none"></path>
+                    </g>
+                  </svg>
+                  <template if:true={node.connectorLabel}>
+                    <div class="connector-badge slds-align_absolute-center">
+                      <span class="slds-badge slds-badge_lightest" title={node.connectorLabel}>{node.connectorLabel}</span>
+                    </div>
+                  </template>
+                  <div class="trigger-wrapper">
+                    <button 
+                      class="slds-button slds-button_icon connector slds-button_icon-small" 
+                      aria-haspopup="dialog" 
+                      tabindex="0" 
+                      type="button" 
+                      aria-label="Add element"
+                      title="Add element">
+                      <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                      <span class="slds-assistive-text">Add element</span>
+                    </button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </main>
+</template>

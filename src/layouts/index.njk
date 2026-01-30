@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Page Title</title>
+
+    <!-- Point to SLDS stylesheet -->
+    <!-- <link
+      rel="stylesheet"
+      href="/public/slds/styles/salesforce-lightning-design-system.css"
+    /> -->
+
+    <!-- Point to SLDS+ stylesheet -->
+    <link rel="stylesheet" href="/public/assets/slds-plus.css" />
+  </head>
+
+  <!-- To enable dark mode, add class="slds-color-scheme--dark" to the <body> -->
+  <body>
+    {{ body | safe }}
+    {{ lwr_resources | safe }}
+  </body>
+</html>
