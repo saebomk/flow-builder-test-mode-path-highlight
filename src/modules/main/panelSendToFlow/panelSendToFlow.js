@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 
-export default class SendToFlowPanel extends LightningElement {
+export default class PanelSendToFlow extends LightningElement {
   @track label = '';
   @track apiName = '';
   @track description = '';

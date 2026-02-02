@@ -1,0 +1,98 @@
+/* Element Details Panel Styles */
+:host {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    z-index: 200;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+    pointer-events: none;
+}
+
+:host(.is-open) {
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.element-details-panel {
+    height: 100%;
+    background-color: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+.element-details-panel.slds-panel_docked {
+    position: relative;
+}
+
+.slds-panel_docked {
+    display: block !important;
+    position: relative;
+    height: 100%;
+}
+
+.element-details-panel .slds-panel__header_custom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2);
+}
+
+.element-details-panel .slds-panel__header_custom .slds-media {
+    flex: 1;
+    min-width: 0;
+}
+
+.element-details-section {
+    margin-inline: calc(var(--slds-g-spacing-3) * -1);
+    padding-inline: var(--slds-g-spacing-3);
+}
+
+.form-fields-row {
+    gap: 8px;
+}
+
+.element-details-panel .slds-panel__body {
+    overflow-y: auto;
+    height: calc(100% - 56px);
+}
+
+/* Icon background colors */
+.background-green {
+    --sds-c-icon-color-background: var(--slds-g-color-palette-teal-50);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-teal-50);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
+    background-color: var(--slds-g-color-palette-teal-50);
+    border-radius: 9999px;
+}
+
+.background-pink {
+    --sds-c-icon-color-background: var(--slds-g-color-palette-pink-60);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-pink-60);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
+    background-color: var(--slds-g-color-palette-pink-60);
+}
+
+.background-orange {
+    --sds-c-icon-color-background: var(--slds-g-color-palette-orange-60);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-orange-60);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
+    background-color: var(--slds-g-color-palette-orange-60);
+}
+
+.background-red {
+    --sds-c-icon-color-background: var(--slds-g-color-palette-red-50);
+    --slds-c-icon-color-background: var(--slds-g-color-palette-red-50);
+    --slds-c-icon-color-foreground: var(--slds-g-color-on-accent-1);
+    background-color: var(--slds-g-color-palette-red-50);
+    border-radius: 9999px;
+}
+
+.slds-icon_container_circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+}

@@ -27,36 +27,44 @@
       </div>
       <div class="slds-panel__body">
         <div class="element-details-section slds-p-bottom_medium slds-m-bottom_medium">
-          <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_small">
-            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-              <div class="slds-form-element">
-                <lightning-input
-                  label="Label"
-                  value={element.label}
-                  onchange={handleLabelChange}
-                  data-field="label">
-                </lightning-input>
+          <!-- Common fields for all elements except Start -->
+          <template if:true={showCommonFields}>
+            <div class="slds-grid slds-m-bottom_small form-fields-row">
+              <div class="slds-col slds-size_1-of-2">
+                <div class="slds-form-element">
+                  <lightning-input
+                    label="Label"
+                    value={element.label}
+                    onchange={handleLabelChange}
+                    data-field="label"
+                    required>
+                  </lightning-input>
+                </div>
+              </div>
+              <div class="slds-col slds-size_1-of-2">
+                <div class="slds-form-element">
+                  <lightning-input
+                    label="API Name"
+                    value={element.apiName}
+                    onchange={handleApiNameChange}
+                    data-field="apiName"
+                    required>
+                  </lightning-input>
+                </div>
               </div>
             </div>
-            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-              <div class="slds-form-element">
-                <lightning-input
-                  label="API Name"
-                  value={element.apiName}
-                  onchange={handleApiNameChange}
-                  data-field="apiName">
-                </lightning-input>
-              </div>
+            <div class="slds-form-element slds-m-bottom_medium">
+              <lightning-textarea
+                label="Description"
+                value={element.elementDescription}
+                onchange={handleDescriptionChange}
+                data-field="elementDescription">
+              </lightning-textarea>
             </div>
-          </div>
-          <div class="slds-form-element">
-            <lightning-textarea
-              label="Description"
-              value={element.elementDescription}
-              onchange={handleDescriptionChange}
-              data-field="elementDescription">
-            </lightning-textarea>
-          </div>
+          </template>
+          
+          <!-- Element-specific content slot -->
+          <slot></slot>
         </div>
       </div>
     </template>

@@ -20,16 +20,16 @@ export default class FlowBuilder1 extends LightningElement {
   isPanning = false;
   panStartX = 0;
   panStartY = 0;
-  scrollStartX = 0;
-  scrollStartY = 0;
+  panOffsetX = 0;
+  panOffsetY = 0;
+  panStartOffsetX = 0;
+  panStartOffsetY = 0;
 
   // Add element menu state
   @track showAddElementMenu = false;
   @track addElementMenuPosition = { top: 0, left: 0 };
   @track activeConnectorId = null;
   
-  // Panel state
-  @track showSendToFlowPanel = false;
   
 
   get flowNameWithVersion() {
@@ -152,14 +152,13 @@ export default class FlowBuilder1 extends LightningElement {
       } else {
         this.template.host.removeAttribute('data-panel-open');
       }
-      if (this.selectedElement || this.showSendToFlowPanel) {
+      if (this.selectedElement) {
         this.template.host.setAttribute('data-element-panel-open', 'true');
       } else {
         this.template.host.removeAttribute('data-element-panel-open');
       }
-      if (!this.initialFitDone) {
-        this.scheduleInitialFit();
-      }
+      // Start at 100% zoom - skip initial fit
+      this.initialFitDone = true;
     }
   }
 
@@ -183,6 +182,9 @@ export default class FlowBuilder1 extends LightningElement {
           const scaleX = availableWidth / contentWidth;
           const scaleY = availableHeight / contentHeight;
           this.zoomLevel = Math.min(scaleX, scaleY, 1);
+          // Center the start node horizontally
+          this.panOffsetX = 0;
+          this.panOffsetY = 0;
           this.initialFitDone = true;
           return;
         }
@@ -231,22 +233,23 @@ export default class FlowBuilder1 extends LightningElement {
     this.showAddElementMenu = false;
     this.activeConnectorId = null;
     
-    // Handle specific element types
+    // Handle specific element types - create a new element and open the panel
     if (selectedValue === 'send-to-flow') {
-      this.selectedElement = null; // Close element details panel
-      this.showSendToFlowPanel = true;
+      // Create a new Send to Flow element
+      const newElement = {
+        id: `send-to-flow-${Date.now()}`,
+        type: 'send-to-flow',
+        label: 'Send to Flow',
+        apiName: 'Send_to_Flow',
+        elementDescription: '',
+        description: 'Send to Flow',
+        iconName: 'standard:flow',
+        isStartElement: false,
+        isEndElement: false
+      };
+      this.selectedElement = newElement;
     }
     // TODO: Implement element creation logic for other types
-  }
-  
-  handleSendToFlowPanelClose() {
-    this.showSendToFlowPanel = false;
-  }
-  
-  handleSendToFlowPanelSave(event) {
-    console.log('Send to flow saved:', event.detail);
-    this.showSendToFlowPanel = false;
-    // TODO: Add the send to flow element to the canvas
   }
 
   handleAddElementMenuClose() {
@@ -308,8 +311,8 @@ export default class FlowBuilder1 extends LightningElement {
     const nodeId = event.currentTarget?.dataset?.elementId;
     if (!nodeId) return;
     const node = this.getAllElementNodes().find((n) => n.id === nodeId);
+    // Open panel for all elements except End
     if (node && !node.isEndElement) {
-      this.showSendToFlowPanel = false; // Close Send to Flow panel
       this.selectedElement = node;
       event.currentTarget?.focus?.();
     }
@@ -321,19 +324,19 @@ export default class FlowBuilder1 extends LightningElement {
 
   handleElementLabelChange(event) {
     if (this.selectedElement) {
-      this.selectedElement.label = event.target.value;
+      this.selectedElement.label = event.detail.value;
     }
   }
 
   handleElementApiNameChange(event) {
     if (this.selectedElement) {
-      this.selectedElement.apiName = event.target.value;
+      this.selectedElement.apiName = event.detail.value;
     }
   }
 
   handleElementDescriptionChange(event) {
     if (this.selectedElement) {
-      this.selectedElement.elementDescription = event.target.value;
+      this.selectedElement.elementDescription = event.detail.value;
     }
   }
 
@@ -439,36 +442,39 @@ export default class FlowBuilder1 extends LightningElement {
       const scaleX = availableWidth / contentWidth;
       const scaleY = availableHeight / contentHeight;
       this.zoomLevel = Math.min(scaleX, scaleY, 1);
+      
+      // Center the start node horizontally and position it near the top
+      // Reset pan offsets to center content
+      this.panOffsetX = 0;
+      this.panOffsetY = 0;
     }
   }
 
   handleCanvasMouseDown(event) {
     if (event.button === 0 && !event.target.closest('.alc-compound-node, .slds-panel, .element-details-panel, .canvas-zoom-controls, button, a')) {
       this.isPanning = true;
-      const scrollEl = this.template.querySelector('[data-canvas-scroll]');
-      if (scrollEl) {
-        this.panStartX = event.clientX;
-        this.panStartY = event.clientY;
-        this.scrollStartX = scrollEl.scrollLeft;
-        this.scrollStartY = scrollEl.scrollTop;
-      }
+      this.panStartX = event.clientX;
+      this.panStartY = event.clientY;
+      this.panStartOffsetX = this.panOffsetX;
+      this.panStartOffsetY = this.panOffsetY;
     }
   }
 
   handleCanvasMouseMove(event) {
     if (this.isPanning) {
-      const scrollEl = this.template.querySelector('[data-canvas-scroll]');
-      if (scrollEl) {
-        const dx = event.clientX - this.panStartX;
-        const dy = event.clientY - this.panStartY;
-        scrollEl.scrollLeft = this.scrollStartX - dx;
-        scrollEl.scrollTop = this.scrollStartY - dy;
-      }
+      const dx = event.clientX - this.panStartX;
+      const dy = event.clientY - this.panStartY;
+      this.panOffsetX = this.panStartOffsetX + dx;
+      this.panOffsetY = this.panStartOffsetY + dy;
     }
   }
 
   handleCanvasMouseUp() {
     this.isPanning = false;
+  }
+
+  get canvasPanStyle() {
+    return `transform: translate(${this.panOffsetX}px, ${this.panOffsetY}px);`;
   }
 
   handleCanvasWheel(event) {
@@ -480,13 +486,15 @@ export default class FlowBuilder1 extends LightningElement {
         this.zoomLevel = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoomLevel + delta));
       });
     }
-    // Shift + wheel for horizontal scroll
+    // Shift + wheel for horizontal pan
     else if (event.shiftKey) {
       event.preventDefault();
-      const scrollEl = this.template.querySelector('[data-canvas-scroll]');
-      if (scrollEl) {
-        scrollEl.scrollLeft += event.deltaY;
-      }
+      this.panOffsetX -= event.deltaY;
+    }
+    // Regular wheel for vertical pan
+    else {
+      event.preventDefault();
+      this.panOffsetY -= event.deltaY;
     }
   }
 

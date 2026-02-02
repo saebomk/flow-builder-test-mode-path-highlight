@@ -158,10 +158,11 @@ main {
     box-sizing: border-box;
 }
 
-/* Inner scroll wrapper - centers content when smaller than viewport */
+/* Inner scroll wrapper - centers content when smaller than viewport, expands for horizontal scroll */
 .canvas-scroll-inner {
     display: inline-flex;
     min-width: 100%;
+    width: max-content;
     min-height: 100%;
     justify-content: center;
     align-items: flex-start;
