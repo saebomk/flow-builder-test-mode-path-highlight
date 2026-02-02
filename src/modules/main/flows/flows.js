@@ -16,10 +16,10 @@ const ALL_FLOWS_COLUMNS = [
   {
     label: 'Progress Status',
     fieldName: 'status',
-    type: 'text',
+    type: 'badge',
     sortable: true,
-    cellAttributes: {
-      class: { fieldName: 'statusCellClass' }
+    typeAttributes: {
+      badgeClass: { fieldName: 'statusClass' }
     }
   },
   {

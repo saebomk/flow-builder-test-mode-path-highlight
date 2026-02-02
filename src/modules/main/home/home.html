@@ -66,59 +66,18 @@
           </div>
         </div>
         <div class="slds-card__body slds-card__body_table">
-          <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="Recently Modified Flows">
-            <thead>
-              <tr class="slds-line-height_reset">
-                <th scope="col">
-                  <div class="slds-truncate" title="Flow Label">Flow Label</div>
-                </th>
-                <th scope="col">
-                  <div class="slds-truncate" title="Progress Status">Progress Status</div>
-                </th>
-                <th scope="col">
-                  <div class="slds-truncate" title="Flow Type">Flow Type</div>
-                </th>
-                <th scope="col" aria-sort="descending">
-                  <div class="slds-truncate" title="Last Modified Date">Last Modified Date</div>
-                </th>
-                <th scope="col">
-                  <div class="slds-truncate" title="Actions">Actions</div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <template iterator:it={recentlyModifiedFlows}>
-                <tr key={it.value.id} class="slds-hint-parent">
-                  <th scope="row" data-label="Flow Label">
-                    <div class="slds-truncate">
-                      <template if:true={it.value.navigatable}>
-                        <a href="#" onclick={handleFlowClick} data-flow-id={it.value.id} class="slds-text-link_reset">{it.value.label}</a>
-                      </template>
-                      <template if:false={it.value.navigatable}>
-                        <span class="slds-truncate">{it.value.label}</span>
-                      </template>
-                    </div>
-                  </th>
-                  <td data-label="Progress Status">
-                    <span label={it.value.status} class={it.value.statusClass}>{it.value.status}</span>
-                  </td>
-                  <td data-label="Flow Type">
-                    <div class="slds-truncate">{it.value.type}</div>
-                  </td>
-                  <td data-label="Last Modified Date">
-                    <div class="slds-truncate">{it.value.lastModified}</div>
-                  </td>
-                  <td data-label="Actions">
-                    <lightning-button-menu 
-                      alternative-text="Show actions"
-                      icon-name="utility:down"
-                      variant="border-filled">
-                    </lightning-button-menu>
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
+          <lightning-datatable
+            key-field="id"
+            data={recentlyModifiedFlows}
+            columns={recentlyModifiedColumns}
+            hide-checkbox-column
+            sorted-by={recentlyModifiedSortedBy}
+            sorted-direction={recentlyModifiedSortedDirection}
+            default-sort-direction="desc"
+            onsort={handleRecentlyModifiedSort}
+            onrowaction={handleRecentlyModifiedRowAction}>
+            <main-badge-type-provider slot="customdatatypes"></main-badge-type-provider>
+          </lightning-datatable>
         </div>
       </article>
     </div>
@@ -211,40 +170,14 @@
         </div>
         <div class="slds-card__body slds-card__body_table">
           <template if:true={hasErroredFlows}>
-            <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="Errored Flows">
-              <thead>
-                <tr class="slds-line-height_reset">
-                  <th scope="col" aria-sort="ascending">
-                    <div class="slds-truncate" title="Flow Label">Flow Label</div>
-                  </th>
-                  <th scope="col">
-                    <div class="slds-truncate" title="Progress Status">Progress Status</div>
-                  </th>
-                  <th scope="col">
-                    <div class="slds-truncate" title="Actions">Actions</div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <template iterator:it={erroredFlows}>
-                  <tr key={it.value.id} class="slds-hint-parent">
-                    <th scope="row" data-label="Flow Label">
-                      <div class="slds-truncate">{it.value.label}</div>
-                    </th>
-                    <td data-label="Progress Status">
-                      <lightning-badge label={it.value.status} class="slds-badge_error"></lightning-badge>
-                    </td>
-                    <td data-label="Actions">
-                      <lightning-button-menu 
-                        alternative-text="Show actions"
-                        icon-name="utility:down"
-                        variant="border-filled">
-                      </lightning-button-menu>
-                    </td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
+            <lightning-datatable
+              key-field="id"
+              data={erroredFlows}
+              columns={erroredFlowsColumns}
+              hide-checkbox-column
+              onrowaction={handleErroredFlowsRowAction}>
+              <main-badge-type-provider slot="customdatatypes"></main-badge-type-provider>
+            </lightning-datatable>
           </template>
           <template if:false={hasErroredFlows}>
             <div class="slds-text-align_center slds-p-around_large">

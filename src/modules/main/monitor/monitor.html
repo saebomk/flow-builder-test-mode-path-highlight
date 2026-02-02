@@ -47,42 +47,18 @@
               </div>
             </div>
             <div class="slds-card__body slds-card__body_table">
-              <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="All Flow Interviews">
-                <thead>
-                  <tr class="slds-line-height_reset">
-                    <th scope="col"><div class="slds-truncate" title="Name">Name</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Last Modified By">Last Modified By</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Last Modified Date">Last Modified Date</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Interview Status">Interview Status</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Flow Interview Guid">Flow Interview Guid</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Flow API Name">Flow API Name</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Flow Version">Flow Version</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Type">Type</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Actions">Actions</div></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template iterator:it={flowInterviews}>
-                    <tr key={it.value.id} class="slds-hint-parent">
-                      <th scope="row" data-label="Name">
-                        <div class="slds-truncate">{it.value.name}</div>
-                      </th>
-                      <td data-label="Last Modified By"><div class="slds-truncate">{it.value.lastModifiedBy}</div></td>
-                      <td data-label="Last Modified Date"><div class="slds-truncate">{it.value.lastModifiedDate}</div></td>
-                      <td data-label="Interview Status">
-                        <span class={it.value.interviewStatusClass}>{it.value.interviewStatus}</span>
-                      </td>
-                      <td data-label="Flow Interview Guid"><div class="slds-truncate" title={it.value.flowInterviewGuid}>{it.value.flowInterviewGuid}</div></td>
-                      <td data-label="Flow API Name"><div class="slds-truncate" title={it.value.flowApiName}>{it.value.flowApiName}</div></td>
-                      <td data-label="Flow Version"><div class="slds-truncate">{it.value.flowVersion}</div></td>
-                      <td data-label="Type"><div class="slds-truncate">{it.value.type}</div></td>
-                      <td data-label="Actions">
-                        <lightning-button-menu alternative-text="Show actions" icon-name="utility:down" variant="border-filled"></lightning-button-menu>
-                      </td>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
+              <lightning-datatable
+                key-field="id"
+                data={flowInterviews}
+                columns={columns}
+                hide-checkbox-column
+                sorted-by={sortedBy}
+                sorted-direction={sortedDirection}
+                default-sort-direction="asc"
+                onsort={handleSort}
+                onrowaction={handleRowAction}>
+                <main-badge-type-provider slot="customdatatypes"></main-badge-type-provider>
+              </lightning-datatable>
             </div>
           </article>
         </div>
