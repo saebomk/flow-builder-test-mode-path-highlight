@@ -1,12 +1,22 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api } from 'lwc';
 
-export default class ElementDetailsPanel extends LightningElement {
-  @api element;
+export default class PanelElementDetails extends LightningElement {
+  _element;
+
+  @api 
+  get element() {
+    return this._element;
+  }
+  set element(value) {
+    this._element = value;
+    this.updateHostClass();
+  }
+
   @api iconClass = 'slds-icon_container';
   @api iconSize = 'small';
 
   get isOpen() {
-    return !!this.element;
+    return !!this._element;
   }
 
   get panelClasses() {
@@ -14,7 +24,23 @@ export default class ElementDetailsPanel extends LightningElement {
   }
 
   get panelHidden() {
-    return !this.element;
+    return !this._element;
+  }
+
+  get isStartElement() {
+    return this._element && (this._element.isStartElement || this._element.type === 'start');
+  }
+
+  get showCommonFields() {
+    return this._element && !this.isStartElement;
+  }
+
+  updateHostClass() {
+    if (this.isOpen) {
+      this.template.host.classList.add('is-open');
+    } else {
+      this.template.host.classList.remove('is-open');
+    }
   }
 
   handleClose() {

@@ -1,0 +1,41 @@
+:host {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+    pointer-events: none;
+}
+
+:host(.is-open) {
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.slds-panel_docked {
+    position: relative;
+    height: 100%;
+    background-color: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+.slds-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--slds-g-spacing-3);
+    border-bottom: 1px solid var(--slds-g-color-border-1);
+}
+
+.slds-panel__header-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.slds-panel__body {
+    padding: var(--slds-g-spacing-3);
+    overflow-y: auto;
+    height: calc(100% - 56px);
+}

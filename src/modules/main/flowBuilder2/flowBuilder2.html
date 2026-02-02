@@ -178,30 +178,16 @@
         </div>
       </div>
       <!-- Left Panel -->
-      <div class={panelClasses} role="dialog" aria-labelledby="panel-header-title">
-        <div class="slds-panel__header">
-          <h2 id="panel-header-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={panelTitle}>
-            {panelTitle}
-          </h2>
-          <div class="slds-panel__header-actions">
-            <button 
-              class="slds-button slds-button_icon slds-button_icon-small slds-panel__close" 
-              title="Close Panel"
-              aria-label="Close Panel"
-              onclick={handlePanelClose}>
-              <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close Panel"></lightning-icon>
-              <span class="slds-assistive-text">Close Panel</span>
-            </button>
-          </div>
-        </div>
-        <div class="slds-panel__body">
-          <div>A panel body accepts any layout or component</div>
-        </div>
-      </div>
+      <main-panel-toolbox 
+        panel-title={panelTitle}
+        is-open={isPanelOpen}
+        onclose={handlePanelClose}>
+        <div>A panel body accepts any layout or component</div>
+      </main-panel-toolbox>
 
       <!-- Flow Content -->
       <div class="slds-flow-canvas__content" data-canvas-scroll>
-        <div class="canvas-scroll-inner">
+        <div class="canvas-scroll-inner" style={canvasPanStyle}>
           <div class="canvas-zoom-wrapper" data-canvas-content style={canvasZoomWrapperStyle}>
           <div class="card-layout" style={canvasTransformStyle}>
           <template for:each={processedNodes} for:item="node" for:index="index">
@@ -349,7 +335,7 @@
                     <!-- Inline Add Element Menu for left branch -->
                     <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
                       <div class="add-element-menu-inline branch-menu-left">
-                        <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                        <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
                       </div>
                     </template>
                   </template>
@@ -379,7 +365,7 @@
                     <!-- Inline Add Element Menu for right branch -->
                     <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
                       <div class="add-element-menu-inline branch-menu-right">
-                        <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                        <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
                       </div>
                     </template>
                   </template>
@@ -435,7 +421,7 @@
                   <!-- Inline Add Element Menu for For Each connector -->
                   <template if:true={node.forEachConnector.isConnectorActive}>
                     <div class="add-element-menu-inline">
-                      <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                      <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
                     </div>
                   </template>
                 </template>
@@ -466,7 +452,7 @@
                   <!-- Inline Add Element Menu for After Last connector -->
                   <template if:true={node.afterLastBranch.isConnectorActive}>
                     <div class="add-element-menu-inline branch-menu-right">
-                      <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                      <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
                     </div>
                   </template>
                 </template>
@@ -521,7 +507,7 @@
                 <!-- Inline Add Element Menu -->
                 <template if:true={node.isConnectorActive}>
                   <div class="add-element-menu-inline">
-                    <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                    <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
                   </div>
                 </template>
               </template>
@@ -560,76 +546,15 @@
       </div>
 
       <!-- Right Panel: Element Details (after flow content for proper stacking) -->
-      <div class={elementPanelClasses} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={elementPanelHidden}>
-        <template if:true={selectedElement}>
-          <div class="slds-panel__header slds-panel__header_custom">
-            <div class="slds-media slds-media_center slds-has-flexi-truncate">
-              <div class="slds-media__figure">
-                <span class={selectedElementIconClass}>
-                  <lightning-icon icon-name={selectedElement.iconName} size={selectedElementIconSize} variant="inverse" alternative-text={selectedElement.description}></lightning-icon>
-                </span>
-              </div>
-              <div class="slds-media__body slds-truncate">
-                <h2 id="element-panel-header-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={selectedElement.description}>
-                  {selectedElement.description}
-                </h2>
-              </div>
-            </div>
-            <div class="slds-panel__header-actions">
-              <button 
-                class="slds-button slds-button_icon slds-button_icon-small slds-panel__close" 
-                title="Close Panel"
-                aria-label="Close Panel"
-                onclick={handleElementPanelClose}>
-                <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close Panel"></lightning-icon>
-                <span class="slds-assistive-text">Close Panel</span>
-              </button>
-            </div>
-          </div>
-          <div class="slds-panel__body">
-            <div class="element-details-section slds-p-bottom_medium slds-m-bottom_medium">
-              <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_small">
-                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-                  <div class="slds-form-element">
-                    <lightning-input
-                      label="Label"
-                      value={selectedElement.label}
-                      onchange={handleElementLabelChange}
-                      data-field="label">
-                    </lightning-input>
-                  </div>
-                </div>
-                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-                  <div class="slds-form-element">
-                    <lightning-input
-                      label="API Name"
-                      value={selectedElement.apiName}
-                      onchange={handleElementApiNameChange}
-                      data-field="apiName">
-                    </lightning-input>
-                  </div>
-                </div>
-              </div>
-              <div class="slds-form-element">
-                <lightning-textarea
-                  label="Description"
-                  value={selectedElement.elementDescription}
-                  onchange={handleElementDescriptionChange}
-                  data-field="elementDescription">
-                </lightning-textarea>
-              </div>
-            </div>
-          </div>
-        </template>
-      </div>
-      
-      <!-- Send to Flow Panel -->
-      <template if:true={showSendToFlowPanel}>
-        <panels-send-to-flow-panel 
-          onclose={handleSendToFlowPanelClose}
-          onsave={handleSendToFlowPanelSave}>
-        </panels-send-to-flow-panel>
-      </template>
+      <main-panel-element-details
+        element={selectedElement}
+        icon-class={selectedElementIconClass}
+        icon-size={selectedElementIconSize}
+        onclose={handleElementPanelClose}
+        onlabelchange={handleElementLabelChange}
+        onapinamechange={handleElementApiNameChange}
+        ondescriptionchange={handleElementDescriptionChange}>
+      </main-panel-element-details>
     </div>
 
   </main>
