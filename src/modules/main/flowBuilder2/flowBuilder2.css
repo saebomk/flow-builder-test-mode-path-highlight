@@ -160,9 +160,8 @@ main {
 
 /* Inner scroll wrapper - center-aligns content to canvas */
 .canvas-scroll-inner {
-    width: 100%;
+    display: inline-flex;
     min-width: 100%;
-    display: flex;
     justify-content: center;
     align-items: center;
 }
@@ -245,6 +244,16 @@ main {
     pointer-events: auto;
 }
 
+/* Shift canvas content when right panel is open */
+:host([data-element-panel-open="true"]) .slds-flow-canvas__content {
+    padding-right: calc(25rem + 48px);
+    transition: padding-right 0.3s ease-in-out;
+}
+
+:host([data-element-panel-open="true"]) .canvas-scroll-inner {
+    transition: transform 0.3s ease-in-out;
+}
+
 .element-details-panel.slds-panel_docked {
     position: absolute;
 }
@@ -281,7 +290,8 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 100%;
+    width: max-content;
+    min-width: 900px; /* Accounts for decision branches spread */
     min-height: 0;
     padding: var(--sds-g-spacing-4, 1rem);
     /* Symmetric padding to center flow and accommodate loop-back connector (left: -190.5px) */
@@ -761,4 +771,64 @@ main {
     margin-bottom: 24px;
     position: relative;
     z-index: 10;
+}
+
+/* Vertical connector line below menu */
+.add-element-menu-inline::after {
+    content: '';
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 24px;
+    background-color: var(--slds-g-color-neutral-base-50, #706e6b);
+}
+
+/* Branch Add Element Menu styles */
+.add-element-menu-inline.branch-menu-left {
+    position: absolute;
+    top: 72px;
+    left: calc(50% - 201px);
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 1000;
+}
+
+.add-element-menu-inline.branch-menu-right {
+    position: absolute;
+    top: 72px;
+    left: calc(50% + 193px);
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 1000;
+}
+
+/* Vertical line below branch menus to connect to cards */
+/* 24px margin below menu */
+.add-element-menu-inline.branch-menu-left::after,
+.add-element-menu-inline.branch-menu-right::after {
+    height: 24px;
+    bottom: -24px;
+}
+
+.add-element-menu-inline.branch-card-menu {
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+/* Expand decision connectors and push branch end card down when branch menu is open */
+/* Push branch end card down with 24px gap below menu */
+.decision-connectors:has(.add-element-menu-inline) {
+    height: auto;
+    min-height: 690px;
+}
+
+.decision-connectors:has(.add-element-menu-inline) .branch-end-card {
+    top: 686px;
+}
+
+/* Ensure End card has lower z-index than menu */
+.branch-end-card {
+    z-index: 1;
 }

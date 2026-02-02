@@ -347,6 +347,12 @@
                         </template>
                       </div>
                     </div>
+                    <!-- Inline Add Element Menu for left branch -->
+                    <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
+                      <div class="add-element-menu-inline branch-menu-left">
+                        <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                      </div>
+                    </template>
                   </template>
                   <template if:true={node.rightBranchStraightConnector}>
                     <div class="logic-connector straight decision-connector-right has-badge" style={node.rightBranchStraightConnector.connectorContainerStyle}>
@@ -371,10 +377,16 @@
                         </template>
                       </div>
                     </div>
+                    <!-- Inline Add Element Menu for right branch -->
+                    <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
+                      <div class="add-element-menu-inline branch-menu-right">
+                        <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                      </div>
+                    </template>
                   </template>
                 </div>
                 <!-- Left branch cards (Yes: Set MeetsEligibility to True → End) -->
-                <div class="branch-flow branch-flow-left">
+                <div class="branch-flow branch-flow-left" style={leftBranchFlowStyle}>
                   <template for:each={node.leftBranchCards} for:item="branchCard" for:index="idx">
                     <div key={branchCard.id} class="branch-card-container">
                       <template if:true={branchCard.showConnectorAbove}>
@@ -397,6 +409,12 @@
                             </template>
                           </div>
                         </div>
+                        <!-- Inline Add Element Menu for left branch card connector -->
+                        <template if:true={branchCard.isConnectorActive}>
+                          <div class="add-element-menu-inline branch-card-menu">
+                            <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                          </div>
+                        </template>
                       </template>
                       <div class="alc-element-card branch-element-card">
                         <div class="element-card">
@@ -440,7 +458,7 @@
                   </template>
                 </div>
                 <!-- Right branch cards (No: Set MeetsEligibility to False → End) -->
-                <div class="branch-flow branch-flow-right">
+                <div class="branch-flow branch-flow-right" style={rightBranchFlowStyle}>
                   <template for:each={node.rightBranchCards} for:item="branchCard" for:index="idx">
                     <div key={branchCard.id} class="branch-card-container">
                       <template if:true={branchCard.showConnectorAbove}>
@@ -463,6 +481,12 @@
                             </template>
                           </div>
                         </div>
+                        <!-- Inline Add Element Menu for right branch card connector -->
+                        <template if:true={branchCard.isConnectorActive}>
+                          <div class="add-element-menu-inline branch-card-menu">
+                            <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                          </div>
+                        </template>
                       </template>
                       <div class="alc-element-card branch-element-card">
                         <div class="element-card">

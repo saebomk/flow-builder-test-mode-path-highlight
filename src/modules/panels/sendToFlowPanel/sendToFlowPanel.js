@@ -15,7 +15,7 @@ export default class SendToFlowPanel extends LightningElement {
   }
 
   get iconClass() {
-    return 'slds-icon_container slds-icon-standard-flow icon-blue';
+    return 'slds-icon_container slds-icon-standard-flow icon-container-blue';
   }
 
   // Flow options for the combobox

@@ -178,6 +178,8 @@ export default class MainHomeNavigation extends LightningElement {
   handleNavigateToHome() {
     this.currentView = 'home';
     this.selectedFlowId = null;
+    this.selectedFlowDetail = null;
+    this.navigateToTab('flows');
   }
 
   handleNavTabClick(event) {

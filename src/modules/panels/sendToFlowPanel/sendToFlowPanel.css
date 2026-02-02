@@ -49,14 +49,17 @@
     padding-inline: var(--slds-g-spacing-3);
 }
 
-/* Icon styling */
-.icon-blue {
+/* Icon styling - adapts to SLDS version */
+.icon-container-blue {
+    /* SLDS will apply appropriate border-radius based on version */
+    /* SLDS 1: uses rounded corners from slds-icon-standard-* classes */
+    /* SLDS 2: uses circular from slds-icon_container styling */
     background-color: var(--slds-g-color-palette-blue-20, #032d60);
-    border-radius: 4px;
 }
 
-.icon-blue lightning-icon {
-    --slds-c-icon-color-background: var(--slds-g-color-palette-blue-20, #032d60);
+.icon-container-blue lightning-icon {
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-neutral-base-100, #fff);
+    --slds-c-icon-color-foreground: var(--slds-g-color-neutral-base-100, #fff);
 }
 
 /* Footer */

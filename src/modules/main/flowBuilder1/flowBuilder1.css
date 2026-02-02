@@ -160,10 +160,9 @@ main {
 
 /* Inner scroll wrapper - centers content when smaller than viewport */
 .canvas-scroll-inner {
-    width: 100%;
+    display: inline-flex;
     min-width: 100%;
     min-height: 100%;
-    display: flex;
     justify-content: center;
     align-items: flex-start;
 }
@@ -246,6 +245,16 @@ main {
     pointer-events: auto;
 }
 
+/* Shift canvas content when right panel is open */
+:host([data-element-panel-open="true"]) .slds-flow-canvas__content {
+    padding-right: calc(25rem + 48px);
+    transition: padding-right 0.3s ease-in-out;
+}
+
+:host([data-element-panel-open="true"]) .canvas-scroll-inner {
+    transition: transform 0.3s ease-in-out;
+}
+
 .element-details-panel.slds-panel_docked {
     position: absolute;
 }
@@ -280,7 +289,8 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 100%;
+    width: max-content;
+    min-width: 900px; /* Accounts for decision branches spread */
     min-height: 0;
     padding: var(--sds-g-spacing-4, 1rem);
 }
@@ -716,4 +726,61 @@ main {
     margin-bottom: 24px;
     position: relative;
     z-index: 10;
+}
+
+/* Vertical connector line below menu */
+.add-element-menu-inline::after {
+    content: '';
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 24px;
+    background-color: var(--slds-g-color-neutral-base-50, #706e6b);
+}
+
+/* Branch Add Element Menu styles */
+.add-element-menu-inline.branch-menu-left {
+    position: absolute;
+    top: 72px;
+    left: calc(50% - 155.5px);
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 1000;
+}
+
+.add-element-menu-inline.branch-menu-right {
+    position: absolute;
+    top: 72px;
+    left: calc(50% + 147.5px);
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 1000;
+}
+
+/* Vertical line below branch menus to connect to cards */
+/* 24px margin below menu */
+.add-element-menu-inline.branch-menu-left::after,
+.add-element-menu-inline.branch-menu-right::after {
+    height: 24px;
+    bottom: -24px;
+}
+
+.add-element-menu-inline.branch-card-menu {
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+/* Push branch flows down and behind menu when menu is open */
+/* Uses .menu-open class added via JavaScript when connector menu is active */
+/* Menu starts at 72px, max-height 480px = bottom at 552px, + 24px line = 576px */
+.branch-flow.menu-open {
+    top: 576px;
+    z-index: 1;
+}
+
+/* Give branch flows a base z-index so the menu can appear above them */
+.branch-flow {
+    z-index: 5;
 }

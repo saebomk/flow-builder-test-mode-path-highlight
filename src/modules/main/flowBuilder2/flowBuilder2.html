@@ -346,6 +346,12 @@
                         </template>
                       </div>
                     </div>
+                    <!-- Inline Add Element Menu for left branch -->
+                    <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
+                      <div class="add-element-menu-inline branch-menu-left">
+                        <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                      </div>
+                    </template>
                   </template>
                   <template if:true={node.rightBranchStraightConnector}>
                     <div class="logic-connector straight decision-connector-right has-badge" style={node.rightBranchStraightConnector.connectorContainerStyle}>
@@ -370,6 +376,12 @@
                         </template>
                       </div>
                     </div>
+                    <!-- Inline Add Element Menu for right branch -->
+                    <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
+                      <div class="add-element-menu-inline branch-menu-right">
+                        <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                      </div>
+                    </template>
                   </template>
                   <template if:true={node.rightBranch}>
                     <div class="branch-end-card alc-element-card">
@@ -420,6 +432,12 @@
                       </template>
                     </div>
                   </div>
+                  <!-- Inline Add Element Menu for For Each connector -->
+                  <template if:true={node.forEachConnector.isConnectorActive}>
+                    <div class="add-element-menu-inline">
+                      <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                    </div>
+                  </template>
                 </template>
                 <!-- After Last connector: exits right from loop card, then down, then left to next card -->
                 <template if:true={node.afterLastBranch}>
@@ -445,6 +463,12 @@
                       </template>
                     </div>
                   </div>
+                  <!-- Inline Add Element Menu for After Last connector -->
+                  <template if:true={node.afterLastBranch.isConnectorActive}>
+                    <div class="add-element-menu-inline branch-menu-right">
+                      <canvasElements-add-element-menu onelementselect={handleAddElementSelect}></canvasElements-add-element-menu>
+                    </div>
+                  </template>
                 </template>
               </template>
 

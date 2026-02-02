@@ -152,7 +152,7 @@ export default class FlowBuilder1 extends LightningElement {
       } else {
         this.template.host.removeAttribute('data-panel-open');
       }
-      if (this.selectedElement) {
+      if (this.selectedElement || this.showSendToFlowPanel) {
         this.template.host.setAttribute('data-element-panel-open', 'true');
       } else {
         this.template.host.removeAttribute('data-element-panel-open');
@@ -256,6 +256,25 @@ export default class FlowBuilder1 extends LightningElement {
 
   get addElementMenuStyle() {
     return `position: fixed; top: ${this.addElementMenuPosition.top}px; left: ${this.addElementMenuPosition.left}px; z-index: 10000;`;
+  }
+
+  // Check if left or right branch menu is open for any decision node
+  get isLeftBranchMenuOpen() {
+    return this.activeConnectorId && this.activeConnectorId.endsWith('-left');
+  }
+
+  get isRightBranchMenuOpen() {
+    return this.activeConnectorId && this.activeConnectorId.endsWith('-right');
+  }
+
+  // Computed styles for branch flows - used directly in template
+  get leftBranchFlowStyle() {
+    // Push branch flow down when menu is open with 24px gap
+    return this.isLeftBranchMenuOpen ? 'top: 686px; z-index: 1;' : '';
+  }
+
+  get rightBranchFlowStyle() {
+    return this.isRightBranchMenuOpen ? 'top: 686px; z-index: 1;' : '';
   }
 
   handleToolboxClick() {
@@ -453,12 +472,21 @@ export default class FlowBuilder1 extends LightningElement {
   }
 
   handleCanvasWheel(event) {
+    // Ctrl/Cmd + wheel for zoom
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       const delta = event.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
       this.adjustScrollForCenterZoom(() => {
         this.zoomLevel = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoomLevel + delta));
       });
+    }
+    // Shift + wheel for horizontal scroll
+    else if (event.shiftKey) {
+      event.preventDefault();
+      const scrollEl = this.template.querySelector('[data-canvas-scroll]');
+      if (scrollEl) {
+        scrollEl.scrollLeft += event.deltaY;
+      }
     }
   }
 
@@ -722,6 +750,15 @@ export default class FlowBuilder1 extends LightningElement {
         } : null;
         base.leftBranchCards = (node.leftBranchCards || []).map((c, i) => this.processBranchCard(c, i, `${node.id}-left`));
         base.rightBranchCards = (node.rightBranchCards || []).map((c, i) => this.processBranchCard(c, i, `${node.id}-right`));
+        // Computed classes and styles for branch flows - push down when menu is open
+        const leftMenuOpen = base.leftBranchStraightConnector?.isConnectorActive;
+        const rightMenuOpen = base.rightBranchStraightConnector?.isConnectorActive;
+        base.leftBranchFlowClass = `branch-flow branch-flow-left${leftMenuOpen ? ' menu-open' : ''}`;
+        base.rightBranchFlowClass = `branch-flow branch-flow-right${rightMenuOpen ? ' menu-open' : ''}`;
+        // Use inline styles for more reliable positioning
+        // Menu at 72px + max-height 480px + 24px margin = 576px
+        base.leftBranchFlowStyle = leftMenuOpen ? 'top: 576px; z-index: 1;' : '';
+        base.rightBranchFlowStyle = rightMenuOpen ? 'top: 576px; z-index: 1;' : '';
       }
       return base;
     });
