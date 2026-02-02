@@ -51,36 +51,18 @@
         </div>
       </div>
       <div class="slds-card__body slds-card__body_table">
-        <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="All Orchestrations">
-          <thead>
-            <tr class="slds-line-height_reset">
-              <th scope="col"><div class="slds-truncate" title="Orchestration Label">Orchestration Label</div></th>
-              <th scope="col"><div class="slds-truncate" title="Progress Status">Progress Status</div></th>
-              <th scope="col"><div class="slds-truncate" title="Type">Type</div></th>
-              <th scope="col" aria-sort="descending"><div class="slds-truncate" title="Last Modified Date">Last Modified Date</div></th>
-              <th scope="col"><div class="slds-truncate" title="Actions">Actions</div></th>
-            </tr>
-          </thead>
-          <tbody>
-            <template iterator:it={orchestrations}>
-              <tr key={it.value.id} class="slds-hint-parent">
-                <th scope="row" data-label="Orchestration Label">
-                  <div class="slds-truncate">
-                    <a href="#" onclick={handleOrchestrationClick} data-orchestration-id={it.value.id} class="slds-text-link_reset">{it.value.label}</a>
-                  </div>
-                </th>
-                <td data-label="Progress Status">
-                  <span label={it.value.status} class={it.value.statusClass}>{it.value.status}</span>
-                </td>
-                <td data-label="Type"><div class="slds-truncate">{it.value.type}</div></td>
-                <td data-label="Last Modified Date"><div class="slds-truncate">{it.value.lastModified}</div></td>
-                <td data-label="Actions">
-                  <lightning-button-menu alternative-text="Show actions" icon-name="utility:down" variant="border-filled"></lightning-button-menu>
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <lightning-datatable
+          key-field="id"
+          data={orchestrations}
+          columns={columns}
+          hide-checkbox-column
+          sorted-by={sortedBy}
+          sorted-direction={sortedDirection}
+          default-sort-direction="desc"
+          onsort={handleSort}
+          onrowaction={handleRowAction}>
+          <main-badge-type-provider slot="customdatatypes"></main-badge-type-provider>
+        </lightning-datatable>
       </div>
     </article>
   </div>

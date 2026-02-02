@@ -1,6 +1,35 @@
 import { LightningElement, track } from 'lwc';
 
+// Column definitions for Action Hub datatable
+const ACTION_HUB_COLUMNS = [
+  {
+    label: 'Label',
+    fieldName: 'label',
+    type: 'text',
+    sortable: true
+  },
+  {
+    label: 'Type',
+    fieldName: 'type',
+    type: 'text',
+    sortable: true
+  },
+  {
+    label: 'Description',
+    fieldName: 'description',
+    type: 'text'
+  },
+  {
+    label: 'Name',
+    fieldName: 'name',
+    type: 'text',
+    sortable: true
+  }
+];
+
 export default class ActionHub extends LightningElement {
+  columns = ACTION_HUB_COLUMNS;
+
   @track selectedActionType = 'All';
 
   actionTypeOptions = [
