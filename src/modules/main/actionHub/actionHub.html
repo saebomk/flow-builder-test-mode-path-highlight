@@ -42,28 +42,12 @@
         </div>
       </div>
       <div class="slds-card__body slds-card__body_table">
-        <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="Action Hub">
-          <thead>
-            <tr class="slds-line-height_reset">
-              <th scope="col"><div class="slds-truncate" title="Label">Label</div></th>
-              <th scope="col"><div class="slds-truncate" title="Type">Type</div></th>
-              <th scope="col"><div class="slds-truncate" title="Description">Description</div></th>
-              <th scope="col"><div class="slds-truncate" title="Name">Name</div></th>
-            </tr>
-          </thead>
-          <tbody>
-            <template iterator:it={displayedActionHubItems}>
-              <tr key={it.value.id} class="slds-hint-parent">
-                <th scope="row" data-label="Label">
-                  <div class="slds-truncate">{it.value.label}</div>
-                </th>
-                <td data-label="Type"><div class="slds-truncate">{it.value.type}</div></td>
-                <td data-label="Description"><div class="slds-truncate">{it.value.description}</div></td>
-                <td data-label="Name"><div class="slds-truncate">{it.value.name}</div></td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <lightning-datatable
+          key-field="id"
+          data={displayedActionHubItems}
+          columns={columns}
+          hide-checkbox-column>
+        </lightning-datatable>
       </div>
     </article>
   </div>

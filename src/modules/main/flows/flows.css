@@ -21,16 +21,31 @@
   padding: 0;
 }
 
-/* All Flows card: no border, no background */
+/* All Flows card: no border, no background - match Orchestrations visual */
 .all-flows-card {
   border: none;
   background-color: transparent;
   box-shadow: none;
 }
 
+/* Card containment - ensure table stays inside card like Orchestrations tab */
+.slds-card {
+  --slds-c-card-header-spacing-block-end: 0;
+  --slds-c-card-body-spacing-block-start: 0;
+  --slds-c-card-body-spacing-block-end: 0;
+  border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+  overflow: hidden;
+  background-color: var(--sds-g-color-surface-1, #ffffff);
+}
+
 /* Table Page Header Padding */
 .slds-card__header.slds-page-header {
   padding: 0.5rem 0.75rem;
+}
+
+.slds-card__body_table {
+  margin-block-start: 0;
 }
 
 /* Table Page Header Label Text Alignment */

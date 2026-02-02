@@ -39,6 +39,9 @@
 
 /* Monitor Flow Interviews: container with border neutral 80 */
 .monitor-tabs .slds-tabs_default__content .monitor-flow-interviews-card {
+  --slds-c-card-header-spacing-block-end: 0;
+  --slds-c-card-body-spacing-block-start: 0;
+  --slds-c-card-body-spacing-block-end: 0;
   border: 1px solid var(--slds-g-color-palette-neutral-80, var(--slds-g-color-neutral-base-1, #c9c9c9));
   border-radius: var(--slds-g-radius-border-2, 0.25rem);
 }
@@ -49,5 +52,6 @@
 }
 
 .slds-card__body_table {
+  margin-block-start: 0;
   padding: 0;
 }

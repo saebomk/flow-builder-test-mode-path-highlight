@@ -1,6 +1,83 @@
 import { LightningElement, track } from 'lwc';
 
+// Column definitions for Recently Modified Flows datatable
+const RECENTLY_MODIFIED_COLUMNS = [
+  {
+    label: 'Flow Label',
+    fieldName: 'label',
+    type: 'button',
+    typeAttributes: {
+      label: { fieldName: 'label' },
+      name: 'view_flow',
+      variant: 'base'
+    },
+    sortable: true
+  },
+  {
+    label: 'Progress Status',
+    fieldName: 'status',
+    type: 'badge',
+    sortable: true,
+    typeAttributes: {
+      badgeClass: { fieldName: 'statusClass' }
+    }
+  },
+  {
+    label: 'Flow Type',
+    fieldName: 'type',
+    type: 'text',
+    sortable: true
+  },
+  {
+    label: 'Last Modified Date',
+    fieldName: 'lastModified',
+    type: 'text',
+    sortable: true
+  },
+  {
+    type: 'action',
+    typeAttributes: {
+      rowActions: [
+        { label: 'View', name: 'view' },
+        { label: 'Edit', name: 'edit' }
+      ]
+    }
+  }
+];
+
+// Column definitions for Errored Flows datatable
+const ERRORED_FLOWS_COLUMNS = [
+  {
+    label: 'Flow Label',
+    fieldName: 'label',
+    type: 'text',
+    sortable: true
+  },
+  {
+    label: 'Progress Status',
+    fieldName: 'status',
+    type: 'badge',
+    typeAttributes: {
+      badgeClass: { fieldName: 'statusClass' }
+    }
+  },
+  {
+    type: 'action',
+    typeAttributes: {
+      rowActions: [
+        { label: 'View', name: 'view' },
+        { label: 'Edit', name: 'edit' }
+      ]
+    }
+  }
+];
+
 export default class Home extends LightningElement {
+  recentlyModifiedColumns = RECENTLY_MODIFIED_COLUMNS;
+  erroredFlowsColumns = ERRORED_FLOWS_COLUMNS;
+  recentlyModifiedSortedBy = 'lastModified';
+  recentlyModifiedSortedDirection = 'desc';
+
   @track recentlyModifiedFlows = [
     {
       id: '1',
@@ -52,13 +129,42 @@ export default class Home extends LightningElement {
     this.dispatchEvent(new CustomEvent('newflow'));
   }
 
-  handleFlowClick(event) {
-    event.preventDefault();
-    const flowId = event.currentTarget.getAttribute('data-flow-id');
-    const flow = this.recentlyModifiedFlows.find(f => f.id === flowId);
-    if (flow && flow.navigatable) {
+  handleRecentlyModifiedSort(event) {
+    const { fieldName: sortedBy, sortDirection } = event.detail;
+    const cloneData = [...this.recentlyModifiedFlows];
+
+    cloneData.sort((a, b) => {
+      const valA = a[sortedBy] || '';
+      const valB = b[sortedBy] || '';
+      const reverse = sortDirection === 'asc' ? 1 : -1;
+      return reverse * String(valA).localeCompare(String(valB));
+    });
+
+    this.recentlyModifiedFlows = cloneData;
+    this.recentlyModifiedSortedBy = sortedBy;
+    this.recentlyModifiedSortedDirection = sortDirection;
+  }
+
+  handleRecentlyModifiedRowAction(event) {
+    const actionName = event.detail.action.name;
+    const row = event.detail.row;
+
+    if ((actionName === 'view_flow' || actionName === 'view' || actionName === 'edit') && row && row.navigatable) {
       this.dispatchEvent(new CustomEvent('flowselect', {
-        detail: { flow }
+        detail: { flow: row }
+      }));
+    } else if (actionName === 'edit') {
+      console.log('Edit flow:', row?.label);
+    }
+  }
+
+  handleErroredFlowsRowAction(event) {
+    const actionName = event.detail.action.name;
+    const row = event.detail.row;
+
+    if ((actionName === 'view' || actionName === 'edit') && row) {
+      this.dispatchEvent(new CustomEvent('flowselect', {
+        detail: { flow: row }
       }));
     }
   }

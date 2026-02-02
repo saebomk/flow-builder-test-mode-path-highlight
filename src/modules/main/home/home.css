@@ -1,5 +1,8 @@
 /* Card Styles */
 .slds-card {
+  --slds-c-card-header-spacing-block-end: 0;
+  --slds-c-card-body-spacing-block-start: 0;
+  --slds-c-card-body-spacing-block-end: 0;
   border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
   border-radius: var(--slds-g-radius-border-2, 0.25rem);
   overflow: hidden;
@@ -41,7 +44,7 @@
 }
 
 .slds-card__body_table {
-  margin-top: 0;
-  margin-bottom: 0;
+  margin-block-start: 0;
+  margin-block-end: 0;
   padding: 0;
 }

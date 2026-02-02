@@ -1,6 +1,56 @@
 import { LightningElement, track } from 'lwc';
 
+// Column definitions for All Orchestrations datatable
+const ALL_ORCHESTRATIONS_COLUMNS = [
+  {
+    label: 'Orchestration Label',
+    fieldName: 'label',
+    type: 'button',
+    typeAttributes: {
+      label: { fieldName: 'label' },
+      name: 'view_orchestration',
+      variant: 'base'
+    },
+    sortable: true
+  },
+  {
+    label: 'Progress Status',
+    fieldName: 'status',
+    type: 'badge',
+    sortable: true,
+    typeAttributes: {
+      badgeClass: { fieldName: 'statusClass' }
+    }
+  },
+  {
+    label: 'Type',
+    fieldName: 'type',
+    type: 'text',
+    sortable: true
+  },
+  {
+    label: 'Last Modified Date',
+    fieldName: 'lastModified',
+    type: 'text',
+    sortable: true
+  },
+  {
+    type: 'action',
+    typeAttributes: {
+      rowActions: [
+        { label: 'Edit', name: 'edit' },
+        { label: 'View Details', name: 'view_details' },
+        { label: 'Delete', name: 'delete' }
+      ]
+    }
+  }
+];
+
 export default class Orchestrations extends LightningElement {
+  columns = ALL_ORCHESTRATIONS_COLUMNS;
+  sortedBy = 'lastModified';
+  sortedDirection = 'desc';
+
   @track orchestrations = [
     {
       id: 'orch-1',
@@ -74,10 +124,45 @@ export default class Orchestrations extends LightningElement {
     console.log('Refreshing orchestrations');
   }
 
-  handleOrchestrationClick(event) {
-    event.preventDefault();
-    const orchestrationId = event.currentTarget.getAttribute('data-orchestration-id');
-    const orchestration = this.orchestrations.find(o => o.id === orchestrationId);
+  handleSort(event) {
+    const { fieldName: sortedBy, sortDirection } = event.detail;
+    const cloneData = [...this.orchestrations];
+
+    cloneData.sort((a, b) => {
+      const valA = a[sortedBy] || '';
+      const valB = b[sortedBy] || '';
+      const reverse = sortDirection === 'asc' ? 1 : -1;
+      return reverse * String(valA).localeCompare(String(valB));
+    });
+
+    this.orchestrations = cloneData;
+    this.sortedBy = sortedBy;
+    this.sortedDirection = sortDirection;
+  }
+
+  handleRowAction(event) {
+    const actionName = event.detail.action.name;
+    const row = event.detail.row;
+
+    switch (actionName) {
+      case 'view_orchestration':
+        this.selectOrchestration(row);
+        break;
+      case 'view_details':
+        this.selectOrchestration(row);
+        break;
+      case 'edit':
+        console.log('Edit orchestration:', row.label);
+        break;
+      case 'delete':
+        console.log('Delete orchestration:', row.label);
+        break;
+      default:
+        break;
+    }
+  }
+
+  selectOrchestration(orchestration) {
     if (orchestration) {
       this.dispatchEvent(new CustomEvent('orchestrationselect', {
         detail: { orchestration }
