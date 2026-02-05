@@ -1,0 +1,4 @@
+/* Modal uses SLDS; no extra styles needed for Figma alignment */
+.slds-modal__content .slds-textarea {
+  min-height: 80px;
+}

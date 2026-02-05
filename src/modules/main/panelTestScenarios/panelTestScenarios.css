@@ -1,0 +1,409 @@
+:host {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+  pointer-events: none;
+}
+
+:host(.slds-is-open) {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.panel-test-scenarios .slds-panel__body {
+  padding: 0;
+}
+
+.panel-test-scenarios .slds-panel__back {
+  margin-right: var(--sds-g-spacing-1, 0.25rem);
+}
+
+.panel-test-scenarios__tabs .slds-tabs_default__nav {
+  padding-left: var(--sds-g-spacing-2, 0.5rem);
+  padding-right: var(--sds-g-spacing-2, 0.5rem);
+}
+
+/* No gap between tab bar and tab content (accordion) */
+.panel-test-scenarios .slds-tabs_default__content {
+  padding-block-start: 0;
+  padding-top: 0;
+}
+
+/* Accordion group below tab bar: no padding or margin */
+.panel-test-scenarios .panel-test-scenarios__accordion {
+  padding: 0;
+  margin: 0;
+}
+
+/* Within each accordion section, body: 12px top/bottom, 8px left/right */
+.panel-test-scenarios .panel-test-scenarios__accordion-section-body {
+  padding: 12px 8px;
+}
+
+.panel-test-scenarios__tabs .slds-accordion__summary-action-icon {
+  flex-shrink: 0;
+}
+
+/* Accordion summary row with action (e.g. kebab) on the right */
+.panel-test-scenarios .slds-accordion__summary-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.panel-test-scenarios .slds-accordion__summary-action-row .slds-accordion__summary-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Run options: checkbox group 4px gap between options */
+.panel-test-scenarios .slds-form-element[aria-label="Run options"] .slds-checkbox + .slds-checkbox {
+  margin-top: 4px;
+}
+
+/* Triggering Case input: ensure border is visible (SLDS input styling) */
+.panel-test-scenarios .panel-test-scenarios__triggering-case-input {
+  border-width: var(--slds-g-sizing-border-1, 1px);
+  border-style: solid;
+  border-color: var(--slds-g-color-border-2, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+}
+
+/* Triggering Case input: Case icon white (inverse on container) */
+.panel-test-scenarios__triggering-case-icon {
+  background-color: var(--slds-g-color-neutral-base-50, #444444);
+  color: var(--slds-g-color-on-surface-1, #fff);
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-1, #fff);
+}
+.panel-test-scenarios__triggering-case-icon lightning-icon {
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-1, #fff);
+  color: var(--slds-g-color-on-surface-1, #fff);
+  fill: var(--slds-g-color-on-surface-1, #fff);
+}
+
+.panel-test-scenarios {
+  position: relative;
+}
+
+.panel-test-scenarios__table-wrap {
+  max-height: calc(100vh - 120px);
+}
+
+.panel-test-scenarios__resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 1;
+}
+
+.panel-test-scenarios__resize-handle:hover,
+.panel-test-scenarios__resize-handle:focus {
+  background-color: var(--slds-g-color-border-1, #e5e5e5);
+}
+
+.run-details-node-card-border {
+  border-width: 2px;
+  border-style: solid;
+  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+}
+
+.run-details-node-card-success {
+  border-color: var(--slds-g-color-palette-green-50, #2e844a);
+}
+
+.run-details-node-card-error {
+  border-color: var(--slds-g-color-palette-red-50, #ea001e);
+}
+
+.run-details-node-card-pending {
+  border-color: var(--slds-g-color-palette-neutral-50, #706e6b);
+}
+
+.run-details-node-card-border .slds-card__header {
+  padding: var(--sds-g-spacing-2, 0.5rem) var(--sds-g-spacing-3, 0.75rem);
+}
+
+/* Panel header: single horizontal row, all items aligned, fixed height per spec */
+.panel-test-scenarios .slds-panel__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--sds-g-spacing-1, 0.25rem);
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
+  padding-inline: var(--slds-g-spacing-3, 0.75rem);
+}
+.panel-test-scenarios .slds-panel__header-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.panel-test-scenarios .slds-panel__header-actions {
+  flex-shrink: 0;
+  align-items: center;
+}
+.panel-test-scenarios__status-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Status icon color (wrapper has slds-text-color_success/error; icon inherits via currentColor) */
+.panel-test-scenarios__status-badge .slds-text-color_success lightning-icon,
+.panel-test-scenarios__status-badge .slds-text-color_error lightning-icon {
+  --slds-c-icon-color-foreground: currentColor;
+}
+
+/* Details tab: toolbar + search + run detail list */
+.panel-test-scenarios__details-tab {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.panel-test-scenarios__details-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.panel-test-scenarios__details-toolbar-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sds-g-spacing-1, 0.25rem);
+}
+.panel-test-scenarios__details-toolbar-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.panel-test-scenarios__details-search-container {
+  padding: 12px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #8c8c8c;
+}
+.panel-test-scenarios__details-search {
+  width: 100%;
+}
+.panel-test-scenarios__run-details-list {
+  list-style: none;
+  padding: 12px;
+  margin: 0;
+  max-height: calc(100vh - 320px);
+}
+
+/* Run detail item: dotted connector under each card, 8px gap between cards */
+.panel-test-scenarios__run-detail-item {
+  position: relative;
+  margin-bottom: 8px;
+}
+/* Dotted line between cards: 24px tall for visibility */
+.panel-test-scenarios__run-detail-connector {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  height: 8px;
+  min-height: 8px;
+  pointer-events: none;
+}
+.panel-test-scenarios__run-detail-connector::before {
+  content: '';
+  width: 0;
+  height: 24px;
+  border-left: 2px dotted var(--slds-g-color-border-2, #c9c9c9);
+}
+/* Start card (first) has connector below; last card has no connector below */
+.panel-test-scenarios__run-detail-item:last-child .panel-test-scenarios__run-detail-connector {
+  display: none;
+}
+
+/* Run detail card: header (neutral-95), body (summary), footer (Details accordion) */
+.panel-test-scenarios__run-detail-card {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--slds-g-color-palette-neutral-80, #c9c9c9);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--slds-g-color-surface-1, #fff);
+}
+.panel-test-scenarios__run-detail-card-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sds-g-spacing-2, 0.5rem);
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 0;
+  background-color: var(--slds-g-color-palette-neutral-95, #f3f3f3);
+  border-bottom: none;
+}
+.panel-test-scenarios__run-detail-title {
+  margin: 0;
+  min-width: 0;
+  color: var(--slds-g-color-on-surface-1, #080707);
+}
+.panel-test-scenarios__run-detail-card-body {
+  padding: 8px 12px;
+}
+.panel-test-scenarios__run-detail-description {
+  margin: 0 0 4px 0;
+  padding: 0;
+}
+.panel-test-scenarios__run-detail-error {
+  margin: 0;
+  padding: 0;
+  color: var(--slds-g-color-error-1, #b60554);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.panel-test-scenarios__run-detail-error .slds-icon_container {
+  --slds-c-icon-color-foreground: var(--slds-g-color-error-1, #b60554);
+}
+.panel-test-scenarios__run-detail-error .slds-text-color_error {
+  color: var(--slds-g-color-error-1, #b60554);
+}
+.panel-test-scenarios__run-detail-card-footer {
+  margin: 0;
+  border-top: 1px solid var(--slds-g-color-palette-neutral-80, #c9c9c9);
+  padding: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.panel-test-scenarios__run-detail-details-trigger {
+  display: block;
+  width: 100%;
+  padding: 0px 12px;
+  margin: 0;
+  min-height: 0;
+  text-align: left;
+  box-sizing: border-box;
+  align-self: stretch;
+  color: var(--slds-g-color-neutral-base-30, #3e3e3c);
+}
+.panel-test-scenarios__run-detail-details-trigger:hover,
+.panel-test-scenarios__run-detail-details-trigger:focus {
+  color: var(--slds-g-color-neutral-base-30, #3e3e3c);
+}
+.panel-test-scenarios__run-detail-expanded {
+  padding: 8px 12px 12px 16px;
+}
+.panel-test-scenarios__run-detail-expanded p {
+  margin: 0 0 4px 0;
+}
+.panel-test-scenarios__run-detail-expanded p:last-child {
+  margin-bottom: 0;
+}
+/* Base: square, no outer border. Start and End override with circle + background */
+.panel-test-scenarios__run-detail-type-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: transparent;
+}
+.panel-test-scenarios__run-detail-type-icon-start {
+  border-radius: var(--slds-g-radius-border-circle, 50%);
+  background-color: var(--slds-g-color-palette-green-50, #2e844a);
+  color: white;
+}
+.panel-test-scenarios__run-detail-type-icon-decision,
+.panel-test-scenarios__run-detail-type-icon-wait,
+.panel-test-scenarios__run-detail-type-icon-transform {
+  color: var(--slds-g-color-palette-orange-50, #fe9339);
+}
+.panel-test-scenarios__run-detail-type-icon-get {
+  color: var(--slds-g-color-palette-pink-50, #e56798);
+}
+.panel-test-scenarios__run-detail-type-icon-email {
+  color: var(--slds-g-color-palette-blue-50, #0176d3);
+}
+.panel-test-scenarios__run-detail-type-icon-end {
+  border-radius: var(--slds-g-radius-border-circle, 50%);
+  background-color: var(--slds-g-color-palette-red-50, #ea001e);
+  color: white;
+}
+.panel-test-scenarios__run-detail-type-icon-error {
+  color: var(--slds-g-color-palette-red-40, #ba0517);
+  --slds-c-icon-color-foreground: var(--slds-g-color-palette-red-40, #ba0517);
+}
+
+/* Non-start/end only: 24×24 icon and white (start/end unchanged) */
+.panel-test-scenarios__run-detail-type-icon:not(.panel-test-scenarios__run-detail-type-icon-start):not(.panel-test-scenarios__run-detail-type-icon-end) {
+  color: white;
+  --slds-c-icon-color-foreground: white;
+}
+.panel-test-scenarios__run-detail-type-icon:not(.panel-test-scenarios__run-detail-type-icon-start):not(.panel-test-scenarios__run-detail-type-icon-end) lightning-icon {
+  width: 24px;
+  height: 24px;
+}
+.panel-test-scenarios__run-detail-card-actions {
+  flex-shrink: 0;
+  justify-self: end;
+}
+.panel-test-scenarios__run-detail-card-actions .slds-button_icon {
+  background-color: var(--slds-g-color-border-1, #e5e5e5);
+  border-color: var(--slds-g-color-border-2, #c9c9c9);
+}
+
+/* Error card: red header (white text), white body and Detail section. Fallbacks ensure colors render when tokens are not loaded. */
+.run-details-node-card-error.panel-test-scenarios__run-detail-card {
+  border-width: var(--slds-g-sizing-border-2, 2px);
+  border-style: solid;
+  border-color: var(--slds-g-color-border-error-1, #b60554);
+  background-color: var(--slds-g-color-surface-1, #fff);
+}
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header {
+  background-color: var(--slds-g-color-palette-red-40, #ba0517);
+  color: #fff;
+}
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .panel-test-scenarios__run-detail-title,
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header p.panel-test-scenarios__run-detail-title,
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .slds-text-body_regular.panel-test-scenarios__run-detail-title {
+  color: #fff;
+}
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .panel-test-scenarios__run-detail-card-actions .slds-button_icon {
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-1, #fff);
+  color: var(--slds-g-color-on-surface-1, #fff);
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .panel-test-scenarios__run-detail-type-icon-error {
+  background-color: rgba(255, 255, 255, 0.25);
+  --slds-c-icon-color-foreground: #fff;
+  color: #fff;
+}
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-body {
+  background-color: var(--slds-g-color-surface-1, #fff);
+}
+.run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-footer {
+  background-color: var(--slds-g-color-surface-1, #fff);
+  border-top-color: var(--slds-g-color-border-error-1, #b60554);
+}
+.run-details-node-card-success.panel-test-scenarios__run-detail-card {
+  border-color: var(--slds-g-color-palette-neutral-80, #c9c9c9);
+}
+.run-details-node-card-pending.panel-test-scenarios__run-detail-card {
+  border-color: var(--slds-g-color-palette-neutral-80, #c9c9c9);
+}

@@ -1,26 +1,44 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 
 export default class PanelElementDetails extends LightningElement {
   _element;
+  _showOutputsTab = false;
 
-  @api 
+  @api
   get element() {
     return this._element;
   }
   set element(value) {
     this._element = value;
     this.updateHostClass();
+    if (value && this._showOutputsTab) {
+      this.activeTab = 'outputs';
+    }
   }
 
   @api iconClass = 'slds-icon_container';
   @api iconSize = 'small';
+
+  @api
+  get showOutputsTab() {
+    return this._showOutputsTab;
+  }
+  set showOutputsTab(value) {
+    this._showOutputsTab = !!value;
+    if (this._element && this._showOutputsTab && this.activeTab !== 'properties') {
+      this.activeTab = 'outputs';
+    }
+  }
+
+  @track activeTab = 'properties';
+  @track mockedOutputs = false;
 
   get isOpen() {
     return !!this._element;
   }
 
   get panelClasses() {
-    return `slds-panel slds-size_x-large slds-panel_docked slds-panel_docked-right element-details-panel ${this.isOpen ? 'slds-is-open' : ''}`;
+    return `slds-panel slds-size_large slds-panel_docked slds-panel_docked-right element-details-panel ${this.isOpen ? 'slds-is-open' : ''}`;
   }
 
   get panelHidden() {
@@ -35,11 +53,46 @@ export default class PanelElementDetails extends LightningElement {
     return this._element && !this.isStartElement;
   }
 
+  get showTabs() {
+    return this._showOutputsTab;
+  }
+
+  get isPropertiesTab() {
+    return this.activeTab === 'properties';
+  }
+
+  get isOutputsTab() {
+    return this.activeTab === 'outputs';
+  }
+
+  get propertiesTabItemClass() {
+    return this.activeTab === 'properties' ? 'slds-tabs_default__item slds-is-active' : 'slds-tabs_default__item';
+  }
+
+  get outputsTabItemClass() {
+    return this.activeTab === 'outputs' ? 'slds-tabs_default__item slds-is-active' : 'slds-tabs_default__item';
+  }
+
+  get propertiesTabContentClass() {
+    return this.activeTab === 'properties' ? 'slds-tabs_default__content slds-show' : 'slds-tabs_default__content slds-hide';
+  }
+
+  get outputsTabContentClass() {
+    return this.activeTab === 'outputs' ? 'slds-tabs_default__content slds-show' : 'slds-tabs_default__content slds-hide';
+  }
+
+  get propertiesTabIndex() {
+    return this.activeTab === 'properties' ? 0 : -1;
+  }
+
+  get outputsTabIndex() {
+    return this.activeTab === 'outputs' ? 0 : -1;
+  }
+
   updateHostClass() {
-    if (this.isOpen) {
-      this.template.host.classList.add('is-open');
-    } else {
-      this.template.host.classList.remove('is-open');
+    if (this.template?.host) {
+      if (this.isOpen) this.template.host.classList.add('is-open');
+      else this.template.host.classList.remove('is-open');
     }
   }
 
@@ -47,21 +100,29 @@ export default class PanelElementDetails extends LightningElement {
     this.dispatchEvent(new CustomEvent('close'));
   }
 
+  handleTabClick(event) {
+    event.preventDefault();
+    const tab = event.currentTarget?.dataset?.tab;
+    if (tab === 'properties' || tab === 'outputs') this.activeTab = tab;
+  }
+
+  handleMockedOutputsChange(event) {
+    this.mockedOutputs = event.target.checked;
+    this.dispatchEvent(new CustomEvent('mockedoutputschange', { detail: { value: this.mockedOutputs } }));
+  }
+
   handleLabelChange(event) {
-    this.dispatchEvent(new CustomEvent('labelchange', {
-      detail: { value: event.target.value }
-    }));
+    const value = event.detail?.value ?? event.target?.value;
+    this.dispatchEvent(new CustomEvent('labelchange', { detail: { value } }));
   }
 
   handleApiNameChange(event) {
-    this.dispatchEvent(new CustomEvent('apinamechange', {
-      detail: { value: event.target.value }
-    }));
+    const value = event.detail?.value ?? event.target?.value;
+    this.dispatchEvent(new CustomEvent('apinamechange', { detail: { value } }));
   }
 
   handleDescriptionChange(event) {
-    this.dispatchEvent(new CustomEvent('descriptionchange', {
-      detail: { value: event.target.value }
-    }));
+    const value = event.detail?.value ?? event.target?.value;
+    this.dispatchEvent(new CustomEvent('descriptionchange', { detail: { value } }));
   }
 }

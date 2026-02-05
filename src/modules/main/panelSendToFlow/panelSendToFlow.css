@@ -32,6 +32,10 @@
     justify-content: space-between;
     gap: var(--slds-g-spacing-2);
     flex-shrink: 0;
+    height: 44px;
+    min-height: 44px;
+    padding-block: 0;
+    padding-inline: var(--slds-g-spacing-4, 1rem);
 }
 
 .element-details-panel .slds-panel__header_custom .slds-media {

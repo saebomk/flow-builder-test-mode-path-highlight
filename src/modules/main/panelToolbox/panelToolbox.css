@@ -25,7 +25,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--slds-g-spacing-3);
+    height: 44px;
+    min-height: 44px;
+    padding: 0 var(--slds-g-spacing-3, 0.75rem);
     border-bottom: 1px solid var(--slds-g-color-border-1);
 }
 

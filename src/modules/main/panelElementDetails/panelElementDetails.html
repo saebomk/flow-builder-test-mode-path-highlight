@@ -26,6 +26,59 @@
         </div>
       </div>
       <div class="slds-panel__body">
+        <template if:true={showTabs}>
+          <div class="slds-tabs_default element-details-tabs">
+            <ul class="slds-tabs_default__nav" role="tablist">
+              <li class={propertiesTabItemClass} role="presentation">
+                <a class="slds-tabs_default__link" href="#" role="tab" tabindex={propertiesTabIndex} aria-selected={isPropertiesTab} aria-controls="element-tab-properties-content" id="element-tab-properties" data-tab="properties" onclick={handleTabClick}>Properties</a>
+              </li>
+              <li class={outputsTabItemClass} role="presentation">
+                <a class="slds-tabs_default__link" href="#" role="tab" tabindex={outputsTabIndex} aria-selected={isOutputsTab} aria-controls="element-tab-outputs-content" id="element-tab-outputs" data-tab="outputs" onclick={handleTabClick}>Outputs</a>
+              </li>
+            </ul>
+            <div id="element-tab-properties-content" class={propertiesTabContentClass} role="tabpanel" aria-labelledby="element-tab-properties">
+              <template if:true={isPropertiesTab}>
+                <div class="element-details-section slds-p-around_small slds-p-bottom_medium slds-m-bottom_medium">
+                  <template if:true={showCommonFields}>
+                    <div class="slds-grid slds-m-bottom_small form-fields-row">
+                      <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-form-element">
+                          <lightning-input label="Label" value={element.label} onchange={handleLabelChange} data-field="label" required></lightning-input>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-form-element">
+                          <lightning-input label="API Name" value={element.apiName} onchange={handleApiNameChange} data-field="apiName" required></lightning-input>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="slds-form-element slds-m-bottom_medium">
+                      <lightning-textarea label="Description" value={element.elementDescription} onchange={handleDescriptionChange} data-field="elementDescription"></lightning-textarea>
+                    </div>
+                  </template>
+                  <slot></slot>
+                </div>
+              </template>
+            </div>
+            <div id="element-tab-outputs-content" class={outputsTabContentClass} role="tabpanel" aria-labelledby="element-tab-outputs">
+              <template if:true={isOutputsTab}>
+                <div class="slds-p-around_small">
+                  <div class="slds-form-element slds-m-bottom_small">
+                    <div class="slds-form-element__control">
+                      <div class="slds-checkbox">
+                        <input type="checkbox" id="mocked-outputs" class="slds-checkbox__input" aria-describedby="mocked-outputs-help" checked={mockedOutputs} onchange={handleMockedOutputsChange} />
+                        <label class="slds-checkbox__label" for="mocked-outputs">Mocked outputs</label>
+                      </div>
+                      <span id="mocked-outputs-help" class="slds-form-element__help slds-assistive-text">Use mocked output values for this element when running the test</span>
+                    </div>
+                  </div>
+                  <p class="slds-text-body_small slds-text-color_weak">Node outputs and output values. (Placeholder)</p>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+        <template if:false={showTabs}>
         <div class="element-details-section slds-p-bottom_medium slds-m-bottom_medium">
           <!-- Common fields for all elements except Start -->
           <template if:true={showCommonFields}>
@@ -66,6 +119,7 @@
           <!-- Element-specific content slot -->
           <slot></slot>
         </div>
+        </template>
       </div>
     </template>
   </div>

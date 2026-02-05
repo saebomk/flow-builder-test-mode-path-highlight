@@ -1,0 +1,301 @@
+<template>
+  <div class={panelClasses} role="dialog" aria-labelledby="test-scenarios-panel-title">
+    <div class="slds-panel__header">
+      <template if:true={showBackButton}>
+        <button
+          class="slds-button slds-button_icon slds-button_icon-small slds-panel__back"
+          title="Back"
+          aria-label="Back to Test Scenarios list"
+          onclick={handleBack}>
+          <lightning-icon icon-name="utility:back" size="x-small" alternative-text="Back"></lightning-icon>
+          <span class="slds-assistive-text">Back</span>
+        </button>
+      </template>
+      <h2 id="test-scenarios-panel-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={panelTitle}>
+        {panelTitle}
+      </h2>
+      <template if:true={hasRun}>
+        <span class={testStatusBadgeClass} aria-label={testStatusLabel}>
+          <span class={testStatusIconClass}>
+            <lightning-icon icon-name={testStatusIconName} variant={testStatusIconVariant} size="xx-small" alternative-text={testStatusLabel}></lightning-icon>
+          </span>
+          {testStatusLabel}
+        </span>
+      </template>
+      <div class="slds-panel__header-actions">
+        <button
+          class="slds-button slds-button_icon slds-button_icon-small slds-panel__close"
+          title="Close Panel"
+          aria-label="Close Panel"
+          onclick={handleClose}>
+          <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close Panel"></lightning-icon>
+          <span class="slds-assistive-text">Close Panel</span>
+        </button>
+      </div>
+    </div>
+    <div class="slds-panel__body">
+      <!-- List view: Test Scenarios table (Figma: columns Test Label, Last Test Result, Last Run On, Last Run By, Expected Results?) -->
+      <template if:true={isListView}>
+        <template if:true={hasScenarios}>
+          <div class="slds-scrollable_y panel-test-scenarios__table-wrap">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered" role="grid" aria-label="Test Scenarios">
+              <thead>
+                <tr class="slds-line-height_reset">
+                  <th class="slds-text-title_caps" scope="col">Test Label</th>
+                  <th class="slds-text-title_caps" scope="col">Last Test Result</th>
+                  <th class="slds-text-title_caps" scope="col">Last Run On</th>
+                  <th class="slds-text-title_caps" scope="col">Last Run By</th>
+                  <th class="slds-text-title_caps" scope="col">Expected Results?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template for:each={processedScenarios} for:item="scenario">
+                  <tr key={scenario.id} class="slds-hint-parent">
+                    <td data-label="Test Label">
+                      <a href="#" class="slds-text-link_reset slds-truncate" title={scenario.label} data-scenario-id={scenario.id} onclick={handleScenarioLinkClick}>{scenario.label}</a>
+                    </td>
+                    <td data-label="Last Test Result">
+                      <span class={scenario.lastResultBadgeClass}>{scenario.lastRunResult}</span>
+                    </td>
+                    <td data-label="Last Run On">{scenario.lastRunOn}</td>
+                    <td data-label="Last Run By">{scenario.lastRunBy}</td>
+                    <td data-label="Expected Results?">{scenario.expectedResultsLabel}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+        <template if:false={hasScenarios}>
+          <div class="slds-p-around_medium slds-text-align_center slds-text-body_regular">
+            <p class="slds-text-heading_small slds-m-bottom_small">No Test Scenarios</p>
+            <p class="slds-text-body_regular slds-text-color_weak">Create your first test scenario by running a test flow and saving it.</p>
+          </div>
+        </template>
+      </template>
+
+      <!-- Test Flow or Scenario view: Tabs (Setup / Run Details) -->
+      <template if:true={isDetailView}>
+        <div class="panel-test-scenarios__tabs">
+          <ul class="slds-tabs_default__nav" role="tablist">
+            <li class={setupTabItemClass} role="presentation">
+              <a class="slds-tabs_default__link" href="#" role="tab" tabindex={setupTabIndex} aria-selected={isSetupTab} aria-controls="panel-tab-setup-content" id="panel-tab-setup" data-tab="setup" onclick={handleTabClick}>Setup</a>
+            </li>
+            <template if:true={hasRun}>
+              <li class={runDetailsTabItemClass} role="presentation">
+                <a class="slds-tabs_default__link" href="#" role="tab" tabindex={runDetailsTabIndex} aria-selected={isRunDetailsTab} aria-controls="panel-tab-run-details-content" id="panel-tab-run-details" data-tab="runDetails" onclick={handleTabClick}>Details</a>
+              </li>
+            </template>
+          </ul>
+          <div id="panel-tab-setup-content" class={setupTabContentClass} role="tabpanel" aria-labelledby="panel-tab-setup">
+            <template if:true={isSetupTab}>
+              <lightning-accordion
+                class="panel-test-scenarios__accordion"
+                allow-multiple-sections-open
+                active-section-name={activeAccordionSections}
+                onsectiontoggle={handleAccordionToggle}>
+                <lightning-accordion-section name="setTriggeringRecord" label="Set Triggering Record">
+                  <div class="panel-test-scenarios__accordion-section-body">
+                  <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">For the debug run, we trigger the flow as if this record is created, updated, or deleted.</p>
+                  <div class="slds-form-element slds-m-bottom_small">
+                    <span class="slds-form-element__label slds-text-body_small">Run the Flow As If the Record Is</span>
+                    <div class="slds-form-element__control slds-m-top_xx-small" role="radiogroup" aria-label="Run the flow as if the record is">
+                      <span class="slds-radio">
+                        <input type="radio" id="trigger-created" name="triggeringRecordType" value="created" checked={isTriggerCreated} aria-checked={isTriggerCreated} onchange={handleTriggeringRecordTypeChange} class="slds-radio__input" />
+                        <label for="trigger-created" class="slds-radio__label">
+                          <span class="slds-radio_faux"></span>
+                          <span class="slds-form-element__label">Created</span>
+                        </label>
+                      </span>
+                      <span class="slds-radio">
+                        <input type="radio" id="trigger-updated" name="triggeringRecordType" value="updated" checked={isTriggerUpdated} aria-checked={isTriggerUpdated} onchange={handleTriggeringRecordTypeChange} class="slds-radio__input" />
+                        <label for="trigger-updated" class="slds-radio__label">
+                          <span class="slds-radio_faux"></span>
+                          <span class="slds-form-element__label">Updated</span>
+                        </label>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="slds-form-element slds-m-bottom_small">
+                    <label class="slds-form-element__label slds-text-body_small" for="record-picker">Triggering Case</label>
+                    <div class="slds-form-element__control">
+                      <div class="slds-input-has-icon slds-input-has-icon_left-right">
+                        <span class="slds-icon_container slds-input__icon slds-input__icon_left panel-test-scenarios__triggering-case-icon" aria-hidden="true" title="Case">
+                          <lightning-icon icon-name="standard:case" size="x-small" variant="inverse" alternative-text="Case"></lightning-icon>
+                        </span>
+                        <input type="text" id="record-picker" class="slds-input panel-test-scenarios__triggering-case-input" value={selectedRecordLabel} placeholder="Select a record" readonly aria-label="Triggering Case" />
+                        <template if:true={hasSelectedRecord}>
+                          <button type="button" class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" title="Clear" aria-label="Clear record" onclick={handleClearRecord}>
+                            <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Clear"></lightning-icon>
+                          </button>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                  <div class={updatedTriggeringSectionClass}>
+                    <h3 class="slds-section__title">
+                      <button type="button" aria-controls="accordion-updated-triggering" aria-expanded={accordionUpdatedTriggeringOpen} class="slds-button slds-section__title-action" onclick={handleAccordionUpdatedTriggering} id="accordion-updated-triggering-button">
+                        <lightning-icon icon-name={accordionUpdatedTriggeringChevron} size="x-small" alternative-text="Expand" class="slds-section__title-action-icon slds-button__icon slds-button__icon_left"></lightning-icon>
+                        <span class="slds-truncate slds-text-body_regular" title="Updated Triggering Record">Updated Triggering Record</span>
+                      </button>
+                    </h3>
+                    <div class="slds-section__content" id="accordion-updated-triggering">
+                      <p class="slds-text-body_small slds-text-color_weak">Configure which fields changed for the updated record. (Placeholder)</p>
+                    </div>
+                  </div>
+                  </div>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="selectRunOptions" label="Select Run Options">
+                  <div class="panel-test-scenarios__accordion-section-body">
+                  <div class="slds-form-element" role="group" aria-label="Run options">
+                    <div class="slds-form-element__control">
+                      <span class="slds-checkbox">
+                        <input type="checkbox" id="run-option-skip-start" checked={skipStartCondition} onchange={handleSkipStartConditionChange} class="slds-checkbox__input" aria-describedby="run-option-skip-start-info" />
+                        <span class="slds-checkbox_faux"></span>
+                        <label for="run-option-skip-start" class="slds-checkbox__label">
+                          <span class="slds-form-element__label">Skip start condition requirements</span>
+                        </label>
+                        <span id="run-option-skip-start-info" class="slds-icon_container slds-icon-utility-info slds-m-left_xx-small" title="Info" aria-hidden="true">
+                          <lightning-icon icon-name="utility:info" size="xx-small" alternative-text="Info"></lightning-icon>
+                        </span>
+                      </span>
+                      <span class="slds-checkbox">
+                        <input type="checkbox" id="run-option-another-user" checked={runAsAnotherUser} onchange={handleRunAsAnotherUserChange} class="slds-checkbox__input" aria-describedby="run-option-another-user-info" />
+                        <span class="slds-checkbox_faux"></span>
+                        <label for="run-option-another-user" class="slds-checkbox__label">
+                          <span class="slds-form-element__label">Run automation as another user</span>
+                        </label>
+                        <span id="run-option-another-user-info" class="slds-icon_container slds-icon-utility-info slds-m-left_xx-small" title="Info" aria-hidden="true">
+                          <lightning-icon icon-name="utility:info" size="xx-small" alternative-text="Info"></lightning-icon>
+                        </span>
+                      </span>
+                      <span class="slds-checkbox">
+                        <input type="checkbox" id="run-option-rollback" checked={runInRollbackMode} onchange={handleRunInRollbackModeChange} class="slds-checkbox__input" aria-describedby="run-option-rollback-info" />
+                        <span class="slds-checkbox_faux"></span>
+                        <label for="run-option-rollback" class="slds-checkbox__label">
+                          <span class="slds-form-element__label">Run automation in rollback mode</span>
+                        </label>
+                        <span id="run-option-rollback-info" class="slds-icon_container slds-icon-utility-info slds-m-left_xx-small" title="Info" aria-hidden="true">
+                          <lightning-icon icon-name="utility:info" size="xx-small" alternative-text="Info"></lightning-icon>
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  </div>
+                </lightning-accordion-section>
+
+                <template if:true={isScenarioView}>
+                  <lightning-accordion-section name="scenarioDetails" label="Scenario Details">
+                    <div class="panel-test-scenarios__accordion-section-body">
+                      <p class="slds-text-body_small slds-text-color_weak">Scenario label, API name, description. (Placeholder)</p>
+                    </div>
+                  </lightning-accordion-section>
+                  <lightning-accordion-section name="expectedResults" label="Expected Results">
+                    <div class="panel-test-scenarios__accordion-section-body">
+                      <p class="slds-text-body_small slds-text-color_weak">Configure expected results. (Placeholder)</p>
+                    </div>
+                  </lightning-accordion-section>
+                  <lightning-accordion-section name="versionSettings" label="Version Settings">
+                    <div class="panel-test-scenarios__accordion-section-body">
+                      <p class="slds-text-body_small slds-text-color_weak">Version settings. (Placeholder)</p>
+                    </div>
+                  </lightning-accordion-section>
+                </template>
+              </lightning-accordion>
+            </template>
+          </div>
+          <template if:true={hasRun}>
+          <div id="panel-tab-run-details-content" class={runDetailsTabContentClass} role="tabpanel" aria-labelledby="panel-tab-run-details">
+            <template if:true={isRunDetailsTab}>
+              <div class="panel-test-scenarios__details-tab">
+                <div class="panel-test-scenarios__details-toolbar slds-p-around_small slds-border_bottom">
+                  <div class="panel-test-scenarios__details-toolbar-left">
+                    <button type="button" class="slds-button slds-button_neutral" onclick={handleExpandAllDetails}>Expand All</button>
+                    <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled" title="Settings" aria-label="Run details settings">
+                      <lightning-icon icon-name="utility:settings" size="x-small" alternative-text="Settings"></lightning-icon>
+                    </button>
+                  </div>
+                  <div class="panel-test-scenarios__details-toolbar-right">
+                    <button type="button" class="slds-button slds-button_icon slds-button_icon-border-filled" title="Copy to clipboard" aria-label="Copy to clipboard">
+                      <lightning-icon icon-name="utility:copy_to_clipboard" size="x-small" alternative-text="Copy to clipboard"></lightning-icon>
+                    </button>
+                  </div>
+                </div>
+                <div class="panel-test-scenarios__details-search-container">
+                  <div class="slds-input-has-icon slds-input-has-icon_left">
+                    <lightning-icon icon-name="utility:search" size="x-small" alternative-text="Search" class="slds-input__icon slds-input__icon_left"></lightning-icon>
+                    <input type="search" class="slds-input panel-test-scenarios__details-search" placeholder="Search in this list..." aria-label="Search run details" />
+                  </div>
+                </div>
+                <template if:true={hasRunResult}>
+                  <template if:true={hasExecutionNodes}>
+                    <ul class="panel-test-scenarios__run-details-list slds-scrollable_y" role="list" data-run-details-list>
+                      <template for:each={executionNodes} for:item="execNode">
+                        <li key={execNode.id} class="panel-test-scenarios__run-detail-item">
+                          <article class={execNode.cardClass}>
+                            <header class="panel-test-scenarios__run-detail-card-header">
+                              <span class={execNode.typeIconClass} aria-hidden="true">
+                                <lightning-icon icon-name={execNode.typeIconName} size={execNode.typeIconSize} alternative-text=""></lightning-icon>
+                              </span>
+                              <p class="slds-text-body_regular slds-truncate panel-test-scenarios__run-detail-title" title={execNode.label}>{execNode.label}</p>
+                              <div class="panel-test-scenarios__run-detail-card-actions">
+                                <button type="button" class="slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-border-filled" aria-label="More actions" title="More actions">
+                                  <lightning-icon icon-name="utility:down" size="x-small" alternative-text=""></lightning-icon>
+                                </button>
+                              </div>
+                            </header>
+                            <div class="panel-test-scenarios__run-detail-card-body">
+                              <p class="panel-test-scenarios__run-detail-description slds-text-body_small slds-text-color_weak">{execNode.description}</p>
+                              <template if:true={execNode.isError}>
+                                <p class="panel-test-scenarios__run-detail-error slds-text-body_small">
+                                  <span class="slds-icon_container slds-icon-utility-error slds-current-color slds-m-right_xx-small" aria-hidden="true">
+                                    <lightning-icon icon-name="utility:error" size="xx-small" alternative-text="Error"></lightning-icon>
+                                  </span>
+                                  <span class="slds-text-color_error">Error</span>
+                                  <template if:true={execNode.errorDetail}>
+                                    <span class="slds-m-left_xx-small">{execNode.errorDetail}</span>
+                                  </template>
+                                </p>
+                              </template>
+                            </div>
+                            <footer class="panel-test-scenarios__run-detail-card-footer">
+                              <button type="button" class="panel-test-scenarios__run-detail-details-trigger slds-button slds-button_link slds-button_link_inline" aria-expanded={execNode.detailExpanded} aria-controls="run-detail-expanded-{execNode.id}" id="run-detail-trigger-{execNode.id}" onclick={handleToggleNodeDetail} data-node-id={execNode.id}>
+                                <lightning-icon icon-name={execNode.detailExpandedIconName} size="xx-small" alternative-text="" class="slds-button__icon slds-button__icon_left"></lightning-icon>
+                                Details
+                              </button>
+                              <template if:true={execNode.detailExpanded}>
+                                <div class="panel-test-scenarios__run-detail-expanded" id="run-detail-expanded-{execNode.id}" role="region" aria-labelledby="run-detail-trigger-{execNode.id}">
+<template for:each={execNode.expandedDetailLines} for:item="detailLine">
+                                  <p key={detailLine.key} class="slds-text-body_small slds-text-color_weak">{detailLine.text}</p>
+                                </template>
+                                </div>
+                              </template>
+                            </footer>
+                          </article>
+                          <div class="panel-test-scenarios__run-detail-connector" aria-hidden="true"></div>
+                        </li>
+                      </template>
+                    </ul>
+                  </template>
+                  <template if:false={hasExecutionNodes}>
+                    <div class="slds-p-around_medium slds-text-align_center">
+                      <p class="slds-text-body_small slds-text-color_weak">No node execution details.</p>
+                    </div>
+                  </template>
+                </template>
+                <template if:false={hasRunResult}>
+                  <div class="slds-p-around_medium slds-text-align_center">
+                    <p class="slds-text-body_regular slds-text-color_weak">Run a test to see execution results here.</p>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+          </template>
+        </div>
+      </template>
+    </div>
+    <div class="panel-test-scenarios__resize-handle" role="separator" aria-label="Resize panel" onmousedown={handleResizeMouseDown} title="Drag to resize"></div>
+  </div>
+</template>

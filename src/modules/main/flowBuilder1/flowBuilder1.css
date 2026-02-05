@@ -2,7 +2,7 @@
     display: block;
     height: 100vh;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
 }
 
 main {
@@ -136,16 +136,41 @@ main {
     margin-right: var(--sds-g-spacing-3, 0.75rem);
 }
 
+.builder-header-test-run {
+    display: flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    margin-inline-start: var(--slds-g-spacing-3, 0.75rem);
+    color: var(--slds-g-color-inverse-1, #ffffff);
+}
+.builder-header-test-run .slds-text-color_weak {
+    color: var(--slds-g-color-inverse-1, #ffffff);
+}
+
 /* Flow Canvas Styles - constrained to viewport */
 .slds-flow-canvas {
     width: 100%;
     flex: 1 1 0;
     min-height: 0;
     max-height: 100%;
-    background-color: var(--slds-g-color-surface-2, #f3f3f3);
-    overflow: hidden;
+    overflow: visible;
     position: relative;
     display: flex;
+}
+
+/* Build mode: dotted grid on the whole canvas container */
+.slds-flow-canvas.build-mode {
+    background-color: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    background-image: radial-gradient(circle, var(--slds-g-color-neutral-base-70, #aeaeae) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center center;
+    background-repeat: repeat;
+}
+
+/* Test mode: solid background */
+.slds-flow-canvas.test-mode {
+    background-color: var(--slds-g-color-neutral-base-85, #d8d8d8);
+    background-image: none;
 }
 
 .slds-flow-canvas__content {
@@ -156,6 +181,9 @@ main {
     position: relative;
     padding: 48px;
     box-sizing: border-box;
+    /* Extend left so panned flow is not clipped (panel open or closed) */
+    margin-left: -25rem;
+    width: calc(100% + 25rem);
 }
 
 /* Inner scroll wrapper - centers content when smaller than viewport, expands for horizontal scroll */
@@ -210,8 +238,8 @@ main {
     cursor: grabbing;
 }
 
-/* Left Panel Styles */
-:host .slds-panel_docked-left {
+/* Left Panel: single wrapper with slide animation; inner panels are content only */
+.left-panel-wrapper {
     display: block;
     position: absolute;
     top: 0;
@@ -223,8 +251,17 @@ main {
     pointer-events: none;
 }
 
-:host([data-panel-open="true"]) .slds-panel_docked-left {
+:host([data-panel-open="true"]) .left-panel-wrapper {
     transform: translateX(0);
+    pointer-events: auto;
+}
+
+.left-panel-wrapper main-panel-toolbox,
+.left-panel-wrapper main-panel-test-scenarios {
+    transform: none !important;
+    position: relative !important;
+    display: block !important;
+    height: 100%;
     pointer-events: auto;
 }
 
@@ -246,16 +283,6 @@ main {
     pointer-events: auto;
 }
 
-/* Shift canvas content when right panel is open */
-:host([data-element-panel-open="true"]) .slds-flow-canvas__content {
-    padding-right: calc(25rem + 48px);
-    transition: padding-right 0.3s ease-in-out;
-}
-
-:host([data-element-panel-open="true"]) .canvas-scroll-inner {
-    transition: transform 0.3s ease-in-out;
-}
-
 .element-details-panel.slds-panel_docked {
     position: absolute;
 }
@@ -271,6 +298,10 @@ main {
     align-items: center;
     justify-content: space-between;
     gap: var(--slds-g-spacing-2);
+    height: 44px;
+    min-height: 44px;
+    padding-block: 0;
+    padding-inline: var(--slds-g-spacing-4, 1rem);
 }
 
 .element-details-panel .slds-panel__header_custom .slds-media {
@@ -285,7 +316,7 @@ main {
 
 /* Flow Layout Styles */
 .card-layout {
-    background: var(--slds-g-color-surface-2, #f3f3f3);
+    background: transparent;
     --alc-connector-stroke: var(--slds-g-color-border-1, #dddbda);
     display: flex;
     flex-direction: column;
@@ -319,12 +350,44 @@ main {
 }
 
 .base-card {
+    position: relative;
     background-color: var(--slds-g-color-surface-1, #ffffff);
     border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #dddbda);
     border-radius: var(--slds-g-radius-border-2, 0.25rem);
     box-shadow: var(--slds-g-shadow-1, 0 1px 2px rgba(0, 0, 0, 0.05));
     width: var(--alc-element-card-width, 285px);
     cursor: pointer;
+}
+
+/* Errored element in test run: red border and top-left error flag */
+.base-card.flow-canvas-card-error {
+    border-width: var(--slds-g-sizing-border-2, 2px);
+    border-color: var(--slds-g-color-palette-red-40, #ba0517);
+}
+.flow-canvas-error-flag {
+    position: absolute;
+    top: -24px;
+    left: 6px;
+    width: 33px;
+    height: 24px;
+    background-color: var(--slds-g-color-palette-red-40, #ba0517);
+    border-radius: var(--slds-g-radius-border-2, 0.25rem) var(--slds-g-radius-border-2, 0.25rem) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --slds-c-icon-color-foreground: #fff;
+}
+.flow-canvas-error-flag .flow-canvas-error-flag__icon,
+.flow-canvas-error-flag lightning-icon {
+    --slds-c-icon-color-foreground: #fff;
+    color: #fff;
+    fill: #fff;
+}
+.flow-canvas-error-flag svg {
+    fill: #fff;
 }
 
 .base-card.is-end-element {
@@ -334,7 +397,7 @@ main {
 /* Focused/active state for element cards (tabindex="0" excludes end elements) */
 :host .base-card[tabindex="0"]:focus,
 :host .base-card[tabindex="0"].is-active {
-    background-color: #f4f6f9;
+    background-color: var(--slds-g-color-surface-2, #f3f3f3);
     border-color: var(--slds-g-color-palette-blue-50, #0176d3);
     box-shadow: 0 0 0 2px white, 0 0 0 3px var(--slds-g-color-palette-blue-40, #0b5cab), 0 0 6px 3px var(--slds-g-color-palette-blue-40, #0b5cab);
 }
@@ -514,9 +577,8 @@ main {
     display: block;
 }
 
+/* Stroke and stroke-width are set by template (node.strokeColor, node.strokeWidth) for run-result coloring */
 .logic-connector path {
-    stroke: var(--slds-g-color-palette-neutral-40);
-    stroke-width: 2;
     fill: none;
     opacity: 1 !important;
     visibility: visible !important;
@@ -524,8 +586,6 @@ main {
 
 .logic-connector.branchLeft path,
 .logic-connector.branchRight path {
-    stroke: var(--slds-g-color-palette-neutral-40) !important;
-    stroke-width: 2px !important;
     opacity: 1 !important;
     visibility: visible !important;
     display: block !important;
@@ -784,4 +844,62 @@ main {
 /* Give branch flows a base z-index so the menu can appear above them */
 .branch-flow {
     z-index: 5;
+}
+
+/* Node context menu (Build: Copy/Cut/Delete; Test: Set/Remove Start/End) */
+.node-context-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: transparent;
+}
+
+.node-context-menu {
+    position: fixed;
+    z-index: 10001;
+    min-width: 11rem;
+    box-shadow: var(--slds-g-shadow-2, 0 2px 4px rgba(0, 0, 0, 0.07));
+    border: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+    background: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+/* Start/End point badges on connectors (Test mode) */
+.connector-point-badge {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: var(--slds-g-radius-border-circle, 50%);
+    z-index: 2;
+}
+
+.connector-point-badge_start {
+    top: 50%;
+    margin-top: -0.625rem;
+    background: var(--slds-g-color-success-base-50, #2e844a);
+    color: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+.connector-point-badge_end {
+    bottom: 50%;
+    margin-bottom: -0.625rem;
+    background: var(--slds-g-color-error-base-50, #c23934);
+    color: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+/* Loading overlay when running test */
+.flow-run-loading-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.7);
+    z-index: 2000;
 }

@@ -11,7 +11,7 @@ export default class PanelSendToFlow extends LightningElement {
   }
 
   get panelClasses() {
-    return `slds-panel slds-size_x-large slds-panel_docked slds-panel_docked-right element-details-panel slds-is-open`;
+    return `slds-panel slds-size_large slds-panel_docked slds-panel_docked-right element-details-panel slds-is-open`;
   }
 
   get iconClass() {

@@ -1,0 +1,116 @@
+/* Toolbar: left | center (Build/Test) | right */
+.slds-builder-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-g-spacing-3, 0.75rem);
+  width: 100%;
+  position: relative;
+}
+
+/* Keep text button labels on one line and prevent shrinking */
+.slds-builder-toolbar .slds-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Left group: hideable elements are hidden whole when overlapping center (see JS) */
+.builder-toolbar__left-group {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  padding-inline-end: 0.5rem;
+}
+
+.builder-toolbar__center-group {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+/* Right group: hideable elements are hidden whole when overlapping center (see JS) */
+.builder-toolbar__right-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sds-g-spacing-1, 0.25rem);
+  min-width: 0;
+  padding-inline-start: 0.5rem;
+}
+
+/* Mode switch (Build / Test) selected state - align with Figma */
+.slds-builder-toolbar .slds-button-group button[aria-pressed="true"] {
+  background-color: var(--slds-g-color-brand-base-50, #0176d3);
+  color: white;
+  border-color: var(--slds-g-color-brand-base-50, #0176d3);
+}
+
+/* Toolbox, Errors and Warnings, Test Scenarios: filled (brand) when panel is open */
+.slds-builder-toolbar button.slds-button_icon[aria-pressed="true"] {
+  background-color: var(--slds-g-color-brand-base-50, #0176d3);
+  color: white;
+  border-color: var(--slds-g-color-brand-base-50, #0176d3);
+}
+
+.slds-builder-toolbar button.slds-button_icon[aria-pressed="true"] .slds-button__icon {
+  fill: currentColor;
+}
+
+.builder-toolbar__left-group .slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
+  margin-inline-start: var(--sds-g-spacing-1, 0.25rem) !important;
+}
+
+.builder-toolbar__canvas-group {
+  display: flex;
+  gap: 0;
+  align-items: center;
+}
+
+.builder-toolbar__canvas-group > *:not(:first-child) {
+  margin-inline-start: var(--sds-g-spacing-1, 0.25rem);
+}
+
+.builder-header-status-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-right: var(--sds-g-spacing-3, 0.75rem);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Truncate "Last saved on" so Build/Test toggle stays centered */
+.builder-toolbar__last-saved {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 12rem;
+}
+
+/* Hide whole elements when they would overlap the center toggle (JS toggles this class) */
+.builder-toolbar__hideable.builder-toolbar__hidden {
+  display: none !important;
+}
+
+/* Auto-Layout select: fixed width and only the single down icon on the right (hide SLDS double chevron) */
+.builder-toolbar__layout-select {
+  width: 120px;
+}
+
+.builder-toolbar__layout-select .slds-form-element__control,
+.builder-toolbar__layout-select .slds-select_container {
+  width: 100%;
+}
+
+.builder-toolbar__layout-select .slds-select_container::before,
+.builder-toolbar__layout-select .slds-select_container::after {
+  display: none;
+}

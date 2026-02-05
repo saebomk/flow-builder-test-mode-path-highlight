@@ -1,0 +1,183 @@
+<template>
+  <div class="slds-builder-toolbar" role="toolbar" aria-label="Flow builder toolbar">
+    <div class="builder-toolbar__left-group">
+      <template if:true={isBuildMode}>
+        <div class="slds-builder-toolbar__item-group" aria-label="Panel Actions">
+          <button
+            type="button"
+            class={toolboxButtonClass}
+            title="Toolbox"
+            aria-label="Toolbox"
+            aria-pressed={isToolboxSelected}
+            onclick={handleToolboxClick}>
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#toggle_panel_left"></use></svg>
+          </button>
+        </div>
+        <div class="slds-builder-toolbar__item-group builder-toolbar__canvas-group" aria-label="Canvas Actions">
+          <button class="builder-toolbar__hideable slds-button slds-button_icon slds-button_icon-border" title="Multi-Select" aria-label="Multi-Select">
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#multi_select_checkbox"></use></svg>
+            <span class="slds-assistive-text">Multi-Select</span>
+          </button>
+          <div class="builder-toolbar__hideable slds-button-group">
+            <button class="slds-button slds-button_icon slds-button_icon-border" title="Undo" aria-label="Undo">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#undo"></use></svg>
+              <span class="slds-assistive-text">Undo</span>
+            </button>
+            <button class="slds-button slds-button_icon slds-button_icon-border" title="Redo" aria-label="Redo">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#redo"></use></svg>
+              <span class="slds-assistive-text">Redo</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class={errorsButtonClass}
+            title="Errors and Warnings"
+            aria-label="Errors and Warnings"
+            aria-pressed={isErrorsSelected}
+            onclick={handleErrorsClick}>
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#error"></use></svg>
+          </button>
+          <button class="builder-toolbar__hideable slds-button slds-button_icon slds-button_icon-border" title="Canvas Settings" aria-label="Canvas Settings">
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#settings"></use></svg>
+            <span class="slds-assistive-text">Canvas Settings</span>
+          </button>
+          <div class="builder-toolbar__hideable slds-form-element builder-toolbar__layout-select">
+            <div class="slds-form-element__control">
+              <div class="slds-input-has-icon slds-input-has-icon_right slds-select_container">
+                <select class="slds-select" aria-label="Canvas Layout">
+                  <option value="auto-layout">Auto-Layout</option>
+                  <option value="free-form">Free-Form</option>
+                </select>
+                <svg class="slds-input__icon slds-input__icon_right slds-icon slds-icon-text-default" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+      <template if:true={isTestMode}>
+        <div class="slds-builder-toolbar__item-group" aria-label="Panel Actions">
+          <button
+            type="button"
+            class={toolboxButtonClass}
+            title="Toolbox"
+            aria-label="Toolbox"
+            aria-pressed={isToolboxSelected}
+            onclick={handleToolboxClick}>
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#toggle_panel_left"></use></svg>
+          </button>
+          <button
+            type="button"
+            class={surveyButtonClass}
+            title="Survey"
+            aria-label="Survey"
+            aria-pressed={isTestScenariosPanelOpen}
+            onclick={handleSurveyClick}>
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#survey"></use></svg>
+            <span class="slds-assistive-text">Survey</span>
+          </button>
+        </div>
+        <div class="slds-builder-toolbar__item-group builder-toolbar__canvas-group" aria-label="Canvas Actions">
+          <div class="builder-toolbar__hideable slds-button-group">
+            <button class="slds-button slds-button_icon slds-button_icon-border" title="Undo" aria-label="Undo">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#undo"></use></svg>
+              <span class="slds-assistive-text">Undo</span>
+            </button>
+            <button class="slds-button slds-button_icon slds-button_icon-border" title="Redo" aria-label="Redo">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#redo"></use></svg>
+              <span class="slds-assistive-text">Redo</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class={errorsButtonClass}
+            title="Errors and Warnings"
+            aria-label="Errors and Warnings"
+            aria-pressed={isErrorsSelected}
+            onclick={handleErrorsClick}>
+            <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#error"></use></svg>
+          </button>
+        </div>
+      </template>
+    </div>
+    <div class="builder-toolbar__center-group" role="group" aria-label="Mode">
+      <div class="slds-button-group" role="group">
+        <button
+          class="slds-button slds-button_neutral slds-button_first"
+          data-mode="build"
+          aria-pressed={isBuildMode}
+          aria-label="Build mode"
+          title="Build"
+          onclick={handleModeSwitch}>
+          Build
+        </button>
+        <button
+          class="slds-button slds-button_neutral slds-button_last"
+          data-mode="test"
+          aria-pressed={isTestMode}
+          aria-label="Test mode"
+          title="Test"
+          onclick={handleModeSwitch}>
+          Test
+        </button>
+      </div>
+    </div>
+    <div class="slds-builder-toolbar__actions builder-toolbar__right-group" aria-label="Document actions">
+      <template if:true={isBuildMode}>
+        <div class="builder-toolbar__hideable builder-header-status-info">
+          <span class="builder-toolbar__last-saved slds-text-body_small slds-text-color_weak" title={lastSavedDate}>Last saved on {lastSavedDate}</span>
+          <span class="slds-badge slds-badge_inverse">{status}</span>
+        </div>
+        <div class="builder-toolbar__hideable slds-button-group" role="group">
+          <button class="slds-button slds-button_neutral">Save as New Version</button>
+          <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last">
+            <button class="slds-button slds-button_icon slds-button_icon-border-filled" aria-haspopup="true" aria-expanded="false" title="Show More" aria-label="Show More">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use></svg>
+              <span class="slds-assistive-text">Show More</span>
+            </button>
+          </div>
+        </div>
+        <button class="builder-toolbar__hideable slds-button slds-button_neutral">Save</button>
+        <template if:false={isFlowActivated}>
+          <button class="builder-toolbar__hideable slds-button slds-button_brand">Activate</button>
+        </template>
+        <template if:true={isFlowActivated}>
+          <button class="builder-toolbar__hideable slds-button slds-button_neutral">Deactivate</button>
+        </template>
+      </template>
+      <template if:true={showTestFlowButton}>
+        <button class="builder-toolbar__hideable slds-button slds-button_neutral" onclick={handleOpenTestFlow} title="Test Flow" aria-label="Test Flow">Test Flow</button>
+      </template>
+      <template if:true={showSaveAndRunActions}>
+        <template if:true={showSaveAsNewOption}>
+          <div class="builder-toolbar__hideable slds-dropdown-trigger slds-dropdown-trigger_click" aria-expanded={saveAsNewDropdownOpen}>
+            <button class="slds-button slds-button_neutral" title="Save as New Scenario" aria-label="Save as New Scenario" aria-haspopup="true" onclick={handleSaveAsNewDropdownToggle}>Save as New Scenario</button>
+            <div class={saveAsNewDropdownClass} role="menu">
+              <ul class="slds-dropdown__list" role="group">
+                <li class="slds-dropdown__item" role="menuitem">
+                  <a href="#" class="slds-dropdown__item-action" onclick={handleSaveAsNewScenario} role="menuitem" tabindex="-1">Save as New Scenario</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </template>
+        <button class="builder-toolbar__hideable slds-button slds-button_neutral" onclick={handleSaveTestScenario} title="Save Test Scenario" aria-label="Save Test Scenario" disabled={isSaveTestScenarioDisabled}>Save Test Scenario</button>
+        <div class="builder-toolbar__hideable slds-button-group" role="group" aria-label="Run test">
+          <button class={runButtonClass} onclick={handleRun} title="Run" aria-label="Run" disabled={isRunning}>Run</button>
+          <div class={runDropdownTriggerClass} aria-expanded={runDropdownOpen}>
+            <button class="slds-button slds-button_icon slds-button_icon-border-filled" onclick={handleRunDropdownToggle} title="Run options" aria-label="Run options" aria-haspopup="true">
+              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use></svg>
+              <span class="slds-assistive-text">Run options</span>
+            </button>
+            <div class={runDropdownClass} role="menu">
+              <ul class="slds-dropdown__list" role="group">
+                <li class="slds-dropdown__item" role="menuitem">
+                  <a href="#" class="slds-dropdown__item-action" onclick={handleStartNewTest} role="menuitem" tabindex="-1">Start New Test</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>

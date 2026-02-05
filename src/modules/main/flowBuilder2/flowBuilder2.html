@@ -45,6 +45,12 @@
             </li>
           </ul>
         </nav>
+        <template if:true={hasRun}>
+          <div class="slds-builder-header__item slds-builder-header__item-label builder-header-test-run" aria-label={testRunHeaderLabel}>
+            <span class="slds-text-body_small slds-text-color_weak">{testRunHeaderLabel}</span>
+            <span class={testRunStatusBadgeClass}>{testRunStatusBadgeLabel}</span>
+          </div>
+        </template>
         <div class="slds-builder-header__item slds-builder-header__utilities">
           <div class="slds-builder-header__utilities-item">
             <button
@@ -67,82 +73,32 @@
       </header>
     </div>
 
-    <!-- Builder Toolbar -->
-    <div class="slds-builder-toolbar" role="toolbar">
-      <div class="builder-toolbar__left-group">
-        <div class="slds-builder-toolbar__item-group" aria-label="Panel Actions">
-          <lightning-button-icon-stateful
-            icon-name="utility:toggle_panel_left"
-            alternative-text="Toolbox"
-            title="Toolbox"
-            variant="border"
-            selected={isToolboxSelected}
-            onclick={handleToolboxClick}>
-          </lightning-button-icon-stateful>
-        </div>
-        <div class="slds-builder-toolbar__item-group builder-toolbar__canvas-group" aria-label="Canvas Actions">
-          <button class="slds-button slds-button_icon slds-button_icon-border" title="Multi-Select" aria-label="Multi-Select">
-            <lightning-icon icon-name="utility:multi_select_checkbox" size="x-small" alternative-text="Multi-Select"></lightning-icon>
-            <span class="slds-assistive-text">Multi-Select</span>
-          </button>
-          <div class="slds-button-group">
-            <button class="slds-button slds-button_icon slds-button_icon-border" title="Undo" aria-label="Undo">
-              <lightning-icon icon-name="utility:undo" size="x-small" alternative-text="Undo"></lightning-icon>
-              <span class="slds-assistive-text">Undo</span>
-            </button>
-            <button class="slds-button slds-button_icon slds-button_icon-border" title="Redo" aria-label="Redo">
-              <lightning-icon icon-name="utility:redo" size="x-small" alternative-text="Redo"></lightning-icon>
-              <span class="slds-assistive-text">Redo</span>
-            </button>
-          </div>
-          <lightning-button-icon-stateful
-            icon-name="utility:error"
-            alternative-text="Errors and Warnings"
-            title="Errors and Warnings"
-            variant="border"
-            selected={isErrorsSelected}
-            onclick={handleErrorsClick}>
-          </lightning-button-icon-stateful>
-          <button class="slds-button slds-button_icon slds-button_icon-border" title="Canvas Settings" aria-label="Canvas Settings">
-            <lightning-icon icon-name="utility:settings" size="x-small" alternative-text="Canvas Settings"></lightning-icon>
-            <span class="slds-assistive-text">Canvas Settings</span>
-          </button>
-          <div class="slds-form-element builder-toolbar__layout-select">
-            <div class="slds-form-element__control">
-              <div class="slds-input-has-icon slds-input-has-icon_right slds-select_container">
-                <select class="slds-select" aria-label="Canvas Layout">
-                  <option value="auto-layout">Auto-Layout</option>
-                  <option value="free-form">Free-Form</option>
-                </select>
-                <svg class="slds-input__icon slds-input__icon_right slds-icon slds-icon-text-default" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520">
-                  <use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slds-builder-toolbar__actions" aria-label="Document actions">
-        <div class="builder-header-status-info">
-          <span class="slds-text-body_small slds-text-color_weak">Last saved on {lastSavedDate}</span>
-          <span class="slds-badge slds-badge_inverse">{status}</span>
-        </div>
-        <button class="slds-button slds-button_neutral">Debug</button>
-        <div class="slds-button-group" role="group">
-          <button class="slds-button slds-button_neutral">Save as New Version</button>
-          <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last">
-            <button class="slds-button slds-button_icon slds-button_icon-border-filled" aria-haspopup="true" aria-expanded="false" title="Show More" aria-label="Show More">
-              <lightning-icon icon-name="utility:down" size="x-small" alternative-text="Show More"></lightning-icon>
-              <span class="slds-assistive-text">Show More</span>
-            </button>
-          </div>
-        </div>
-        <button class="slds-button slds-button_neutral">Save</button>
-        <template if:false={isFlowActivated}>
-          <button class="slds-button slds-button_brand">Activate</button>
-        </template>
-      </div>
-    </div>
+    <!-- Builder Toolbar (Option A shared component) -->
+    <main-flow-builder-toolbar
+      last-saved-date={lastSavedDate}
+      status={status}
+      is-flow-activated={isFlowActivated}
+      is-build-mode={isBuildMode}
+      is-test-mode={isTestMode}
+      is-toolbox-selected={isToolboxSelected}
+      is-errors-selected={isErrorsSelected}
+      is-test-scenarios-panel-open={isTestScenariosPanelOpen}
+      show-test-flow-button={showTestFlowButton}
+      show-save-and-run-actions={showSaveAndRunActions}
+      is-save-test-scenario-disabled={isSaveTestScenarioDisabled}
+      show-save-as-new-option={showSaveAsNewOption}
+      has-run={hasRun}
+      is-running={isRunning}
+      onmodeswitch={handleModeSwitch}
+      ontoolboxclick={handleToolboxClick}
+      onerrorsclick={handleErrorsClick}
+      ontestscenariosclick={handleTestScenariosClick}
+      onopentestflow={handleOpenTestFlow}
+      onsavetestscenario={handleSaveTestScenario}
+      onsaveasnewscenario={handleSaveAsNewScenario}
+      onrun={handleRun}
+      onstartnewtest={handleStartNewTest}>
+    </main-flow-builder-toolbar>
 
     <!-- Flow Canvas -->
     <div class={canvasContainerClass} onmousedown={handleCanvasMouseDown} onmousemove={handleCanvasMouseMove} onmouseup={handleCanvasMouseUp} onmouseleave={handleCanvasMouseUp} onwheel={handleCanvasWheel}>
@@ -177,13 +133,53 @@
           </button>
         </div>
       </div>
-      <!-- Left Panel -->
-      <main-panel-toolbox 
-        panel-title={panelTitle}
-        is-open={isPanelOpen}
-        onclose={handlePanelClose}>
-        <div>A panel body accepts any layout or component</div>
-      </main-panel-toolbox>
+      <!-- Left Panel: single wrapper so opening Test Scenarios just swaps content (no close animation) -->
+      <div class={leftPanelWrapperClass} role="dialog" aria-label="Left panel">
+        <template if:true={showToolboxInLeftPanel}>
+          <main-panel-toolbox
+            panel-title={panelTitle}
+            is-open={isToolboxPanelOpen}
+            onclose={handlePanelClose}>
+            <div>A panel body accepts any layout or component</div>
+          </main-panel-toolbox>
+        </template>
+        <template if:true={showTestScenariosInLeftPanel}>
+          <main-panel-test-scenarios
+            is-open={isTestScenariosPanelOpen}
+            view={testScenarioView}
+            panel-title={testScenariosPanelTitle}
+            scenarios={testScenarios}
+            current-scenario={currentScenario}
+            run-result={runResult}
+            has-run={hasRun}
+            execution-node-list={executionNodeList}
+            onclose={handlePanelClose}
+            onback={handleTestScenarioPanelBack}
+            onopenscenario={handleOpenScenario}>
+          </main-panel-test-scenarios>
+        </template>
+      </div>
+
+      <!-- Loading overlay when running test -->
+      <template if:true={isRunning}>
+        <div class="flow-run-loading-overlay" role="status" aria-live="polite" aria-label="Loading">
+          <div class="slds-spinner slds-spinner_medium slds-spinner_brand" role="img" aria-label="Loading">
+            <div class="slds-spinner__dot-a"></div>
+            <div class="slds-spinner__dot-b"></div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Save Test Scenario modal -->
+      <main-save-test-scenario-modal
+        is-open={saveScenarioModalOpen}
+        modal-title={saveScenarioModalTitle}
+        initial-label={saveScenarioInitialLabel}
+        initial-api-name={saveScenarioInitialApiName}
+        initial-description={saveScenarioInitialDescription}
+        oncancel={handleSaveScenarioModalCancel}
+        onsave={handleSaveScenarioModalSave}>
+      </main-save-test-scenario-modal>
 
       <!-- Flow Content -->
       <div class="slds-flow-canvas__content" data-canvas-scroll>
@@ -196,6 +192,11 @@
               <!-- Element Card -->
               <div class="alc-element-card">
                 <div class="element-card">
+                  <template if:true={node.isErrorNode}>
+                    <div class="flow-canvas-error-flag" aria-hidden="true">
+                      <lightning-icon icon-name="utility:error" size="xx-small" variant="inverse" alternative-text="" class="flow-canvas-error-flag__icon"></lightning-icon>
+                    </div>
+                  </template>
                   <div class={node.cardClass} 
                        tabindex={node.tabIndex}
                        draggable="true" 
@@ -203,7 +204,8 @@
                        aria-label={node.ariaLabel}
                        aria-describedby={node.ariaDescribedBy}
                        data-element-id={node.id}
-                       onclick={handleElementCardClick}>
+                       onclick={handleElementCardClick}
+                       oncontextmenu={handleNodeContextMenu}>
                     <div class="slds-card__header">
                       <div class="element-info">
                         <div>
@@ -317,20 +319,22 @@
                       <div class="connector-badge slds-align_absolute-center">
                         <span class="slds-badge slds-badge_lightest" title={node.leftBranchStraightConnector.connectorLabel}>{node.leftBranchStraightConnector.connectorLabel}</span>
                       </div>
-                      <div class="trigger-wrapper">
-                        <template if:false={node.leftBranchStraightConnector.isConnectorActive}>
-                          <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.leftBranchStraightConnector.connectorId} onclick={handleAddElementClick}>
-                            <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
-                            <span class="slds-assistive-text">Add element</span>
-                          </button>
-                        </template>
-                        <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
-                          <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
-                            <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
-                            <span class="slds-assistive-text">Close menu</span>
-                          </button>
-                        </template>
-                      </div>
+                      <template if:true={isBuildMode}>
+                        <div class="trigger-wrapper">
+                          <template if:false={node.leftBranchStraightConnector.isConnectorActive}>
+                            <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.leftBranchStraightConnector.connectorId} onclick={handleAddElementClick}>
+                              <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                              <span class="slds-assistive-text">Add element</span>
+                            </button>
+                          </template>
+                          <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
+                            <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
+                              <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                              <span class="slds-assistive-text">Close menu</span>
+                            </button>
+                          </template>
+                        </div>
+                      </template>
                     </div>
                     <!-- Inline Add Element Menu for left branch -->
                     <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
@@ -347,20 +351,22 @@
                       <div class="connector-badge slds-align_absolute-center">
                         <span class="slds-badge slds-badge_lightest" title={node.rightBranchStraightConnector.connectorLabel}>{node.rightBranchStraightConnector.connectorLabel}</span>
                       </div>
-                      <div class="trigger-wrapper">
-                        <template if:false={node.rightBranchStraightConnector.isConnectorActive}>
-                          <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.rightBranchStraightConnector.connectorId} onclick={handleAddElementClick}>
-                            <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
-                            <span class="slds-assistive-text">Add element</span>
-                          </button>
-                        </template>
-                        <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
-                          <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
-                            <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
-                            <span class="slds-assistive-text">Close menu</span>
-                          </button>
-                        </template>
-                      </div>
+                      <template if:true={isBuildMode}>
+                        <div class="trigger-wrapper">
+                          <template if:false={node.rightBranchStraightConnector.isConnectorActive}>
+                            <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.rightBranchStraightConnector.connectorId} onclick={handleAddElementClick}>
+                              <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                              <span class="slds-assistive-text">Add element</span>
+                            </button>
+                          </template>
+                          <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
+                            <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
+                              <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                              <span class="slds-assistive-text">Close menu</span>
+                            </button>
+                          </template>
+                        </div>
+                      </template>
                     </div>
                     <!-- Inline Add Element Menu for right branch -->
                     <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
@@ -403,20 +409,22 @@
                     <div class="connector-badge slds-align_absolute-center">
                       <span class="slds-badge slds-badge_lightest" title={node.forEachConnector.connectorLabel}>{node.forEachConnector.connectorLabel}</span>
                     </div>
-                    <div class="trigger-wrapper">
-                      <template if:false={node.forEachConnector.isConnectorActive}>
-                        <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.forEachConnector.connectorId} onclick={handleAddElementClick}>
-                          <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
-                          <span class="slds-assistive-text">Add element</span>
-                        </button>
-                      </template>
-                      <template if:true={node.forEachConnector.isConnectorActive}>
-                        <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
-                          <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
-                          <span class="slds-assistive-text">Close menu</span>
-                        </button>
-                      </template>
-                    </div>
+                    <template if:true={isBuildMode}>
+                      <div class="trigger-wrapper">
+                        <template if:false={node.forEachConnector.isConnectorActive}>
+                          <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.forEachConnector.connectorId} onclick={handleAddElementClick}>
+                            <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                            <span class="slds-assistive-text">Add element</span>
+                          </button>
+                        </template>
+                        <template if:true={node.forEachConnector.isConnectorActive}>
+                          <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
+                            <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                            <span class="slds-assistive-text">Close menu</span>
+                          </button>
+                        </template>
+                      </div>
+                    </template>
                   </div>
                   <!-- Inline Add Element Menu for For Each connector -->
                   <template if:true={node.forEachConnector.isConnectorActive}>
@@ -434,20 +442,22 @@
                     <div class="connector-badge connector-badge-afterlast" style={node.afterLastBranch.badgeStyle}>
                       <span class="slds-badge slds-badge_lightest" title={node.afterLastBranch.connectorLabel}>{node.afterLastBranch.connectorLabel}</span>
                     </div>
-                    <div class="trigger-wrapper" style={node.afterLastBranch.triggerStyle}>
-                      <template if:false={node.afterLastBranch.isConnectorActive}>
-                        <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.afterLastBranch.connectorId} onclick={handleAddElementClick}>
-                          <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
-                          <span class="slds-assistive-text">Add element</span>
-                        </button>
-                      </template>
-                      <template if:true={node.afterLastBranch.isConnectorActive}>
-                        <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
-                          <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
-                          <span class="slds-assistive-text">Close menu</span>
-                        </button>
-                      </template>
-                    </div>
+                    <template if:true={isBuildMode}>
+                      <div class="trigger-wrapper" style={node.afterLastBranch.triggerStyle}>
+                        <template if:false={node.afterLastBranch.isConnectorActive}>
+                          <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.afterLastBranch.connectorId} onclick={handleAddElementClick}>
+                            <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                            <span class="slds-assistive-text">Add element</span>
+                          </button>
+                        </template>
+                        <template if:true={node.afterLastBranch.isConnectorActive}>
+                          <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
+                            <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                            <span class="slds-assistive-text">Close menu</span>
+                          </button>
+                        </template>
+                      </div>
+                    </template>
                   </div>
                   <!-- Inline Add Element Menu for After Last connector -->
                   <template if:true={node.afterLastBranch.isConnectorActive}>
@@ -464,7 +474,7 @@
                 <div class="connector-spacer" style={node.connectorSpacerStyle} aria-hidden="true"></div>
               </template>
               <template if:true={node.showConnector}>
-                <div class={node.logicConnectorClass} style={node.connectorContainerStyle}>
+                <div class={node.connectorWrapperClass} style={node.connectorContainerStyle}>
                   <svg height={node.svgHeight} width={node.svgWidth} class={node.connectorClass} style={node.svgStyle}>
                     <g>
                       <path d={node.pathData} stroke={node.strokeColor} stroke-width={node.strokeWidth} fill="none"></path>
@@ -475,34 +485,46 @@
                       <span class="slds-badge slds-badge_lightest" title={node.connectorLabel}>{node.connectorLabel}</span>
                     </div>
                   </template>
-                  <div class="trigger-wrapper">
-                    <template if:false={node.isConnectorActive}>
-                      <button 
-                        class="slds-button slds-button_icon connector slds-button_icon-small" 
-                        aria-haspopup="dialog" 
-                        tabindex="0" 
-                        type="button" 
-                        aria-label="Add element"
-                        title="Add element"
-                        data-connector-id={node.connectorId}
-                        onclick={handleAddElementClick}>
-                        <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
-                        <span class="slds-assistive-text">Add element</span>
-                      </button>
-                    </template>
-                    <template if:true={node.isConnectorActive}>
-                      <button 
-                        class="slds-button slds-button_icon connector connector-close slds-button_icon-small" 
-                        tabindex="0" 
-                        type="button" 
-                        aria-label="Close menu"
-                        title="Close menu"
-                        onclick={handleCloseButtonClick}>
-                        <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
-                        <span class="slds-assistive-text">Close menu</span>
-                      </button>
-                    </template>
-                  </div>
+                  <template if:true={node.hasStartBadge}>
+                    <div class="connector-point-badge connector-point-badge_start" title="Start Point">
+                      <lightning-icon icon-name="utility:play" size="x-small" alternative-text="Start Point"></lightning-icon>
+                    </div>
+                  </template>
+                  <template if:true={node.hasEndBadge}>
+                    <div class="connector-point-badge connector-point-badge_end" title="End Point">
+                      <lightning-icon icon-name="utility:stop" size="x-small" alternative-text="End Point"></lightning-icon>
+                    </div>
+                  </template>
+                  <template if:true={isBuildMode}>
+                    <div class="trigger-wrapper">
+                      <template if:false={node.isConnectorActive}>
+                        <button 
+                          class="slds-button slds-button_icon connector slds-button_icon-small" 
+                          aria-haspopup="dialog" 
+                          tabindex="0" 
+                          type="button" 
+                          aria-label="Add element"
+                          title="Add element"
+                          data-connector-id={node.connectorId}
+                          onclick={handleAddElementClick}>
+                          <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                          <span class="slds-assistive-text">Add element</span>
+                        </button>
+                      </template>
+                      <template if:true={node.isConnectorActive}>
+                        <button 
+                          class="slds-button slds-button_icon connector connector-close slds-button_icon-small" 
+                          tabindex="0" 
+                          type="button" 
+                          aria-label="Close menu"
+                          title="Close menu"
+                          onclick={handleCloseButtonClick}>
+                          <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                          <span class="slds-assistive-text">Close menu</span>
+                        </button>
+                      </template>
+                    </div>
+                  </template>
                 </div>
                 <!-- Inline Add Element Menu -->
                 <template if:true={node.isConnectorActive}>
@@ -520,20 +542,22 @@
                     <svg height={loopBackPath.svgHeight} width={loopBackPath.svgWidth} class="loopBack" style={loopBackPath.svgStyle}>
                       <g><path d={loopBackPath.pathData} stroke={loopBackPath.strokeColor} stroke-width={loopBackPath.strokeWidth} fill="none"></path></g>
                     </svg>
-                    <div class="trigger-wrapper" style={loopBackPath.triggerStyle}>
-                      <template if:false={loopBackPath.isConnectorActive}>
-                        <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={loopBackPath.connectorId} onclick={handleAddElementClick}>
-                          <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
-                          <span class="slds-assistive-text">Add element</span>
-                        </button>
-                      </template>
-                      <template if:true={loopBackPath.isConnectorActive}>
-                        <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
-                          <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
-                          <span class="slds-assistive-text">Close menu</span>
-                        </button>
-                      </template>
-                    </div>
+                    <template if:true={isBuildMode}>
+                      <div class="trigger-wrapper" style={loopBackPath.triggerStyle}>
+                        <template if:false={loopBackPath.isConnectorActive}>
+                          <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={loopBackPath.connectorId} onclick={handleAddElementClick}>
+                            <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                            <span class="slds-assistive-text">Add element</span>
+                          </button>
+                        </template>
+                        <template if:true={loopBackPath.isConnectorActive}>
+                          <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
+                            <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                            <span class="slds-assistive-text">Close menu</span>
+                          </button>
+                        </template>
+                      </div>
+                    </template>
                   </div>
                 </template>
               </template>
@@ -545,11 +569,50 @@
         </div>
       </div>
 
+      <!-- Context menu (Build: Copy/Cut/Delete; Test: Set/Remove Start/End) -->
+      <template if:true={contextMenuVisible}>
+        <div class="node-context-menu-backdrop" onclick={handleCloseContextMenu} oncontextmenu={handleCloseContextMenu} role="presentation"></div>
+        <div class="node-context-menu slds-dropdown slds-dropdown_left" role="menu" style={contextMenuStyle} aria-label="Node context menu">
+          <ul class="slds-dropdown__list" role="group">
+            <template if:true={isTestMode}>
+              <li class="slds-dropdown__item" role="menuitem">
+                <template if:true={isContextMenuNodeStart}>
+                  <a href="#" class="slds-dropdown__item-action" onclick={handleRemoveStartPoint} role="menuitem" tabindex="-1">Remove Start Point</a>
+                </template>
+                <template if:false={isContextMenuNodeStart}>
+                  <a href="#" class="slds-dropdown__item-action" onclick={handleSetStartPoint} role="menuitem" tabindex="-1">Set Start Point</a>
+                </template>
+              </li>
+              <li class="slds-dropdown__item" role="menuitem">
+                <template if:true={isContextMenuNodeEnd}>
+                  <a href="#" class="slds-dropdown__item-action" onclick={handleRemoveEndPoint} role="menuitem" tabindex="-1">Remove End Point</a>
+                </template>
+                <template if:false={isContextMenuNodeEnd}>
+                  <a href="#" class="slds-dropdown__item-action" onclick={handleSetEndPoint} role="menuitem" tabindex="-1">Set End Point</a>
+                </template>
+              </li>
+            </template>
+            <template if:true={isBuildMode}>
+              <li class="slds-dropdown__item" role="menuitem">
+                <a href="#" class="slds-dropdown__item-action" onclick={handleCopyElement} role="menuitem" tabindex="-1">Copy Element</a>
+              </li>
+              <li class="slds-dropdown__item" role="menuitem">
+                <a href="#" class="slds-dropdown__item-action" onclick={handleCutElement} role="menuitem" tabindex="-1">Cut Element</a>
+              </li>
+              <li class="slds-dropdown__item" role="menuitem">
+                <a href="#" class="slds-dropdown__item-action" onclick={handleDeleteElementFromContextMenu} role="menuitem" tabindex="-1">Delete Element</a>
+              </li>
+            </template>
+          </ul>
+        </div>
+      </template>
+
       <!-- Right Panel: Element Details (after flow content for proper stacking) -->
       <main-panel-element-details
         element={selectedElement}
         icon-class={selectedElementIconClass}
         icon-size={selectedElementIconSize}
+        show-outputs-tab={showOutputsTabInElementPanel}
         onclose={handleElementPanelClose}
         onlabelchange={handleElementLabelChange}
         onapinamechange={handleElementApiNameChange}

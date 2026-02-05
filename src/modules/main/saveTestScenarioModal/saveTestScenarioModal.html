@@ -1,0 +1,43 @@
+<template>
+  <template if:true={isOpen}>
+    <section class="slds-modal slds-fade-in-open" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="save-scenario-modal-title" aria-describedby="save-scenario-modal-body">
+      <div class="slds-backdrop slds-backdrop_open"></div>
+      <div class="slds-modal__container">
+        <header class="slds-modal__header">
+          <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Cancel" aria-label="Cancel" onclick={handleCancel}>
+            <lightning-icon icon-name="utility:close" size="small" alternative-text="Cancel"></lightning-icon>
+            <span class="slds-assistive-text">Cancel</span>
+          </button>
+          <h2 id="save-scenario-modal-title" class="slds-modal__title slds-hyphenate">{modalTitle}</h2>
+        </header>
+        <div id="save-scenario-modal-body" class="slds-modal__content slds-p-around_medium">
+          <div class={labelFormElementClass}>
+            <label class="slds-form-element__label" for="save-scenario-label">Test Label <abbr class="slds-required" title="required">*</abbr></label>
+            <div class="slds-form-element__control">
+              <input type="text" id="save-scenario-label" class="slds-input" value={label} oninput={handleLabelInput} required aria-required="true" aria-describedby="save-scenario-label-error" />
+            </div>
+            <template if:true={labelError}>
+              <div id="save-scenario-label-error" class="slds-form-element__help slds-form-element__help_error" role="alert">{labelError}</div>
+            </template>
+          </div>
+          <div class="slds-form-element slds-m-bottom_small">
+            <label class="slds-form-element__label" for="save-scenario-apiname">API Name</label>
+            <div class="slds-form-element__control">
+              <input type="text" id="save-scenario-apiname" class="slds-input" value={apiName} oninput={handleApiNameInput} />
+            </div>
+          </div>
+          <div class="slds-form-element">
+            <label class="slds-form-element__label" for="save-scenario-description">Description</label>
+            <div class="slds-form-element__control">
+              <textarea id="save-scenario-description" class="slds-textarea" value={description} oninput={handleDescriptionInput}></textarea>
+            </div>
+          </div>
+        </div>
+        <footer class="slds-modal__footer">
+          <button class="slds-button slds-button_neutral" onclick={handleCancel}>Cancel</button>
+          <button class="slds-button slds-button_brand" onclick={handleSave}>Save</button>
+        </footer>
+      </div>
+    </section>
+  </template>
+</template>
