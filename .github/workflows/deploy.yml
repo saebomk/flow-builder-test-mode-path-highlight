@@ -148,6 +148,23 @@ jobs:
           grep -E 'src=|href=' combined/test-mode/index.html | head -20
       # endregion
 
+      - name: Add 404.html for SPA fallback (redirect path-based URLs to hash)
+        run: |
+          cat > combined/404.html << 'EOF'
+          <!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting</title><script>
+          (function(){
+            var p = location.pathname;
+            if (p.indexOf('/test-mode') === 0) {
+              var rest = p.slice(10).replace(/^\/+/, '') || '';
+              location.replace('/test-mode/#/' + rest);
+            } else {
+              var rest = p.replace(/^\/+/, '') || '';
+              location.replace('/#' + (rest ? '/' + rest : ''));
+            }
+          })();
+          </script></head><body>Redirecting...</body></html>
+          EOF
+
       - name: Verify deployment artifact
         run: |
           echo "=== H2: combined root contents ==="

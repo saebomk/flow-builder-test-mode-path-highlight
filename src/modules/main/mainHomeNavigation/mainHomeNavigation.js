@@ -25,29 +25,71 @@ export default class MainHomeNavigation extends LightningElement {
     return window.location.pathname.startsWith('/test-mode') ? '/test-mode' : '';
   }
 
-  /** Path relative to base (for matching tabPaths). */
+  /** Whether test-mode uses hash routing (so direct/refresh URLs work on static host). */
+  get useHashRouting() {
+    return this.getBasePath() === '/test-mode';
+  }
+
+  /** Path relative to base (for matching tabPaths). From pathname or hash when using hash routing. */
   getAppPath() {
-    const p = typeof window !== 'undefined' ? window.location.pathname : this.currentPath || '';
+    if (typeof window === 'undefined') return this.currentPath || '/';
+    if (this.useHashRouting && window.location.hash) {
+      const h = window.location.hash.slice(1).replace(/^\/+/, '') || '';
+      return h ? '/' + h : '/';
+    }
+    const p = window.location.pathname;
     if (!p) return '/';
     if (p.startsWith('/test-mode')) return p.slice('/test-mode'.length) || '/';
     return p;
   }
 
-  connectedCallback() {
-    // Initialize path and set active tab based on URL
-    if (typeof window !== 'undefined') {
+  syncPathFromLocation() {
+    if (this.useHashRouting) {
+      this.currentPath = this.getBasePath() + (window.location.hash || '#');
+    } else {
       this.currentPath = window.location.pathname;
-      this.setActiveTabFromPath(this.getAppPath());
-      
-      // Listen for browser back/forward navigation
+    }
+  }
+
+  /** Apply app path to tab/view state. Handles /flow/1/slug and /flow/2/slug for flow builder. */
+  applyPathToState(appPath) {
+    const flowMatch = appPath && appPath.match(/^\/flow\/([12])\/(.+)$/);
+    if (flowMatch) {
+      const [, flowId] = flowMatch;
+      this.activeTab = 'flows';
+      this.selectedFlowId = flowId;
+      this.selectedFlowDetail = null;
+      this.currentView = flowId === '1' ? 'flowBuilder1' : 'flowBuilder2';
+      return;
+    }
+    this.setActiveTabFromPath(appPath);
+    if (!appPath || !this.tabPaths.flowDetails || !appPath.startsWith(this.tabPaths.flowDetails)) {
+      this.currentView = 'home';
+      this.selectedFlowDetail = null;
+      this.selectedFlowId = null;
+    }
+    if (this.activeTab === 'home' && appPath && appPath !== '/' && appPath.includes('-')) {
+      this.activeTab = 'flows';
+    }
+  }
+
+  connectedCallback() {
+    if (typeof window !== 'undefined') {
+      this.syncPathFromLocation();
+      this.applyPathToState(this.getAppPath());
+
+      if (this.useHashRouting) {
+        window.addEventListener('hashchange', () => {
+          this.syncPathFromLocation();
+          this.applyPathToState(this.getAppPath());
+        });
+      }
+
       window.addEventListener('popstate', (event) => {
-        this.currentPath = window.location.pathname;
+        this.syncPathFromLocation();
         const appPath = this.getAppPath();
         if (event.state) {
-          // Restore saved state
           if (event.state.tab) {
-            // If navigating back to flowDetails but we don't have the flow detail data,
-            // redirect to the appropriate tab based on breadcrumb
             if (event.state.tab === 'flowDetails' && !this.selectedFlowDetail) {
               const breadcrumb = event.state.flowDetailBreadcrumb;
               this.activeTab = breadcrumb === 'Orchestrations' ? 'orchestrations' : 'flows';
@@ -55,24 +97,19 @@ export default class MainHomeNavigation extends LightningElement {
               this.activeTab = event.state.tab;
             }
           } else {
-            this.setActiveTabFromPath(appPath);
+            this.applyPathToState(appPath);
           }
-          
-          // Restore currentView - use 'home' for regular tabs
           if (event.state.currentView === 'flowBuilder1' || event.state.currentView === 'flowBuilder2') {
             this.currentView = event.state.currentView;
           } else {
             this.currentView = 'home';
           }
-          
-          // Clear flow detail when navigating back if we're not on flowDetails
           if (this.activeTab !== 'flowDetails') {
             this.selectedFlowDetail = null;
             this.selectedFlowId = null;
           }
         } else {
-          // No state, reset to defaults based on path
-          this.setActiveTabFromPath(appPath);
+          this.applyPathToState(appPath);
           this.currentView = 'home';
           this.selectedFlowDetail = null;
           this.selectedFlowId = null;
@@ -108,7 +145,7 @@ export default class MainHomeNavigation extends LightningElement {
     
     if (typeof window !== 'undefined') {
       const basePath = this.getBasePath();
-      const fullPath = basePath + path;
+      const fullPath = this.useHashRouting ? basePath + '#' + path : basePath + path;
       const state = {
         tab,
         currentView: 'home',
@@ -123,7 +160,8 @@ export default class MainHomeNavigation extends LightningElement {
 
   get isHomePage() {
     const path = this.currentPath || (typeof window !== 'undefined' ? window.location.pathname : '');
-    const appPath = path.startsWith('/test-mode') ? (path.slice('/test-mode'.length) || '/') : path;
+    let appPath = path.startsWith('/test-mode') ? (path.slice('/test-mode'.length) || '/') : path;
+    if (appPath.includes('#')) appPath = appPath.split('#')[1] || '/';
     return appPath === '/' || appPath === '';
   }
 
@@ -280,10 +318,12 @@ export default class MainHomeNavigation extends LightningElement {
     // Create URL-friendly slug from API name
     const flowSlug = flowApiName ? flowApiName.toLowerCase().replace(/_/g, '-') : `flow-${flowId}`;
     
-    // Update URL with flow name and save complete state
+    // Update URL with flow name and save complete state (hash under test-mode for direct/refresh)
     if (typeof window !== 'undefined') {
       const basePath = this.getBasePath();
-      const fullPath = `${basePath}/${flowSlug}`;
+      const fullPath = this.useHashRouting
+        ? `${basePath}#/flow/${flowId}/${flowSlug}`
+        : `${basePath}/${flowSlug}`;
       const state = {
         flowId,
         flowApiName,
