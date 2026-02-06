@@ -114,6 +114,19 @@ jobs:
         with:
           name: site-test-mode
 
+      # region agent log — 404 debug: artifact layout (H1, H2, H5)
+      - name: Debug artifact layout after download
+        run: |
+          echo "=== H1/H5: workspace root and artifact dirs ==="
+          ls -la
+          echo "=== site-main top-level (expect index.html, 1/, public/, etc.) ==="
+          ls -la site-main/ || true
+          echo "=== site-test-mode top-level ==="
+          ls -la site-test-mode/ || true
+          echo "=== site-main index.html? ==="
+          test -f site-main/index.html && echo "yes" || echo "MISSING"
+      # endregion
+
       - name: Combine sites for deployment
         run: |
           mkdir -p combined
@@ -123,12 +136,16 @@ jobs:
 
       - name: Verify deployment artifact
         run: |
-          echo "Root contents:"
+          echo "=== H2: combined root contents ==="
           ls -la combined/
           echo "Root index.html present:"
           test -f combined/index.html && echo "yes" || echo "MISSING"
+          echo "=== combined/test-mode contents ==="
+          ls -la combined/test-mode/ || true
           echo "Test-mode index.html present:"
           test -f combined/test-mode/index.html && echo "yes" || echo "MISSING"
+          echo "=== first 20 lines of combined/index.html (if present) ==="
+          head -20 combined/index.html 2>/dev/null || echo "(no file)"
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -138,3 +155,10 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # region agent log — 404 debug: deployed URL (H3, H4)
+      - name: Debug deployed URL
+        run: |
+          echo "=== H3/H4: Open this URL (and /test-mode/) to verify; if 404, check Settings → Pages source is GitHub Actions ==="
+          echo "page_url=${{ steps.deployment.outputs.page_url }}"
+      # endregion
