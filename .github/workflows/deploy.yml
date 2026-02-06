@@ -108,11 +108,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: site-main
+          path: site-main
 
       - name: Download test-mode site
         uses: actions/download-artifact@v4
         with:
           name: site-test-mode
+          path: site-test-mode
 
       # region agent log — 404 debug: artifact layout (H1, H2, H5)
       - name: Debug artifact layout after download
