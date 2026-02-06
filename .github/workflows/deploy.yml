@@ -138,8 +138,15 @@ jobs:
 
       - name: Rewrite test-mode absolute paths to /test-mode/ prefix
         run: |
-          find combined/test-mode -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) -print0 | xargs -0 sed -i 's|="/1/|="/test-mode/1/|g; s|="/public/|="/test-mode/public/|g; s|"/1/|"/test-mode/1/|g; s|"/public/|"/test-mode/public/|g' 2>/dev/null || true
-          find combined/test-mode -type f -name "*.html" -exec sed -i 's|src="/1/|src="/test-mode/1/|g; s|href="/1/|href="/test-mode/1/|g' {} \;
+          for f in $(find combined/test-mode -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \)); do
+            sed -i.bak 's|"/1/|"/test-mode/1/|g; s|"/public/|"/test-mode/public/|g' "$f" && rm -f "${f}.bak"
+          done
+      # region agent log — verify rewrite applied (test-mode 404)
+      - name: Verify test-mode index paths after rewrite
+        run: |
+          echo "=== Lines with src= or href= in combined/test-mode/index.html (expect /test-mode/1/ not /1/) ==="
+          grep -E 'src=|href=' combined/test-mode/index.html | head -20
+      # endregion
 
       - name: Verify deployment artifact
         run: |
