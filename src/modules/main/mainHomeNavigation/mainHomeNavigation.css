@@ -26,11 +26,16 @@
     border-bottom: none;
     box-shadow: none;
   }
+
+  /* Global Header Search Input */
+  .slds-global-header__item_search .slds-search__input {
+    width: 400px;
+  }
   
   .slds-global-header__logo {
     display: flex;
     align-items: center;
-    padding: 0 0.75rem;
+    padding: 0
   }
   
   .slds-global-header__logo-link {
@@ -54,8 +59,7 @@
   
   /* Ensure buttons are default size (remove small modifier) */
   .slds-global-actions__item .slds-button_icon-container {
-    width: 1.75rem;
-    height: 1.75rem;
+
   }
   
   /* Action icons size and spacing */
@@ -74,7 +78,12 @@
     height: 1.25rem; /* 20px */
   }
 
-  /* User avatar image */
+  /* User avatar image - match flows page header icon size + 6px */
+  .slds-global-actions__avatar .slds-avatar_medium {
+    width: calc(var(--slds-g-sizing-8, 1.75rem) + 6px);
+    height: calc(var(--slds-g-sizing-8, 1.75rem) + 6px);
+  }
+
   .user-avatar-image {
     width: 100%;
     height: 100%;

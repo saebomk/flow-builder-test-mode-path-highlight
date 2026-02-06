@@ -1,11 +1,18 @@
 /* Flow Detail View Styles */
 .flow-detail-view {
-  padding: var(--slds-g-spacing-4, 1rem);
+  padding: 0;
+  margin: 0;
 }
 
 .flow-detail-header {
   background: var(--slds-g-color-neutral-base-95, #f3f3f3);
   border-radius: var(--slds-g-radius-border-2, 0.25rem);
+}
+
+/* Flow detail icon - match flows page header icon size (32px) */
+.flow-detail-header .flows-icon-avatar {
+  min-width: var(--slds-g-sizing-8);
+  min-height: var(--slds-g-sizing-8);
 }
 
 .flow-detail-tabs {

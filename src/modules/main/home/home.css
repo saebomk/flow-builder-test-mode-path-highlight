@@ -61,6 +61,13 @@
 .slds-card__header.slds-page-header .slds-avatar {
 }
 
+/* Override slds-icon_small to use x-small sizing */
+.slds-icon_small,
+.slds-icon--small {
+  width: var(--slds-g-sizing-4, 1rem);
+  height: var(--slds-g-sizing-4, 1rem);
+}
+
 /* Icon container with dark blue background */
 .flows-icon-avatar {
   background-color: var(--slds-c-icon-color-background, rgb(3, 45, 96));
