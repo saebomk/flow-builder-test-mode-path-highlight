@@ -1,17 +1,12 @@
-# Builds main and saebomk/test-mode, then deploys to GitHub Pages:
-# - Main site: repository root (e.g. https://<org>.github.io/<repo>/)
-# - Test site: /test-mode/ path (e.g. https://<org>.github.io/<repo>/test-mode/)
 name: Build & Deploy
 
 on:
   push:
     branches:
       - main
-      - saebomk/test-mode
   pull_request:
     branches:
       - main
-      - saebomk/test-mode
   workflow_dispatch:
 
 permissions:
@@ -24,13 +19,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build-main:
+  build:
     runs-on: salesforce-ux-emu-Ubuntu
     steps:
-      - name: Checkout main
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,89 +34,31 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build main
+      - name: Build
         run: npm run build:prod-compat
 
-      - name: Upload main site artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-main
-          path: site
-
-      - name: Upload preview artifact (main)
+      - name: Upload preview artifact
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: site-preview-main
+          name: site-preview
           path: site
           retention-days: 7
 
-  build-test-mode:
-    runs-on: salesforce-ux-emu-Ubuntu
-    steps:
-      - name: Checkout saebomk/test-mode
-        uses: actions/checkout@v4
-        with:
-          ref: saebomk/test-mode
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build test-mode
-        run: npm run build:prod-compat
-
-      - name: Upload test-mode site artifact
+      - name: Upload pages artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: site-test-mode
           path: site
-
-      - name: Upload preview artifact (test-mode)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-preview-test-mode
-          path: site
-          retention-days: 7
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [build-main, build-test-mode]
+    needs: build
     runs-on: salesforce-ux-emu-Ubuntu
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download main site
-        uses: actions/download-artifact@v4
-        with:
-          name: site-main
-
-      - name: Download test-mode site
-        uses: actions/download-artifact@v4
-        with:
-          name: site-test-mode
-
-      - name: Combine sites for deployment
-        run: |
-          mkdir -p combined
-          cp -r site-main/* combined/ || true
-          mkdir -p combined/test-mode
-          cp -r site-test-mode/* combined/test-mode/ || true
-
-      - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: combined
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
