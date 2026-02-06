@@ -136,6 +136,11 @@ jobs:
           mkdir -p combined/test-mode
           cp -r site-test-mode/* combined/test-mode/ || true
 
+      - name: Rewrite test-mode absolute paths to /test-mode/ prefix
+        run: |
+          find combined/test-mode -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) -print0 | xargs -0 sed -i 's|="/1/|="/test-mode/1/|g; s|="/public/|="/test-mode/public/|g; s|"/1/|"/test-mode/1/|g; s|"/public/|"/test-mode/public/|g' 2>/dev/null || true
+          find combined/test-mode -type f -name "*.html" -exec sed -i 's|src="/1/|src="/test-mode/1/|g; s|href="/1/|href="/test-mode/1/|g' {} \;
+
       - name: Verify deployment artifact
         run: |
           echo "=== H2: combined root contents ==="
