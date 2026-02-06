@@ -7,6 +7,8 @@ export default class MainHomeNavigation extends LightningElement {
   @track activeTab = 'home'; // 'home', 'flows', 'orchestrations', or 'monitor'
 
   @track selectedFlowDetail = null;
+  @track showFlowsPopover = false;
+  @track showOrchestrationsPopover = false;
 
   // Map of tab names to URL paths
   tabPaths = {
@@ -62,6 +64,35 @@ export default class MainHomeNavigation extends LightningElement {
           this.selectedFlowId = null;
         }
       });
+
+      // Close popovers when clicking outside
+      this.handleClickOutside = (event) => {
+        if (this.showFlowsPopover) {
+          const popover = this.template.querySelector('.flows-popover');
+          const flowsTabLink = this.template.querySelector('.flows-tab-link');
+          if (popover && flowsTabLink && 
+              !popover.contains(event.target) && 
+              !flowsTabLink.contains(event.target)) {
+            this.showFlowsPopover = false;
+          }
+        }
+        if (this.showOrchestrationsPopover) {
+          const popover = this.template.querySelector('.orchestrations-popover');
+          const orchTabLink = this.template.querySelector('.orchestrations-tab-link');
+          if (popover && orchTabLink && 
+              !popover.contains(event.target) && 
+              !orchTabLink.contains(event.target)) {
+            this.showOrchestrationsPopover = false;
+          }
+        }
+      };
+      document.addEventListener('click', this.handleClickOutside);
+    }
+  }
+
+  disconnectedCallback() {
+    if (this.handleClickOutside) {
+      document.removeEventListener('click', this.handleClickOutside);
     }
   }
 
@@ -173,6 +204,28 @@ export default class MainHomeNavigation extends LightningElement {
       this.selectedFlowId = null;
       this.navigateToTab(tab);
     }
+  }
+
+  handleFlowsChevronClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showFlowsPopover = !this.showFlowsPopover;
+    this.showOrchestrationsPopover = false;
+  }
+
+  handleFlowsPopoverClose() {
+    this.showFlowsPopover = false;
+  }
+
+  handleOrchestrationsChevronClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showOrchestrationsPopover = !this.showOrchestrationsPopover;
+    this.showFlowsPopover = false;
+  }
+
+  handleOrchestrationsPopoverClose() {
+    this.showOrchestrationsPopover = false;
   }
 
   get showHome() {

@@ -128,14 +128,85 @@
               </a>
             </li>
             <li class={flowsTabClass} role="listitem">
-              <a class="slds-context-bar__label-action" href="#" title="Flows" data-tab="flows" onclick={handleNavTabClick}>
+              <a class="slds-context-bar__label-action flows-tab-link" href="#" title="Flows" data-tab="flows" onclick={handleNavTabClick}>
                 <span class="slds-truncate">Flows</span>
+                <lightning-icon icon-name="utility:chevrondown" size="xx-small" class="flows-tab-chevron" alternative-text="Dropdown" onclick={handleFlowsChevronClick}></lightning-icon>
               </a>
+              <!-- Flows Popover -->
+              <template if:true={showFlowsPopover}>
+                <div class="slds-popover slds-nubbin_top flows-popover" role="dialog" aria-labelledby="flows-popover-heading">
+                  <div class="slds-popover__body slds-p-around_none">
+                    <!-- Recent records section -->
+                    <div class="flows-popover-section">
+                      <h2 class="flows-popover-heading" id="flows-popover-heading">Recent records</h2>
+                      <ul class="slds-list_vertical" role="list">
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleFlowsPopoverClose}>Check Service Plan Eligibility</a>
+                        </li>
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleFlowsPopoverClose}>Update Related Contact(s) Country</a>
+                        </li>
+                      </ul>
+                    </div>
+                    <!-- Separator -->
+                    <hr class="flows-popover-divider">
+                    <!-- Recent lists section -->
+                    <div class="flows-popover-section">
+                      <h2 class="flows-popover-heading">Recent lists</h2>
+                      <ul class="slds-list_vertical" role="list">
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleFlowsPopoverClose}>Recently Modified</a>
+                        </li>
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleFlowsPopoverClose}>Errored Flows</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </template>
             </li>
             <li class={orchestrationsTabClass} role="listitem">
-              <a class="slds-context-bar__label-action" href="#" title="Orchestrations" data-tab="orchestrations" onclick={handleNavTabClick}>
+              <a class="slds-context-bar__label-action orchestrations-tab-link" href="#" title="Orchestrations" data-tab="orchestrations" onclick={handleNavTabClick}>
                 <span class="slds-truncate">Orchestrations</span>
+                <lightning-icon icon-name="utility:chevrondown" size="xx-small" class="orchestrations-tab-chevron" alternative-text="Dropdown" onclick={handleOrchestrationsChevronClick}></lightning-icon>
               </a>
+              <!-- Orchestrations Popover -->
+              <template if:true={showOrchestrationsPopover}>
+                <div class="slds-popover slds-nubbin_top orchestrations-popover" role="dialog" aria-labelledby="orchestrations-popover-heading">
+                  <div class="slds-popover__body slds-p-around_none">
+                    <!-- Recent records section -->
+                    <div class="flows-popover-section">
+                      <h2 class="flows-popover-heading" id="orchestrations-popover-heading">Recent records</h2>
+                      <ul class="slds-list_vertical" role="list">
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleOrchestrationsPopoverClose}>Customer Onboarding Orchestration</a>
+                        </li>
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleOrchestrationsPopoverClose}>Order Fulfillment Workflow</a>
+                        </li>
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleOrchestrationsPopoverClose}>Support Case Routing</a>
+                        </li>
+                      </ul>
+                    </div>
+                    <!-- Separator -->
+                    <hr class="flows-popover-divider">
+                    <!-- Recent lists section -->
+                    <div class="flows-popover-section">
+                      <h2 class="flows-popover-heading">Recent lists</h2>
+                      <ul class="slds-list_vertical" role="list">
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleOrchestrationsPopoverClose}>Recently Modified</a>
+                        </li>
+                        <li class="slds-item" role="listitem">
+                          <a href="#" class="flows-popover-link" onclick={handleOrchestrationsPopoverClose}>Errored Orchestrations</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </template>
             </li>
             <li class={monitorTabClass} role="listitem">
               <a class="slds-context-bar__label-action" href="#" title="Monitor" data-tab="monitor" onclick={handleNavTabClick}>

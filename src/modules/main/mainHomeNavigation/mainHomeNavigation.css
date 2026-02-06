@@ -91,6 +91,113 @@
     box-shadow: none;
   }
   
+  /* Flows tab chevron icon */
+  .flows-tab-link {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .flows-tab-chevron {
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3);
+    margin-left: 16px;
+    cursor: pointer;
+  }
+
+  /* Orchestrations tab chevron icon */
+  .orchestrations-tab-link {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .orchestrations-tab-chevron {
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3);
+    margin-left: 16px;
+    cursor: pointer;
+  }
+
+  /* Flows Popover Styles */
+  .slds-context-bar__item {
+    position: relative;
+    overflow: visible;
+  }
+
+  .flows-popover {
+    position: absolute;
+    top: 100%;
+    right: -140px;
+    z-index: 7000;
+    width: 320px;
+    box-shadow: var(--slds-g-shadow-2);
+    border-radius: var(--slds-g-radius-border-2);
+    margin-top: var(--slds-g-spacing-1, 0.25rem);
+  }
+
+  /* Orchestrations Popover */
+  .orchestrations-popover {
+    position: absolute;
+    top: 100%;
+    right: -139px;
+    z-index: 7000;
+    width: 320px;
+    box-shadow: var(--slds-g-shadow-2);
+    border-radius: var(--slds-g-radius-border-2);
+    margin-top: var(--slds-g-spacing-1, 0.25rem);
+  }
+
+  .orchestrations-popover .slds-popover__body {
+    padding: 0;
+  }
+
+  /* Add shadow to nubbins */
+  .flows-popover.slds-nubbin_top::before,
+  .orchestrations-popover.slds-nubbin_top::before {
+    box-shadow: -1px -1px 3px 0 rgba(0, 0, 0, 0.16);
+  }
+
+  .flows-popover .slds-popover__body {
+    padding: 0;
+  }
+
+  .flows-popover-section {
+    padding: var(--slds-g-spacing-3, 0.75rem) 0;
+  }
+
+  .flows-popover-heading {
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    font-weight: var(--slds-g-font-weight-bold, 700);
+    color: var(--slds-g-color-on-surface-1);
+    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-4, 1rem);
+    margin: 0;
+  }
+
+  .flows-popover .slds-item {
+    padding: 0;
+  }
+
+  .flows-popover-link {
+    display: block;
+    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-4, 1rem);
+    color: var(--slds-g-color-on-surface-1);
+    text-decoration: none;
+    font-size: var(--slds-g-font-scale-1, 0.8125rem);
+  }
+
+  .flows-popover-link:hover {
+    background-color: var(--slds-g-color-brand-base-95, #eef4ff);
+    text-decoration: none;
+  }
+
+  .flows-popover-link:focus {
+    outline: 2px solid var(--slds-g-color-brand-base-60, #0176d3);
+    outline-offset: -2px;
+  }
+
+  .flows-popover-divider {
+    margin: 0;
+    border: none;
+    border-top: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1);
+  }
+
   /* Brand Band Styles */
   .slds-brand-band {
     flex: 1;
