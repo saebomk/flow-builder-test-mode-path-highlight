@@ -121,6 +121,15 @@ jobs:
           mkdir -p combined/test-mode
           cp -r site-test-mode/* combined/test-mode/ || true
 
+      - name: Verify deployment artifact
+        run: |
+          echo "Root contents:"
+          ls -la combined/
+          echo "Root index.html present:"
+          test -f combined/index.html && echo "yes" || echo "MISSING"
+          echo "Test-mode index.html present:"
+          test -f combined/test-mode/index.html && echo "yes" || echo "MISSING"
+
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
