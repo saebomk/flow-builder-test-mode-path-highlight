@@ -1,41 +1,79 @@
 <template>
   <div class="table-page-full">
-    <div class="slds-tabs_card slds-tabs_default monitor-tabs">
-      <div class="slds-tabs_default">
-        <ul class="slds-tabs_default__nav" role="tablist" aria-label="Monitor">
-          <li class="slds-tabs_default__item slds-is-active" role="presentation">
-            <a class="slds-tabs_default__link" href="javascript:void(0)" role="tab" aria-selected="true" id="monitor-flows-tab" aria-controls="monitor-flows-panel">
-              Flows
-            </a>
-          </li>
-        </ul>
-        <div role="tabpanel" aria-labelledby="monitor-flows-tab" id="monitor-flows-panel" class="slds-tabs_default__content slds-show">
-          <article class="slds-card slds-card_full-height monitor-flow-interviews-card">
+    <div class="slds-tabs_card monitor-tabs">
+      <lightning-tabset class="monitor-tabset">
+        <lightning-tab label="Flows" title="Flows">
+          <article class="slds-card monitor-flow-interviews-card">
             <div class="slds-card__header slds-page-header">
               <div class="slds-grid slds-grid_align-spread">
                 <div class="slds-media slds-media_center">
                   <div class="slds-media__figure slds-m-right_small">
-                    <div class="slds-avatar slds-avatar_large" style="background-color: #032D60">
-                      <lightning-icon icon-name="standard:flow" alternative-text="Flow" size="medium"></lightning-icon>
+                    <div class="slds-avatar monitor-icon-avatar">
+                      <lightning-icon icon-name="standard:flow" alternative-text="Flow"></lightning-icon>
                     </div>
                   </div>
                   <div class="slds-media__body">
                     <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
                       <ol class="slds-list_horizontal">
                         <li class="slds-breadcrumb__item">
-                          <h1 class="slds-var-p-right_x-small">Flow Interviews</h1>
+                          <span>Flow Interviews</span>
                         </li>
                       </ol>
                     </nav>
-                    <h1 class="slds-page-header__title slds-truncate" title="All Flow Interviews">All Flow Interviews</h1>
+                    <div class="monitor-title-wrapper">
+                      <div class="monitor-title-container">
+                        <button class="monitor-list-view-trigger" onclick={handleListViewMenuToggle}>
+                          <span class="monitor-list-view-text">All Flow Interviews</span>
+                          <lightning-icon 
+                            icon-name="utility:down" 
+                            size="xx-small"
+                            class="monitor-list-view-icon"
+                            alternative-text="Change View">
+                          </lightning-icon>
+                        </button>
+                        <template if:true={isListViewMenuOpen}>
+                          <!-- Search Popover -->
+                          <div class="slds-popover monitor-list-view-popover" onclick={handlePopoverClick}>
+                            <div class="slds-popover__body">
+                              <div class="monitor-list-view-search-wrapper">
+                                <lightning-input
+                                  type="text"
+                                  placeholder="Search lists..."
+                                  variant="label-hidden"
+                                  class="monitor-list-view-search-input">
+                                </lightning-input>
+                                <lightning-icon icon-name="utility:search" size="x-small" class="monitor-list-view-search-icon"></lightning-icon>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- Dropdown Menu -->
+                          <div class="slds-dropdown slds-dropdown_left monitor-list-view-dropdown" onclick={handleMenuClick}>
+                            <ul class="slds-dropdown__list" role="menu">
+                              <li class="slds-dropdown__header" role="separator">
+                                <span class="slds-text-heading_small">Recent List Views</span>
+                              </li>
+                              <li class="slds-dropdown__item" role="presentation">
+                                <a href="javascript:void(0)" role="menuitem" data-view-id="all" onclick={handleListViewSelect} class="checked-item">
+                                  <lightning-icon icon-name="utility:check" size="x-small"></lightning-icon>
+                                  <span class="slds-truncate">All Flow Interviews</span>
+                                </a>
+                              </li>
+                            </ul>
+                          </div>
+                        </template>
+                      </div>
+                      <lightning-button-icon
+                        icon-name="utility:pinned"
+                        variant="border-filled"
+                        size="small"
+                        alternative-text="Pin list view"
+                        title="Pin list view"
+                        class="monitor-pin-button">
+                      </lightning-button-icon>
+                    </div>
                   </div>
                 </div>
                 <div class="slds-no-flex">
-                  <div class="slds-button-group slds-m-left_xx-small">
-                    <lightning-button-icon icon-name="utility:settings" variant="border-filled" alternative-text="List View Controls"></lightning-button-icon>
-                    <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
-                    <lightning-button-icon icon-name="utility:filterList" variant="border-filled" alternative-text="Filters"></lightning-button-icon>
-                  </div>
                 </div>
               </div>
               <div class="slds-grid slds-wrap slds-m-top_small">
@@ -44,49 +82,47 @@
                     <span aria-live="polite" role="status">{flowInterviewsStatusText}</span>
                   </p>
                 </div>
+          <div class="slds-col slds-no-flex slds-grid slds-align-bottom">
+            <div class="slds-button-group">
+              <lightning-button-menu
+                variant="border-filled"
+                icon-name="utility:settings"
+                alternative-text="List View Controls"
+                menu-alignment="right"
+                onselect={handleMenuSelect}>
+                <lightning-menu-item value="new" label="New"></lightning-menu-item>
+                <lightning-menu-item value="clone" label="Clone"></lightning-menu-item>
+                <lightning-menu-item value="rename" label="Rename"></lightning-menu-item>
+                <lightning-menu-item value="sharing" label="Sharing Settings"></lightning-menu-item>
+                <lightning-menu-item value="selectFields" label="Select Fields to Display"></lightning-menu-item>
+                <lightning-menu-item value="delete" label="Delete"></lightning-menu-item>
+                <lightning-menu-item value="resetSort" label="Reset Column Sorting"></lightning-menu-item>
+                <lightning-menu-item value="resetWidths" label="Reset Column Widths"></lightning-menu-item>
+              </lightning-button-menu>
+            </div>
+            <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
+            <lightning-button-icon icon-name="utility:filterList" variant="border-filled" alternative-text="Filter" selected={filterSelected} onclick={handleFilterClick}></lightning-button-icon>
+          </div>
               </div>
             </div>
             <div class="slds-card__body slds-card__body_table">
-              <table class="slds-table slds-table_cell-buffer slds-table_bordered" role="grid" aria-label="All Flow Interviews">
-                <thead>
-                  <tr class="slds-line-height_reset">
-                    <th scope="col"><div class="slds-truncate" title="Name">Name</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Last Modified By">Last Modified By</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Last Modified Date">Last Modified Date</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Interview Status">Interview Status</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Flow Interview Guid">Flow Interview Guid</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Flow API Name">Flow API Name</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Flow Version">Flow Version</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Type">Type</div></th>
-                    <th scope="col"><div class="slds-truncate" title="Actions">Actions</div></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template iterator:it={flowInterviews}>
-                    <tr key={it.value.id} class="slds-hint-parent">
-                      <th scope="row" data-label="Name">
-                        <div class="slds-truncate">{it.value.name}</div>
-                      </th>
-                      <td data-label="Last Modified By"><div class="slds-truncate">{it.value.lastModifiedBy}</div></td>
-                      <td data-label="Last Modified Date"><div class="slds-truncate">{it.value.lastModifiedDate}</div></td>
-                      <td data-label="Interview Status">
-                        <span class={it.value.interviewStatusClass}>{it.value.interviewStatus}</span>
-                      </td>
-                      <td data-label="Flow Interview Guid"><div class="slds-truncate" title={it.value.flowInterviewGuid}>{it.value.flowInterviewGuid}</div></td>
-                      <td data-label="Flow API Name"><div class="slds-truncate" title={it.value.flowApiName}>{it.value.flowApiName}</div></td>
-                      <td data-label="Flow Version"><div class="slds-truncate">{it.value.flowVersion}</div></td>
-                      <td data-label="Type"><div class="slds-truncate">{it.value.type}</div></td>
-                      <td data-label="Actions">
-                        <lightning-button-menu alternative-text="Show actions" icon-name="utility:down" variant="border-filled"></lightning-button-menu>
-                      </td>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
+              <lightning-datatable
+                key-field="id"
+                data={flowInterviews}
+                columns={columns}
+                hide-checkbox-column
+                show-row-number-column
+                sorted-by={sortedBy}
+                sorted-direction={sortedDirection}
+                default-sort-direction="desc"
+                onsort={handleSort}
+                onrowaction={handleRowAction}>
+                <main-status-badge-type-provider slot="customdatatypes"></main-status-badge-type-provider>
+              </lightning-datatable>
             </div>
           </article>
-        </div>
-      </div>
+        </lightning-tab>
+      </lightning-tabset>
     </div>
   </div>
 </template>

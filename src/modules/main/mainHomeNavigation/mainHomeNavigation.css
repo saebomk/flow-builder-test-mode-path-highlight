@@ -73,6 +73,14 @@
     width: 1.25rem; /* 20px */
     height: 1.25rem; /* 20px */
   }
+
+  /* User avatar image */
+  .user-avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
   
   /* App Navigation Styles */
   .slds-context-bar {
@@ -127,7 +135,7 @@
 
   /* No gap between page header and data table - all tables */
   .slds-card__header.slds-page-header:has(+ .slds-card__body_table) {
-    padding-bottom: 12;
+    padding-bottom: 0;
     margin-bottom: 0;
   }
 
@@ -203,31 +211,25 @@
     background-color: var(--sds-g-color-surface-1, #ffffff);
   }
 
-  .monitor-tabs .slds-tabs_default {
+  .monitor-tabs .monitor-tabset {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
   }
 
-  .monitor-tabs .slds-tabs_default__content {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-  }
-
-  .monitor-tabs .slds-tabs_default__content .slds-card {
+  .monitor-tabs .monitor-tabset .slds-card {
     border: none;
     border-radius: 0;
   }
 
   /* Monitor Flow Interviews: container with border neutral 80 */
-  .monitor-tabs .slds-tabs_default__content .monitor-flow-interviews-card {
+  .monitor-tabs .monitor-tabset .monitor-flow-interviews-card {
     border: 1px solid var(--slds-g-color-palette-neutral-80, var(--slds-g-color-neutral-base-1, #c9c9c9));
     border-radius: var(--slds-g-radius-border-2, 0.25rem);
   }
 
-  /* Action Hub: page header record-home variant */
+  /* Page header record-home variant */
   .slds-page-header_record-home .slds-page-header__row {
     display: flex;
     align-items: center;
@@ -250,20 +252,7 @@
     max-width: 20rem;
   }
 
-  /* Action Hub: custom_notification icon background - indigo 50 */
-  .slds-icon-standard-custom-notification {
-    --slds-c-icon-color-background: var(--slds-g-color-palette-indigo-50, rgb(88, 103, 232));
-  }
 
-  /* Action Hub: card header with item count and search */
-  .action-hub-search {
-    min-width: 12rem;
-  }
-
-  /* Flow Logs: search bar */
-  .flow-logs-search {
-    min-width: 12rem;
-  }
 
   /* Flow Detail View */
   .flow-detail-view {

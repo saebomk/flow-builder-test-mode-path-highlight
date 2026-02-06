@@ -5,13 +5,10 @@
     border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     width: 320px;
-    max-height: 480px;
-    display: flex;
-    flex-direction: column;
+    overscroll-behavior: contain;
 }
 
 .menu-header-fixed {
-    flex-shrink: 0;
     background: var(--slds-g-color-neutral-base-100, #fff);
     border-radius: 8px 8px 0 0;
 }
@@ -30,10 +27,11 @@
 }
 
 .menu-scrollable {
-    flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    min-height: 0;
+    max-height: 400px;
+    overscroll-behavior: contain;
+    padding-bottom: 8px;
 }
 
 .menu-item-container {

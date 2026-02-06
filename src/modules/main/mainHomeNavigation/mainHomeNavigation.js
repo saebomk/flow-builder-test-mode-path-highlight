@@ -4,7 +4,7 @@ export default class MainHomeNavigation extends LightningElement {
   @track currentPath = '';
   @track currentView = 'home'; // 'home', 'flowBuilder1', or 'flowBuilder2'
   selectedFlowId = null;
-  @track activeTab = 'home'; // 'home', 'flows', 'orchestrations', 'monitor', 'actionHub', or 'flowLogs'
+  @track activeTab = 'home'; // 'home', 'flows', 'orchestrations', or 'monitor'
 
   @track selectedFlowDetail = null;
 
@@ -14,8 +14,6 @@ export default class MainHomeNavigation extends LightningElement {
     flows: '/flows',
     orchestrations: '/orchestrations',
     monitor: '/monitor',
-    actionHub: '/action-hub',
-    flowLogs: '/flow-logs',
     flowDetails: '/flow-details'
   };
 
@@ -127,14 +125,6 @@ export default class MainHomeNavigation extends LightningElement {
     return this.activeTab === 'monitor';
   }
 
-  get isActionHubTab() {
-    return this.activeTab === 'actionHub';
-  }
-
-  get isFlowLogsTab() {
-    return this.activeTab === 'flowLogs';
-  }
-
   get isFlowDetailsPage() {
     return this.activeTab === 'flowDetails';
   }
@@ -155,17 +145,9 @@ export default class MainHomeNavigation extends LightningElement {
     return this.activeTab === 'monitor' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
   }
 
-  get actionHubTabClass() {
-    return this.activeTab === 'actionHub' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
-  }
-
-  get flowLogsTabClass() {
-    return this.activeTab === 'flowLogs' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
-  }
-
   get mainContentClass() {
     const base = 'slds-container_fluid slds-container_center';
-    return (this.activeTab === 'flows' || this.activeTab === 'orchestrations' || this.activeTab === 'monitor' || this.activeTab === 'actionHub' || this.activeTab === 'flowLogs')
+    return (this.activeTab === 'flows' || this.activeTab === 'orchestrations' || this.activeTab === 'monitor')
       ? `${base} main-content_table-view`
       : base;
   }

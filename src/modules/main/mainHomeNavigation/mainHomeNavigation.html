@@ -50,8 +50,8 @@
               </li>
               <li class="slds-global-actions__item">
                 <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
-                  <button class="slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-actions__task slds-global-actions__item-action" aria-haspopup="true" title="Global Actions">
-                    <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Global Actions"></lightning-icon>
+                  <button class="slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-x-small slds-global-actions__task slds-global-actions__item-action" aria-haspopup="true" title="Global Actions">
+                    <lightning-icon icon-name="utility:add" size="xx-small" alternative-text="Global Actions"></lightning-icon>
                     <span class="slds-assistive-text">Global Actions</span>
                   </button>
                 </div>
@@ -84,8 +84,8 @@
               <li class="slds-global-actions__item">
                 <div class="slds-dropdown-trigger slds-dropdown-trigger_click">
                   <button class="slds-button slds-global-actions__avatar slds-global-actions__item-action" title="person name" aria-haspopup="true">
-                    <span class="slds-avatar slds-avatar_circle slds-avatar_medium" style="background-color: #1B96FF;">
-                      <abbr class="slds-avatar__initials" title="User">U</abbr>
+                    <span class="slds-avatar slds-avatar_circle slds-avatar_medium">
+                      <img src="/public/assets/user-avatar-icon.png" alt="User Avatar" class="user-avatar-image">
                     </span>
                   </button>
                 </div>
@@ -142,16 +142,6 @@
                 <span class="slds-truncate">Monitor</span>
               </a>
             </li>
-            <li class={actionHubTabClass} role="listitem">
-              <a class="slds-context-bar__label-action" href="#" title="Action Hub" data-tab="actionHub" onclick={handleNavTabClick}>
-                <span class="slds-truncate">Action Hub</span>
-              </a>
-            </li>
-            <li class={flowLogsTabClass} role="listitem">
-              <a class="slds-context-bar__label-action" href="#" title="Flow Logs" data-tab="flowLogs" onclick={handleNavTabClick}>
-                <span class="slds-truncate">Flow Logs</span>
-              </a>
-            </li>
           </ul>
         </nav>
       </div>
@@ -183,16 +173,6 @@
             <!-- Monitor Tab: Monitor page component -->
             <template if:true={isMonitorTab}>
               <main-monitor></main-monitor>
-            </template>
-
-            <!-- Action Hub Tab: Action Hub page component -->
-            <template if:true={isActionHubTab}>
-              <main-action-hub></main-action-hub>
-            </template>
-
-            <!-- Flow Logs Tab: Flow Logs page component -->
-            <template if:true={isFlowLogsTab}>
-              <main-flow-logs onnewflow={handleNewClick}></main-flow-logs>
             </template>
 
             <!-- Home Tab: Automation Home Page component -->

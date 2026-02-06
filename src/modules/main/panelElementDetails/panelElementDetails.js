@@ -64,4 +64,9 @@ export default class PanelElementDetails extends LightningElement {
       detail: { value: event.target.value }
     }));
   }
+
+  handleWheel(event) {
+    // Stop wheel events from propagating to the canvas
+    event.stopPropagation();
+  }
 }

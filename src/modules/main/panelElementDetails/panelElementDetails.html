@@ -1,5 +1,5 @@
 <template>
-  <div class={panelClasses} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={panelHidden}>
+  <div class={panelClasses} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={panelHidden} onwheel={handleWheel}>
     <template if:true={element}>
       <div class="slds-panel__header slds-panel__header_custom">
         <div class="slds-media slds-media_center slds-has-flexi-truncate">

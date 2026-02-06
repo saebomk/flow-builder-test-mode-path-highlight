@@ -332,12 +332,12 @@ export default class FlowBuilder2 extends LightningElement {
 
   // Computed styles for branch flows - used directly in template
   get leftBranchFlowStyle() {
-    // Push branch flow down when menu is open with 24px gap
-    return this.isLeftBranchMenuOpen ? 'top: 686px; z-index: 1;' : '';
+    // Push branch flow down when menu is open with gap for menu
+    return this.isLeftBranchMenuOpen ? 'top: 710px; z-index: 1;' : '';
   }
 
   get rightBranchFlowStyle() {
-    return this.isRightBranchMenuOpen ? 'top: 686px; z-index: 1;' : '';
+    return this.isRightBranchMenuOpen ? 'top: 710px; z-index: 1;' : '';
   }
 
   handleToolboxClick() {
