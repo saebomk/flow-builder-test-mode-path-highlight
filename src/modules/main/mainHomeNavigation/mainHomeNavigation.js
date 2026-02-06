@@ -19,16 +19,30 @@ export default class MainHomeNavigation extends LightningElement {
     flowDetails: '/flow-details'
   };
 
+  /** Base path when app is served under /test-mode/ (GitHub Pages test branch). */
+  getBasePath() {
+    if (typeof window === 'undefined') return '';
+    return window.location.pathname.startsWith('/test-mode') ? '/test-mode' : '';
+  }
+
+  /** Path relative to base (for matching tabPaths). */
+  getAppPath() {
+    const p = typeof window !== 'undefined' ? window.location.pathname : this.currentPath || '';
+    if (!p) return '/';
+    if (p.startsWith('/test-mode')) return p.slice('/test-mode'.length) || '/';
+    return p;
+  }
+
   connectedCallback() {
     // Initialize path and set active tab based on URL
     if (typeof window !== 'undefined') {
       this.currentPath = window.location.pathname;
-      this.setActiveTabFromPath(this.currentPath);
+      this.setActiveTabFromPath(this.getAppPath());
       
       // Listen for browser back/forward navigation
       window.addEventListener('popstate', (event) => {
         this.currentPath = window.location.pathname;
-        
+        const appPath = this.getAppPath();
         if (event.state) {
           // Restore saved state
           if (event.state.tab) {
@@ -41,7 +55,7 @@ export default class MainHomeNavigation extends LightningElement {
               this.activeTab = event.state.tab;
             }
           } else {
-            this.setActiveTabFromPath(this.currentPath);
+            this.setActiveTabFromPath(appPath);
           }
           
           // Restore currentView - use 'home' for regular tabs
@@ -58,7 +72,7 @@ export default class MainHomeNavigation extends LightningElement {
           }
         } else {
           // No state, reset to defaults based on path
-          this.setActiveTabFromPath(this.currentPath);
+          this.setActiveTabFromPath(appPath);
           this.currentView = 'home';
           this.selectedFlowDetail = null;
           this.selectedFlowId = null;
@@ -93,22 +107,24 @@ export default class MainHomeNavigation extends LightningElement {
     }
     
     if (typeof window !== 'undefined') {
-      // Only store serializable data in history state
+      const basePath = this.getBasePath();
+      const fullPath = basePath + path;
       const state = {
         tab,
         currentView: 'home',
         flowDetailId: flowDetailForHistory?.id || null,
         flowDetailBreadcrumb: flowDetailForHistory?.breadcrumbLabel || null
       };
-      window.history.pushState(state, '', path);
-      this.currentPath = path;
+      window.history.pushState(state, '', fullPath);
+      this.currentPath = fullPath;
     }
     this.activeTab = tab;
   }
 
   get isHomePage() {
     const path = this.currentPath || (typeof window !== 'undefined' ? window.location.pathname : '');
-    return path === '/' || path === '' || true;
+    const appPath = path.startsWith('/test-mode') ? (path.slice('/test-mode'.length) || '/') : path;
+    return appPath === '/' || appPath === '';
   }
 
   get isFlowsTab() {
@@ -266,6 +282,8 @@ export default class MainHomeNavigation extends LightningElement {
     
     // Update URL with flow name and save complete state
     if (typeof window !== 'undefined') {
+      const basePath = this.getBasePath();
+      const fullPath = `${basePath}/${flowSlug}`;
       const state = {
         flowId,
         flowApiName,
@@ -273,8 +291,8 @@ export default class MainHomeNavigation extends LightningElement {
         selectedFlowDetail: null,
         tab: this.activeTab
       };
-      window.history.pushState(state, '', `/${flowSlug}`);
-      this.currentPath = `/${flowSlug}`;
+      window.history.pushState(state, '', fullPath);
+      this.currentPath = fullPath;
     }
     
     this.selectedFlowDetail = null;
