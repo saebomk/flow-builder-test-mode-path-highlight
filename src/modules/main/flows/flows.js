@@ -107,7 +107,7 @@ export default class Flows extends LightningElement {
       flowType: 'Autolaunched No Trigger Flow',
       associatedRecord: '',
       createdDate: '3/29/2025, 9:44 AM',
-      createdBy: 'Automated Process',
+      createdBy: 'autoproc',
       lastModifiedBy: 'autoproc',
       subcategory: '',
       category: ''
@@ -129,7 +129,7 @@ export default class Flows extends LightningElement {
       flowType: 'Record-Triggered After Save Flow',
       associatedRecord: '',
       createdDate: '5/29/2025, 11:49 AM',
-      createdBy: 'Admin User',
+      createdBy: 'autoproc',
       lastModifiedBy: 'autoproc',
       subcategory: '',
       category: ''

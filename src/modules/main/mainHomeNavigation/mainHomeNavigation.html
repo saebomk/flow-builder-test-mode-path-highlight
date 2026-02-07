@@ -216,6 +216,11 @@
                 </div>
               </template>
             </li>
+            <li class={integrationsTabClass} role="listitem">
+              <a class="slds-context-bar__label-action" href="#" title="Integrations" data-tab="integrations" onclick={handleNavTabClick}>
+                <span class="slds-truncate">Integrations</span>
+              </a>
+            </li>
             <li class={monitorTabClass} role="listitem">
               <a class="slds-context-bar__label-action" href="#" title="Monitor" data-tab="monitor" onclick={handleNavTabClick}>
                 <span class="slds-truncate">Monitor</span>
@@ -252,6 +257,11 @@
             <!-- Monitor Tab: Monitor page component -->
             <template if:true={isMonitorTab}>
               <main-monitor></main-monitor>
+            </template>
+
+            <!-- Integrations Tab: Integrations page component -->
+            <template if:true={isIntegrationsTab}>
+              <main-integrations></main-integrations>
             </template>
 
             <!-- Home Tab: Automation Home Page component -->

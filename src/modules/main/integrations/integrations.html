@@ -1,0 +1,137 @@
+<template>
+  <div class="table-page-full">
+    <lightning-card title="Get Started with Connectors">
+      <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+        <div class="slds-grid slds-wrap connectors-grid">
+          <template for:each={visibleConnectors} for:item="connector">
+            <div key={connector.id} class="slds-col connector-card-wrapper">
+              <div class="connector-card" class:view-all-card={connector.isViewAll} onclick={handleNewClick}>
+                <template if:true={connector.isNetSuite}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isJira}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isSalesforce}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isGoogleSheets}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isQuickBooks}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isAbstractCompanyEnrichment}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isAbstractEmailValidator}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isMailchimp}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <template if:true={connector.isStripe}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
+                <div class="connector-name">{connector.name}</div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </lightning-card>
+    <lightning-card class="all-connections-card" title="All Connections" icon-name="standard:connected_apps">
+      <lightning-button label="New Connection" variant="brand" slot="actions" onclick={handleNewClick}></lightning-button>
+      <div class="slds-card__body">
+        <template lwc:if={showRecentlyModifiedTable}>
+          <div class="slds-text-body_small slds-m-bottom_small connection-count">
+            {recentlyModifiedItemCount} {recentlyModifiedCountLabel}
+          </div>
+          <lightning-datatable
+            key-field="id"
+            data={recentlyModifiedFlows}
+            columns={recentlyModifiedColumns}
+            hide-checkbox-column
+            show-row-number-column
+            sorted-by={recentlyModifiedSortedBy}
+            sorted-direction={recentlyModifiedSortedDirection}
+            default-sort-direction="desc"
+            onsort={handleRecentlyModifiedSort}>
+            <main-status-badge-type-provider slot="customdatatypes"></main-status-badge-type-provider>
+          </lightning-datatable>
+        </template>
+      </div>
+    </lightning-card>
+  </div>
+
+  <!-- New Connection Modal -->
+  <lightning-dialog header="Browse Connectors" size="large" onclose={handleModalClose} oncancel={handleModalCancel}>
+    <div>
+      <lightning-input
+        type="search"
+        placeholder="Search connectors..."
+        variant="label-hidden"
+        class="slds-m-bottom_medium">
+      </lightning-input>
+      
+      <!-- Visual Picker Link Variants -->
+      <div class="slds-grid slds-wrap slds-gutters">
+        <div class="slds-col slds-size_1-of-2">
+          <fieldset class="slds-form-element">
+            <div class="slds-form-element__control">
+              <div class="slds-visual-picker slds-visual-picker_medium">
+                <a href="javascript:void(0);" class="slds-box slds-box_link slds-box_x-small slds-media">
+                  <div class="slds-media__figure slds-media__figure_fixed-width slds-align_absolute-center slds-m-left_xx-small">
+                    <lightning-icon icon-name="standard:apps" size="large"></lightning-icon>
+                  </div>
+                  <div class="slds-media__body slds-border_left slds-p-around_small">
+                    <h2 class="slds-truncate slds-text-heading_small" title="Browse All Connectors">Browse All Connectors</h2>
+                    <p class="slds-m-top_xx-small">View and select from all available connectors</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <div class="slds-col slds-size_1-of-2">
+          <fieldset class="slds-form-element">
+            <div class="slds-form-element__control">
+              <div class="slds-visual-picker slds-visual-picker_medium">
+                <a href="javascript:void(0);" class="slds-box slds-box_link slds-box_x-small slds-media">
+                  <div class="slds-media__figure slds-media__figure_fixed-width slds-align_absolute-center slds-m-left_xx-small">
+                    <lightning-icon icon-name="standard:connected_apps" size="large"></lightning-icon>
+                  </div>
+                  <div class="slds-media__body slds-border_left slds-p-around_small">
+                    <h2 class="slds-truncate slds-text-heading_small" title="Create Custom Connector">Create Custom Connector</h2>
+                    <p class="slds-m-top_xx-small">Build a custom connector for your integration needs</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+    <div slot="footer">
+      <lightning-button label="Close" variant="secondary" onclick={handleModalCancel}></lightning-button>
+    </div>
+  </lightning-dialog>
+</template>

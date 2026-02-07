@@ -43,6 +43,15 @@
       }
     },
     {
+      "id": "integrations",
+      "path": "/integrations",
+      "rootComponent": "main/app",
+      "layoutTemplate": "$layoutsDir/index.njk",
+      "bootstrap": {
+        "syntheticShadow": true
+      }
+    },
+    {
       "id": "flowDetails",
       "path": "/flow-details",
       "rootComponent": "main/app",
