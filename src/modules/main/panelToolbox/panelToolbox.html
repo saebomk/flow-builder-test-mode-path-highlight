@@ -1,5 +1,5 @@
 <template>
-  <div class={panelClasses} role="dialog" aria-labelledby="panel-header-title">
+  <div class={panelClasses} role="dialog" aria-labelledby="panel-header-title" onwheel={handleWheel}>
     <div class="slds-panel__header">
       <h2 id="panel-header-title" class="slds-panel__header-title slds-text-heading_small slds-truncate" title={panelTitle}>
         {panelTitle}

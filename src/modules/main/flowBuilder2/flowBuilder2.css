@@ -820,14 +820,14 @@ main {
 }
 
 /* Expand decision connectors and push branch end card down when branch menu is open */
-/* Push branch end card down with 24px gap below menu */
+/* Push branch end card down with gap below menu */
 .decision-connectors:has(.add-element-menu-inline) {
     height: auto;
-    min-height: 690px;
+    min-height: 714px;
 }
 
 .decision-connectors:has(.add-element-menu-inline) .branch-end-card {
-    top: 686px;
+    top: 710px;
 }
 
 /* Ensure End card has lower z-index than menu */

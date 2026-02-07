@@ -1,7 +1,18 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 
 export default class FlowDetails extends LightningElement {
   @api flowDetail = null;
+  @track isInformationExpanded = true;
+
+  get informationSectionClass() {
+    return this.isInformationExpanded
+      ? 'slds-section slds-is-open'
+      : 'slds-section';
+  }
+
+  handleInformationToggle() {
+    this.isInformationExpanded = !this.isInformationExpanded;
+  }
 
   get badgeClass() {
     if (!this.flowDetail) return 'slds-badge slds-theme_success';
@@ -34,5 +45,10 @@ export default class FlowDetails extends LightningElement {
 
   handleOpenLatestVersion() {
     this.handleOpenFlow();
+  }
+
+  handleChangeOwner() {
+    console.log('Change Owner clicked for flow:', this.flowDetail?.label);
+    // TODO: Implement change owner functionality
   }
 }

@@ -38,4 +38,5 @@
     padding: var(--slds-g-spacing-3);
     overflow-y: auto;
     height: calc(100% - 56px);
+    overscroll-behavior: contain;
 }

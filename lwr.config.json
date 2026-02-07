@@ -14,6 +14,51 @@
       "bootstrap": {
         "syntheticShadow": true
       }
+    },
+    {
+      "id": "flows",
+      "path": "/flows",
+      "rootComponent": "main/app",
+      "layoutTemplate": "$layoutsDir/index.njk",
+      "bootstrap": {
+        "syntheticShadow": true
+      }
+    },
+    {
+      "id": "orchestrations",
+      "path": "/orchestrations",
+      "rootComponent": "main/app",
+      "layoutTemplate": "$layoutsDir/index.njk",
+      "bootstrap": {
+        "syntheticShadow": true
+      }
+    },
+    {
+      "id": "monitor",
+      "path": "/monitor",
+      "rootComponent": "main/app",
+      "layoutTemplate": "$layoutsDir/index.njk",
+      "bootstrap": {
+        "syntheticShadow": true
+      }
+    },
+    {
+      "id": "integrations",
+      "path": "/integrations",
+      "rootComponent": "main/app",
+      "layoutTemplate": "$layoutsDir/index.njk",
+      "bootstrap": {
+        "syntheticShadow": true
+      }
+    },
+    {
+      "id": "flowDetails",
+      "path": "/flow-details",
+      "rootComponent": "main/app",
+      "layoutTemplate": "$layoutsDir/index.njk",
+      "bootstrap": {
+        "syntheticShadow": true
+      }
     }
   ],
   "assets": [

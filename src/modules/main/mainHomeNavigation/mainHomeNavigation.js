@@ -4,9 +4,11 @@ export default class MainHomeNavigation extends LightningElement {
   @track currentPath = '';
   @track currentView = 'home'; // 'home', 'flowBuilder1', or 'flowBuilder2'
   selectedFlowId = null;
-  @track activeTab = 'home'; // 'home', 'flows', 'orchestrations', 'monitor', 'actionHub', or 'flowLogs'
+  @track activeTab = 'home'; // 'home', 'flows', 'orchestrations', 'monitor', or 'integrations'
 
   @track selectedFlowDetail = null;
+  @track showFlowsPopover = false;
+  @track showOrchestrationsPopover = false;
 
   // Map of tab names to URL paths
   tabPaths = {
@@ -14,8 +16,7 @@ export default class MainHomeNavigation extends LightningElement {
     flows: '/flows',
     orchestrations: '/orchestrations',
     monitor: '/monitor',
-    actionHub: '/action-hub',
-    flowLogs: '/flow-logs',
+    integrations: '/integrations',
     flowDetails: '/flow-details'
   };
 
@@ -64,6 +65,35 @@ export default class MainHomeNavigation extends LightningElement {
           this.selectedFlowId = null;
         }
       });
+
+      // Close popovers when clicking outside
+      this.handleClickOutside = (event) => {
+        if (this.showFlowsPopover) {
+          const popover = this.template.querySelector('.flows-popover');
+          const flowsTabLink = this.template.querySelector('.flows-tab-link');
+          if (popover && flowsTabLink && 
+              !popover.contains(event.target) && 
+              !flowsTabLink.contains(event.target)) {
+            this.showFlowsPopover = false;
+          }
+        }
+        if (this.showOrchestrationsPopover) {
+          const popover = this.template.querySelector('.orchestrations-popover');
+          const orchTabLink = this.template.querySelector('.orchestrations-tab-link');
+          if (popover && orchTabLink && 
+              !popover.contains(event.target) && 
+              !orchTabLink.contains(event.target)) {
+            this.showOrchestrationsPopover = false;
+          }
+        }
+      };
+      document.addEventListener('click', this.handleClickOutside);
+    }
+  }
+
+  disconnectedCallback() {
+    if (this.handleClickOutside) {
+      document.removeEventListener('click', this.handleClickOutside);
     }
   }
 
@@ -127,12 +157,8 @@ export default class MainHomeNavigation extends LightningElement {
     return this.activeTab === 'monitor';
   }
 
-  get isActionHubTab() {
-    return this.activeTab === 'actionHub';
-  }
-
-  get isFlowLogsTab() {
-    return this.activeTab === 'flowLogs';
+  get isIntegrationsTab() {
+    return this.activeTab === 'integrations';
   }
 
   get isFlowDetailsPage() {
@@ -155,17 +181,13 @@ export default class MainHomeNavigation extends LightningElement {
     return this.activeTab === 'monitor' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
   }
 
-  get actionHubTabClass() {
-    return this.activeTab === 'actionHub' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
-  }
-
-  get flowLogsTabClass() {
-    return this.activeTab === 'flowLogs' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
+  get integrationsTabClass() {
+    return this.activeTab === 'integrations' ? 'slds-context-bar__item slds-is-active' : 'slds-context-bar__item';
   }
 
   get mainContentClass() {
     const base = 'slds-container_fluid slds-container_center';
-    return (this.activeTab === 'flows' || this.activeTab === 'orchestrations' || this.activeTab === 'monitor' || this.activeTab === 'actionHub' || this.activeTab === 'flowLogs')
+    return (this.activeTab === 'flows' || this.activeTab === 'orchestrations' || this.activeTab === 'monitor' || this.activeTab === 'integrations')
       ? `${base} main-content_table-view`
       : base;
   }
@@ -191,6 +213,28 @@ export default class MainHomeNavigation extends LightningElement {
       this.selectedFlowId = null;
       this.navigateToTab(tab);
     }
+  }
+
+  handleFlowsChevronClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showFlowsPopover = !this.showFlowsPopover;
+    this.showOrchestrationsPopover = false;
+  }
+
+  handleFlowsPopoverClose() {
+    this.showFlowsPopover = false;
+  }
+
+  handleOrchestrationsChevronClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showOrchestrationsPopover = !this.showOrchestrationsPopover;
+    this.showFlowsPopover = false;
+  }
+
+  handleOrchestrationsPopoverClose() {
+    this.showOrchestrationsPopover = false;
   }
 
   get showHome() {

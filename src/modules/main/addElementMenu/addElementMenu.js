@@ -79,4 +79,9 @@ export default class AddElementMenu extends LightningElement {
       detail: { value: selectedValue }
     }));
   }
+
+  handleWheel(event) {
+    // Stop wheel events from propagating to the canvas
+    event.stopPropagation();
+  }
 }

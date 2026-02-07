@@ -5,8 +5,8 @@
         <div class="slds-grid slds-grid_align-spread">
           <div class="slds-media slds-media_center">
             <div class="slds-media__figure slds-m-right_small">
-              <div class="slds-avatar slds-avatar_large" style="background-color: #007eb1">
-                <lightning-icon icon-name="standard:orchestrator" alternative-text="Orchestration" size="medium"></lightning-icon>
+              <div class="slds-avatar orchestrations-icon-avatar">
+                <lightning-icon icon-name="standard:orchestrator" alternative-text="Orchestration"></lightning-icon>
               </div>
             </div>
             <div class="slds-media__body">
@@ -17,7 +17,75 @@
                   </li>
                 </ol>
               </nav>
-              <h1 class="slds-page-header__title slds-truncate">All Orchestrations</h1>
+              <div class="orchestrations-title-wrapper">
+                <div class="orchestrations-title-container">
+                  <button class="orchestrations-list-view-trigger" onclick={handleListViewMenuToggle}>
+                    <span class="orchestrations-list-view-text">Recently Viewed</span>
+                    <lightning-icon 
+                      icon-name="utility:down" 
+                      size="xx-small"
+                      class="orchestrations-list-view-icon"
+                      alternative-text="Change View">
+                    </lightning-icon>
+                  </button>
+                  <template if:true={isListViewMenuOpen}>
+                    <!-- Search Popover -->
+                    <div class="slds-popover orchestrations-list-view-popover" onclick={handlePopoverClick}>
+                      <div class="slds-popover__body">
+                        <div class="orchestrations-list-view-search-wrapper">
+                          <lightning-input
+                            type="text"
+                            placeholder="Search lists..."
+                            variant="label-hidden"
+                            class="orchestrations-list-view-search-input">
+                          </lightning-input>
+                          <lightning-icon icon-name="utility:search" size="x-small" class="orchestrations-list-view-search-icon"></lightning-icon>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Dropdown Menu -->
+                    <div class="slds-dropdown slds-dropdown_left orchestrations-list-view-dropdown" onclick={handleMenuClick}>
+                      <ul class="slds-dropdown__list" role="menu">
+                        <li class="slds-dropdown__header" role="separator">
+                          <span class="slds-text-heading_small">Recent List Views</span>
+                        </li>
+                        <li class="slds-dropdown__item" role="presentation">
+                          <a href="javascript:void(0)" role="menuitem" data-view-id="approval" onclick={handleListViewSelect}>
+                            <span class="slds-truncate">All Flow Approval Processes</span>
+                          </a>
+                        </li>
+                        <li class="slds-dropdown__item" role="presentation">
+                          <a href="javascript:void(0)" role="menuitem" data-view-id="all" onclick={handleListViewSelect}>
+                            <span class="slds-truncate">All Orchestrations</span>
+                          </a>
+                        </li>
+                        <li class="slds-dropdown__item" role="presentation">
+                          <a href="javascript:void(0)" role="menuitem" data-view-id="viewed" onclick={handleListViewSelect} class="checked-item">
+                            <lightning-icon icon-name="utility:check" size="x-small"></lightning-icon>
+                            <span class="slds-truncate">Recently Viewed</span>
+                          </a>
+                        </li>
+                        <li class="slds-dropdown__header" role="separator">
+                          <span class="slds-text-heading_small">All Other Lists</span>
+                        </li>
+                        <li class="slds-dropdown__item" role="presentation">
+                          <a href="javascript:void(0)" role="menuitem" data-view-id="all_other" onclick={handleListViewSelect}>
+                            <span class="slds-truncate">All Orchestrations</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </template>
+                </div>
+                <lightning-button-icon
+                  icon-name="utility:pinned"
+                  variant="border-filled"
+                  size="small"
+                  alternative-text="Pin list view"
+                  title="Pin list view"
+                  class="orchestrations-pin-button">
+                </lightning-button-icon>
+              </div>
             </div>
           </div>
           <div class="slds-no-flex">
@@ -39,14 +107,42 @@
               type="search" 
               label="Search this list"
               placeholder="Search this list..." 
-              variant="label-hidden"
-              class="slds-m-left_large">
+              variant="label-hidden">
             </lightning-input>
-            <div class="slds-button-group slds-m-left_xx-small">
-              <lightning-button-icon icon-name="utility:settings" variant="border-filled" alternative-text="List View Controls"></lightning-button-icon>
+            <div class="slds-button-group">
+              <lightning-button-menu
+                variant="border-filled"
+                icon-name="utility:settings"
+                alternative-text="List View Controls"
+                menu-alignment="right"
+                onselect={handleMenuSelect}>
+                <lightning-menu-item value="new" label="New"></lightning-menu-item>
+                <lightning-menu-item value="clone" label="Clone"></lightning-menu-item>
+                <lightning-menu-item value="rename" label="Rename"></lightning-menu-item>
+                <lightning-menu-item value="sharing" label="Sharing Settings"></lightning-menu-item>
+                <lightning-menu-item value="selectFields" label="Select Fields to Display"></lightning-menu-item>
+                <lightning-menu-item value="delete" label="Delete"></lightning-menu-item>
+                <lightning-menu-item value="resetSort" label="Reset Column Sorting"></lightning-menu-item>
+                <lightning-menu-item value="resetWidths" label="Reset Column Widths"></lightning-menu-item>
+              </lightning-button-menu>
+              <lightning-button-menu
+                variant="border-filled"
+                icon-name="utility:table"
+                alternative-text="View Options"
+                menu-alignment="right"
+                onselect={handleViewMenuSelect}>
+                <lightning-menu-item value="list" label="List View"></lightning-menu-item>
+                <lightning-menu-item value="table" label="Table View"></lightning-menu-item>
+                <lightning-menu-item value="compact" label="Compact View"></lightning-menu-item>
+              </lightning-button-menu>
               <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
-              <lightning-button-icon icon-name="utility:edit" variant="border-filled" alternative-text="Edit List"></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:sort" variant="border-filled" alternative-text="Sort" onclick={handleSortClick}></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:edit" variant="border-filled" alternative-text="Edit List" onclick={handleEditClick}></lightning-button-icon>
             </div>
+            <lightning-button-group class="chart-filter-button-group">
+              <lightning-button-icon icon-name="utility:chart" variant="border-filled" alternative-text="Chart View" selected={chartSelected} onclick={handleChartClick} disabled></lightning-button-icon>
+              <lightning-button-icon icon-name="utility:filter" variant="border-filled" alternative-text="Filter" selected={filterSelected} onclick={handleFilterClick} disabled></lightning-button-icon>
+            </lightning-button-group>
           </div>
         </div>
       </div>
@@ -56,12 +152,13 @@
           data={orchestrations}
           columns={columns}
           hide-checkbox-column
+          show-row-number-column
           sorted-by={sortedBy}
           sorted-direction={sortedDirection}
-          default-sort-direction="desc"
+          default-sort-direction="asc"
           onsort={handleSort}
           onrowaction={handleRowAction}>
-          <main-badge-type-provider slot="customdatatypes"></main-badge-type-provider>
+          <main-status-badge-type-provider slot="customdatatypes"></main-status-badge-type-provider>
         </lightning-datatable>
       </div>
     </article>
