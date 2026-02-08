@@ -51,6 +51,11 @@
                     <img src={connector.imagePath} alt={connector.name} class="connector-image" />
                   </div>
                 </template>
+                <template if:true={connector.isSAP}>
+                  <div class="connector-logo">
+                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                  </div>
+                </template>
                 <div class="connector-name">{connector.name}</div>
               </div>
             </div>

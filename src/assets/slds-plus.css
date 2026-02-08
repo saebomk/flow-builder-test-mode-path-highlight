@@ -7141,7 +7141,7 @@ img{
 .slds-einstein-header{
   position:relative;
   background-color:var(--slds-g-color-palette-cloud-blue-80);
-  background-image:url('../public/einstein-header-background.svg');
+  /* background-image:url('../public/einstein-header-background.svg');*/
   background-repeat:no-repeat;
   background-position:left top;
   background-size:cover;
@@ -7162,7 +7162,7 @@ img{
 .slds-einstein-header .slds-einstein-header__figure:last-child{
   margin-block-end:calc((var(--slds-g-spacing-3) + 5px) * -1);
   height:calc(var(--slds-g-sizing-11) + var(--slds-g-sizing-4));
-  background-image:url('../public/einstein-figure.svg');
+  /* background-image:url('../public/einstein-figure.svg');*/
   background-position:right bottom;
   background-repeat:no-repeat;
 }

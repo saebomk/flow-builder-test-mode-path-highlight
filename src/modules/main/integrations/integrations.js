@@ -101,7 +101,7 @@ export default class Integrations extends LightningElement {
     { id: '7', name: 'Abstract - Email Validator', icon: 'standard:work_order_type', imagePath: '/public/assets/abstractemailvalidator.svg', isAbstractEmailValidator: true },
     { id: '8', name: 'Mailchimp', icon: 'standard:service_contract', imagePath: '/public/assets/mailchimp.svg', isMailchimp: true },
     { id: '9', name: 'Stripe', icon: 'standard:slack', imagePath: '/public/assets/stripe.svg', isStripe: true },
-    { id: '10', name: 'GitHub', icon: 'standard:code', isNetSuite: false },
+    { id: '10', name: 'SAP', icon: 'standard:code', imagePath: '/public/assets/sap.svg', isSAP: true },
     { id: '11', name: 'AWS', icon: 'standard:cloud', isNetSuite: false },
     { id: '12', name: 'Google', icon: 'standard:google', isNetSuite: false }
   ];
