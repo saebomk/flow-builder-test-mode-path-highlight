@@ -1,3 +1,27 @@
+/* Override lightning-primitive-icon color for the down arrow button */
+/* These styles target the primitive icon through Shadow DOM */
+.monitor-list-view-icon-button lightning-primitive-icon,
+.monitor-list-view-icon-button lightning-icon lightning-primitive-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-icon-button lightning-primitive-icon svg,
+.monitor-list-view-icon-button lightning-icon lightning-primitive-icon svg {
+  fill: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+/* Global override for lightning-primitive-icon within the monitor component */
+.monitor-flow-interviews-card lightning-primitive-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-icon-button lightning-primitive-icon svg {
+  fill: var(--slds-g-color-on-surface-3) !important;
+}
+
 /* Full-width, full-height table page */
 .table-page-full {
   display: flex;
@@ -17,9 +41,12 @@
 .table-page-full .slds-card__body_table {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
   padding: 0;
-  margin-bottom: 0;
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Remove margin below datatable */
@@ -41,16 +68,6 @@
   padding-bottom: 0;
 }
 
-/* Ensure card border shows even within tabs */
-.monitor-tabset .monitor-flow-interviews-card {
-  border: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
-}
-
-/* Override any SLDS default card styles */
-article.monitor-flow-interviews-card.slds-card {
-  border: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
-}
-
 /* Table Page Header Padding */
 .slds-card__header.slds-page-header {
   padding: var(--slds-g-spacing-4);
@@ -61,65 +78,64 @@ article.monitor-flow-interviews-card.slds-card {
 }
 
 /* Remove gap between header and table body */
-.monitor-flow-interviews-card .slds-card__header + .slds-card__body_table {
+.monitor-flow-interviews-card .slds-page-header + .slds-card__body_table {
   margin-top: 0;
   padding-top: 0;
 }
 
-/* Table Page Header Label Text Alignment */
-.slds-card__header.slds-page-header .slds-grid.slds-wrap {
-  display: flex;
-  align-items: flex-end;
-  margin-top: 0;
-  padding: 0;
+/* Ensure border is visible on the table container */
+.monitor-flow-interviews-card .slds-card__body_table {
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
+  overflow-x: auto;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 100%;
 }
 
-.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child {
+/* Style the wrapper div that contains the datatable */
+.datatable-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Center the page header icon in its container */
+.monitor-flow-interviews-card .slds-page-header .slds-media__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 12px;
+}
+
+.monitor-flow-interviews-card .slds-page-header .slds-page-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon container styling */
+.monitor-icon-button {
+  background: transparent;
+  border: none;
   padding: 0;
   display: flex;
   align-items: center;
-  text-align: left;
-  margin-left: 0;
-  padding-left: 0;
+  justify-content: center;
+  position: relative;
 }
 
-.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child p {
-  margin: 0;
-  padding: 0;
-  text-align: left;
-  display: flex;
-  align-items: center;
+.monitor-icon-button::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+  display: none;
 }
 
-/* Page Header Button Spacing - 8px between all buttons */
-/* Spacing between buttons within button groups */
-.slds-card__header.slds-page-header .slds-button-group {
-  gap: var(--slds-g-spacing-2);
-}
-
-.slds-card__header.slds-page-header .slds-button-group-item {
-  margin-right: 0;
-}
-
-.slds-card__header.slds-page-header .slds-button-group-item:not(:last-child) {
-  margin-right: var(--slds-g-spacing-2);
-}
-
-/* Spacing in the bottom row */
-.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:last-child.slds-grid {
-  gap: var(--slds-g-spacing-2);
-}
-
-/* 8px margin to the right of search input */
-.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:last-child lightning-input {
-  margin-right: var(--slds-g-spacing-2);
-}
-
-/* Page header icon - 32px */
-.slds-card__header.slds-page-header .slds-avatar {
-  min-width: var(--slds-g-sizing-8);
-  min-height: var(--slds-g-sizing-8);
-}
 
 /* Ensure button menu dropdown appears above table */
 lightning-button-menu {
@@ -135,7 +151,7 @@ lightning-button-menu .slds-dropdown {
 .monitor-title-wrapper {
   display: flex;
   align-items: center;
-  gap: var(--slds-g-spacing-3);
+  gap: 6px;
 }
 
 /* Hover effect for All Flow Interviews title and icon */
@@ -147,12 +163,14 @@ lightning-button-menu .slds-dropdown {
   gap: var(--slds-g-spacing-1);
 }
 
-.monitor-title-container:hover .monitor-list-view-trigger {
-  color: var(--slds-g-color-on-surface-3);
+.monitor-title-container-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.monitor-title-container:hover .monitor-list-view-icon {
-  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3);
+.monitor-title-container:hover .monitor-list-view-trigger {
+  color: var(--slds-g-color-on-surface-3);
 }
 
 /* Style the list view menu trigger button to match slds-page-header__title */
@@ -160,32 +178,52 @@ lightning-button-menu .slds-dropdown {
   background: transparent;
   border: none;
   padding: 0;
-  padding-right: var(--slds-g-spacing-3);
   display: inline-flex;
   align-items: center;
-  gap: var(--slds-g-spacing-1);
   cursor: pointer;
-  font-size: var(--slds-g-font-size-8, 1.75rem);
-  font-weight: var(--slds-g-font-weight-regular);
-  color: var(--slds-g-color-on-surface-3);
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  position: relative;
 }
 
 .monitor-list-view-trigger:hover {
   color: var(--slds-g-color-on-surface-3);
 }
 
+
 .monitor-list-view-text {
-  font-size: var(--slds-g-font-size-8, 1.75rem);
-  font-weight: var(--slds-g-font-weight-regular);
+  font-size: inherit;
+  font-weight: inherit;
   color: inherit;
 }
 
-.monitor-list-view-icon {
-  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3);
+/* Style the down arrow button icon */
+.monitor-list-view-icon-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.monitor-list-view-trigger:hover .monitor-list-view-icon {
-  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3);
+.monitor-list-view-down-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-down-icon lightning-primitive-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-down-icon lightning-primitive-icon svg {
+  fill: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
 }
 
 /* Pin button - white round button, same size as refresh button */
@@ -193,87 +231,46 @@ lightning-button-menu .slds-dropdown {
   --slds-c-button-radius-border: var(--slds-g-radius-border-circle);
   --slds-c-button-color-background: var(--slds-g-color-surface-1);
   --slds-c-button-color-border: var(--slds-g-color-border-1);
+  margin-left: 12px;
 }
 
-/* Dropdown positioning - directly below the popover input */
-.monitor-list-view-dropdown {
+
+.monitor-title-container::after {
+  content: '';
   position: absolute;
-  top: calc(100% + var(--slds-g-spacing-2) + var(--slds-g-sizing-8) + var(--slds-g-spacing-3) + var(--slds-g-spacing-2) - 2px);
-  left: var(--slds-g-spacing-2);
-  z-index: 7001;
-  width: 368px !important;
-  min-width: 368px !important;
-  max-width: 368px !important;
-  border-top: none;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  margin-top: 0;
-}
-
-/* Dropdown header styling */
-.monitor-list-view-dropdown .slds-dropdown__header {
-  padding: var(--slds-g-spacing-2) var(--slds-g-spacing-3);
-  font-size: 13px;
-  font-weight: var(--slds-g-font-weight-bold);
-}
-
-.monitor-list-view-dropdown .slds-dropdown__header .slds-text-heading_small {
-  font-size: 13px !important;
-  font-weight: var(--slds-g-font-weight-bold) !important;
-}
-
-/* Dropdown item styling */
-.monitor-list-view-dropdown .slds-dropdown__item a {
-  display: flex;
-  align-items: center;
-  padding: var(--slds-g-spacing-2) var(--slds-g-spacing-3);
-  text-decoration: none;
-  color: var(--slds-g-color-on-surface-1);
-}
-
-/* Indent text in menu items to leave room for checkmark icon */
-.monitor-list-view-dropdown .slds-dropdown__item .slds-truncate {
-  padding-left: var(--slds-g-spacing-6);
-}
-
-/* Items with a checkmark icon - position icon absolutely and align text with other items */
-.monitor-list-view-dropdown .slds-dropdown__item .checked-item {
-  position: relative;
-}
-
-.monitor-list-view-dropdown .slds-dropdown__item .checked-item lightning-icon {
-  position: absolute;
-  left: var(--slds-g-spacing-3);
-  top: 50%;
-  transform: translateY(-50%);
-  margin-right: 0;
-}
-
-.monitor-list-view-dropdown .slds-dropdown__item .checked-item .slds-truncate {
-  padding-left: var(--slds-g-spacing-6);
-}
-
-.monitor-list-view-dropdown .slds-dropdown__item a:hover {
-  background-color: var(--slds-g-color-surface-container-2);
-}
-
-/* SLDS Popover positioning */
-.monitor-list-view-popover {
-  position: absolute;
-  top: 100%;
+  bottom: -2px;
   left: 0;
-  margin-top: var(--slds-g-spacing-2);
-  z-index: 7000;
+  right: 0;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+}
+
+.monitor-title-container:hover::after {
+  background-color: currentColor;
+}
+
+.monitor-icon-button:hover::after {
+  display: none;
+}
+
+/* Popover styling */
+.monitor-list-view-popup {
   width: 386px;
   box-shadow: var(--slds-g-shadow-2);
+  background-color: var(--slds-g-color-surface-1, #ffffff);
+  border: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2);
+  margin-top: 8px;
 }
 
-.monitor-list-view-popover .slds-popover__body {
-  padding: var(--slds-g-spacing-3);
-  padding-bottom: var(--slds-g-spacing-2);
+.monitor-list-view-popup .slds-popover__body {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-/* Search input wrapper */
 .monitor-list-view-search-wrapper {
   position: relative;
   display: flex;
@@ -292,7 +289,8 @@ lightning-button-menu .slds-dropdown {
 
 .monitor-list-view-search-icon {
   position: absolute;
-  right: var(--slds-g-spacing-3);
+  right: 12px;
+  left: auto;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
@@ -300,28 +298,36 @@ lightning-button-menu .slds-dropdown {
   --slds-c-icon-color-foreground-default: var(--slds-g-color-neutral-3);
 }
 
-.monitor-title-container::after {
-  content: '';
+/* Menu styling - separate SLDS dropdown */
+.monitor-list-view-menu {
   position: absolute;
-  bottom: calc(-1 * var(--slds-g-spacing-1));
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: transparent;
-  transition: background-color 0.2s;
+  z-index: 10000;
+  width: 360px;
+  min-width: 360px;
+  max-width: 360px;
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+  border-top-left-radius: var(--slds-g-radius-border-2) !important;
+  border-top-right-radius: var(--slds-g-radius-border-2) !important;
+  visibility: hidden;
 }
 
-.monitor-title-container:hover::after {
-  background-color: var(--slds-g-color-border-2);
+/* Indent all menu item text */
+.monitor-list-view-menu .slds-dropdown__item .slds-truncate {
+  padding-left: 24px;
 }
 
-/* Icon container with dark blue background */
-.monitor-icon-avatar {
-  background-color: var(--slds-c-icon-color-background, rgb(3, 45, 96));
+/* Checkmark icon positioning */
+.monitor-list-view-menu .slds-dropdown__item .checked-item {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-/* Unset internal icon background color variables */
-.monitor-icon-avatar lightning-icon {
-  --slds-c-icon-color-background: unset;
-  --sds-c-icon-color-background: unset;
+.monitor-list-view-menu .slds-dropdown__item .checked-item lightning-icon {
+  position: absolute;
+  left: var(--slds-g-spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 0;
+  z-index: 1; /* Ensure checkmark is above text */
 }

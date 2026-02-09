@@ -10162,7 +10162,7 @@ img{
   background:var(--slds-s-pageheader-color-background, var(--slds-g-color-surface-container-2));
   background-clip:padding-box;
   box-shadow:var(--slds-s-pageheader-shadow, var(--slds-g-shadow-1));
-  border:var(--slds-s-pageheader-sizing-border, var(--slds-g-sizing-border-1)) solid var(--slds-s-pageheader-color-border, var(--slds-g-color-border-1));
+  border:var(--slds-s-pageheader-sizing-border, var(--slds-g-sizing-border-1)) solid var(--slds-s-pageheader-color-border, var(--slds-g-color-border-1)) !important;
 }
 .slds-page-header .slds-media{
     align-items:center;
@@ -20145,6 +20145,9 @@ input[readonly][role='combobox']{
   overflow:hidden;
   border:var(--slds-g-sizing-border-1) solid var(--_slds-c-datatable-color-border);
   border-radius:var(--_slds-c-datatable-radius-border);
+}
+.datatable-wrapper {
+  border-radius: 8px;
 }
 .slds-table_header-fixed_container::before,.slds-table--header-fixed_container::before{
     border-block-end:var(--slds-g-sizing-border-1) solid var(--slds-g-color-border-1);

@@ -82,8 +82,6 @@ export default class Monitor extends LightningElement {
   sortedBy = 'name';
   sortedDirection = 'asc';
 
-  @track chartSelected = false;
-  @track filterSelected = false;
   @track isListViewMenuOpen = false;
 
   @track flowInterviews = [
@@ -195,20 +193,135 @@ export default class Monitor extends LightningElement {
     console.log('Edit list clicked');
   }
 
-  handleChartClick() {
-    this.chartSelected = !this.chartSelected;
-    console.log('Chart view clicked', this.chartSelected);
-  }
-
   handleFilterClick() {
-    this.filterSelected = !this.filterSelected;
-    console.log('Filter clicked', this.filterSelected);
+    console.log('Filter clicked');
+    // TODO: Implement filter functionality
   }
 
   // List view menu handlers
   handleListViewMenuToggle(event) {
     event.stopPropagation();
-    this.isListViewMenuOpen = !this.isListViewMenuOpen;
+    if (!this.isListViewMenuOpen) {
+      this.isListViewMenuOpen = true;
+      setTimeout(() => {
+        this.showPopup();
+      }, 0);
+    } else {
+      this.closePopup();
+    }
+  }
+  
+  showPopup() {
+    console.log('showPopup called');
+    const popup = this.template.querySelector('lightning-popup');
+    const trigger = this.template.querySelector('.monitor-list-view-trigger');
+    const menu = this.template.querySelector('.monitor-list-view-menu');
+    
+    console.log('Elements queried:', {
+      popup: !!popup,
+      trigger: !!trigger,
+      menu: !!menu
+    });
+    
+    if (popup && trigger) {
+      // Position popup so left edge aligns with the "R" in "Recently Viewed"
+      popup.show(trigger, {
+        reference: { horizontal: 'left', vertical: 'bottom' },
+        popup: { horizontal: 'left', vertical: 'top' },
+      });
+      
+      // Position menu below the popover after it's rendered
+      if (menu) {
+        console.log('Menu element found:', menu);
+        setTimeout(() => {
+          const popoverElement = this.template.querySelector('.monitor-list-view-popup');
+          const container = this.template.querySelector('.monitor-title-container');
+          const triggerElement = this.template.querySelector('.monitor-list-view-trigger');
+          
+          console.log('Elements found:', {
+            popoverElement: !!popoverElement,
+            container: !!container,
+            triggerElement: !!triggerElement,
+            menu: !!menu
+          });
+          
+          if (popoverElement && container && triggerElement && menu) {
+            const popoverRect = popoverElement.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            const triggerRect = triggerElement.getBoundingClientRect();
+            
+            // Find the input element to align menu bottom with input bottom
+            const inputWrapper = this.template.querySelector('.monitor-list-view-search-wrapper');
+            let menuTop;
+            
+            if (inputWrapper) {
+              const inputRect = inputWrapper.getBoundingClientRect();
+              // Position menu so its top aligns with input bottom
+              menuTop = inputRect.bottom - containerRect.top;
+            } else {
+              // Fallback: position below popover
+              menuTop = popoverRect.bottom - containerRect.top;
+            }
+            
+            const menuLeft = triggerRect.left - containerRect.left;
+            
+            // Position menu - move up 2px
+            const finalMenuTop = menuTop - 2;
+            
+            // Position menu before making it visible
+            menu.style.position = 'absolute';
+            menu.style.top = `${finalMenuTop}px`;
+            menu.style.left = `${menuLeft + 12}px`;
+            menu.style.width = '360px';
+            menu.style.display = 'block';
+            
+            // Show menu only after positioning is complete
+            requestAnimationFrame(() => {
+              menu.style.visibility = 'visible';
+            });
+            
+            console.log('Menu positioned:', {
+              originalMenuTop: menuTop,
+              finalMenuTop,
+              menuLeft,
+              popoverBottom: popoverRect.bottom,
+              containerTop: containerRect.top,
+              inputWrapperFound: !!inputWrapper
+            });
+          }
+        }, 150);
+      }
+    }
+  }
+  
+  closePopup() {
+    const popup = this.template.querySelector('lightning-popup');
+    const menu = this.template.querySelector('.monitor-list-view-menu');
+    
+    if (popup) {
+      popup.close();
+    }
+    
+    // Hide menu when popup closes
+    if (menu) {
+      menu.style.visibility = 'hidden';
+    }
+  }
+  
+  handlePopupClose() {
+    this.isListViewMenuOpen = false;
+    const menu = this.template.querySelector('.monitor-list-view-menu');
+    if (menu) {
+      menu.style.visibility = 'hidden';
+    }
+  }
+  
+  handlePopupClickOut() {
+    this.isListViewMenuOpen = false;
+    const menu = this.template.querySelector('.monitor-list-view-menu');
+    if (menu) {
+      menu.style.visibility = 'hidden';
+    }
   }
 
   handleListViewSelect(event) {
@@ -216,14 +329,68 @@ export default class Monitor extends LightningElement {
     event.stopPropagation();
     const viewId = event.currentTarget.dataset.viewId;
     console.log('Selected list view:', viewId);
+    // TODO: Implement list view selection
   }
 
-  handlePopoverClick(event) {
-    event.stopPropagation();
+  connectedCallback() {
+      // Close menu when clicking outside
+      this.handleClickOutside = (event) => {
+        const trigger = this.template.querySelector('.monitor-title-container');
+        const isOutsideTrigger = trigger && !trigger.contains(event.target);
+        
+        if (this.isListViewMenuOpen && isOutsideTrigger) {
+          // Check if click is also outside the popup and menu
+          const popup = this.template.querySelector('lightning-popup');
+          const menu = this.template.querySelector('.monitor-list-view-menu');
+          const isOutsidePopover = !popup || !popup.contains(event.target);
+          const isOutsideMenu = !menu || !menu.contains(event.target);
+          
+          if (isOutsidePopover && isOutsideMenu) {
+            this.isListViewMenuOpen = false;
+            this.closePopup();
+            // Hide menu
+            if (menu) {
+              menu.style.visibility = 'hidden';
+            }
+          }
+        }
+      };
+    document.addEventListener('click', this.handleClickOutside);
+  }
+  
+  renderedCallback() {
+    // Set icon color for the down arrow button after rendering
+    this.setIconColor();
+  }
+  
+  setIconColor() {
+    const icon = this.template.querySelector('.monitor-list-view-down-icon');
+    if (icon) {
+      // Set CSS custom property on the icon component
+      icon.style.setProperty('--slds-c-icon-color-foreground-default', 'var(--slds-g-color-on-surface-3)');
+      icon.style.setProperty('--slds-c-icon-color-foreground', 'var(--slds-g-color-on-surface-3)');
+      icon.style.setProperty('color', 'var(--slds-g-color-on-surface-3)');
+      
+      // Try to access Shadow DOM and set color directly
+      setTimeout(() => {
+        const primitiveIcon = icon.shadowRoot?.querySelector('lightning-primitive-icon');
+        if (primitiveIcon) {
+          primitiveIcon.style.setProperty('--slds-c-icon-color-foreground-default', 'var(--slds-g-color-on-surface-3)');
+          primitiveIcon.style.setProperty('--slds-c-icon-color-foreground', 'var(--slds-g-color-on-surface-3)');
+          
+          const svg = primitiveIcon.shadowRoot?.querySelector('svg');
+          if (svg) {
+            svg.style.setProperty('fill', 'var(--slds-g-color-on-surface-3)');
+          }
+        }
+      }, 0);
+    }
   }
 
-  handleMenuClick(event) {
-    event.stopPropagation();
+  disconnectedCallback() {
+    if (this.handleClickOutside) {
+      document.removeEventListener('click', this.handleClickOutside);
+    }
   }
 
   // Datatable sort handler

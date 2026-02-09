@@ -131,10 +131,27 @@
   margin-top: 0;
   margin-bottom: 0;
   padding: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 100%;
 }
 
-/* Avatar/Icon sizing */
-.slds-card__header.slds-page-header .slds-avatar {
+.all-connections-card .slds-table_header-fixed_container, 
+.all-connections-card .slds-table--header-fixed_container,
+.all-connections-card lightning-datatable .slds-table_header-fixed_container,
+.all-connections-card lightning-datatable .slds-table--header-fixed_container {
+  border-top: 1px solid #c9c9c9 !important;
+}
+
+/* Alternative: Style the wrapper div that contains the datatable */
+.all-connections-card .datatable-wrapper {
+  border-top: 1px solid #c9c9c9 !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  box-sizing: border-box;
 }
 
 /* Override slds-icon_small to use x-small sizing */
@@ -266,12 +283,17 @@ lightning-datatable {
   padding-bottom: 0 !important;
   padding-inline-start: var(--slds-g-spacing-2) !important;
   padding-inline-end: var(--slds-g-spacing-2) !important;
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Connection count display */
 .connection-count {
   color: var(--slds-g-color-text-default, #181818);
-  padding-left: var(--slds-g-spacing-2);
+  padding-left: 16px;
   padding-right: var(--slds-g-spacing-2);
 }
 
@@ -279,7 +301,10 @@ lightning-datatable {
 /* Add 4px gap below the table */
 .all-connections-card lightning-datatable {
   margin-bottom: 4px;
+  width: 100%;
+  max-width: 100%;
 }
+
 
 /* Align modal footer button to the left */
 lightning-dialog [slot="footer"] {
@@ -306,5 +331,42 @@ lightning-dialog [slot="footer"] {
 .slds-visual-picker .slds-media__body h2,
 .slds-visual-picker .slds-media__body p {
   text-align: left;
+}
+
+/* Make visual pickers in modal have equal height */
+lightning-dialog .slds-grid.slds-wrap {
+  align-items: stretch;
+}
+
+lightning-dialog .slds-grid .slds-col {
+  display: flex;
+  flex-direction: column;
+}
+
+lightning-dialog .slds-form-element {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+}
+
+lightning-dialog .slds-form-element__control {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+}
+
+lightning-dialog .slds-visual-picker {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+lightning-dialog .slds-visual-picker .slds-box {
+  flex: 1;
+  display: flex;
+  height: 100%;
 }
 
