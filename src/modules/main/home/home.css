@@ -1,11 +1,34 @@
 .slds-card__body {
   overflow: hidden;
+  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
 }
 
 /* Recently Modified card: white background */
 .recently-modified-card {
-  background-color: var(--slds-g-color-surface-1, #ffffff);
   box-shadow: none;
+  /* Hide the automatically generated card header */
+  --slds-c-card-header-spacing-block-start: 0 !important;
+  --slds-c-card-header-spacing-block-end: 0 !important;
+  --slds-c-card-header-spacing-inline-start: 0 !important;
+  --slds-c-card-header-spacing-inline-end: 0 !important;
+  /* Set card body padding to 0 */
+  --slds-c-card-body-spacing-block-start: 0 !important;
+  --slds-c-card-body-spacing-block-end: 0 !important;
+  --slds-c-card-body-spacing-block: 0 !important;
+  --slds-c-card-body-spacing-inline-start: 0 !important;
+  --slds-c-card-body-spacing-inline-end: 0 !important;
+  --slds-c-card-body-spacing-inline: 0 !important;
+}
+
+/* Hide the card header wrapper */
+.recently-modified-card ::slotted([slot="header"]),
+.recently-modified-card .slds-card__header {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
 }
 
 /* Full-width, full-height table page */
