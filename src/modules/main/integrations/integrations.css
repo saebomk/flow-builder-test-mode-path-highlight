@@ -1,9 +1,120 @@
 /* Integrations Page Styles */
+.slds-card__body {
+  overflow: hidden;
+  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
+}
+
+
+/* All Connections card: white background */
+.all-connections-card {
+  box-shadow: none;
+  /* Hide the automatically generated card header */
+  --slds-c-card-header-spacing-block-start: 0 !important;
+  --slds-c-card-header-spacing-block-end: 0 !important;
+  --slds-c-card-header-spacing-inline-start: 0 !important;
+  --slds-c-card-header-spacing-inline-end: 0 !important;
+  /* Set card body padding to 0 */
+  --slds-c-card-body-spacing-block-start: 0 !important;
+  --slds-c-card-body-spacing-block-end: 0 !important;
+  --slds-c-card-body-spacing-block: 0 !important;
+  --slds-c-card-body-spacing-inline-start: 0 !important;
+  --slds-c-card-body-spacing-inline-end: 0 !important;
+  --slds-c-card-body-spacing-inline: 0 !important;
+}
+
+/* Hide the card header wrapper */
+.all-connections-card ::slotted([slot="header"]),
+.all-connections-card .slds-card__header {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Full-width, full-height table page */
 .table-page-full {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin-top: var(--slds-g-spacing-3);
+}
+
+.table-page-full .slds-card_full-height {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.table-page-full .slds-card__body_table {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Remove gap between header and table body */
+.all-connections-card .slds-page-header + .slds-card__body_table {
+  margin-top: 0;
+  margin-bottom: 0;
+  background-color: transparent;
+}
+
+/* Search input spacing */
+.flows-search-input {
+  margin-right: var(--slds-g-spacing-2);
+}
+
+/* Center the page header icon in its container */
+.all-connections-card .slds-page-header .slds-media__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 12px;
+}
+
+.all-connections-card .slds-page-header .slds-page-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon container styling */
+.flows-icon-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.flows-icon-button::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+  display: none;
+}
+
+.flows-icon-button:hover::after {
+  display: none;
 }
 
 .integrations-icon-avatar {
@@ -25,8 +136,8 @@
 }
 
 .connector-card {
-  background: var(--slds-g-color-neutral-base-100, #ffffff);
-  border: 1px solid var(--slds-g-color-border-base-4, #e5e5e5);
+  background: var(--slds-g-color-surface-container-1);
+  border: var(--slds-g-sizing-border-1) solid var(--slds-g-color-border-1);
   border-radius: var(--slds-g-radius-border-2, 0.25rem);
   padding: var(--slds-g-spacing-4, 1rem);
   text-align: center;
@@ -70,7 +181,7 @@
 .connector-name {
   font-size: var(--slds-g-font-size-3, 0.875rem);
   font-weight: var(--slds-g-font-weight-regular, 400);
-  color: var(--slds-g-color-text-default, #181818);
+  color: var(--slds-g-color-on-surface-3);
   text-align: center;
 }
 
@@ -127,14 +238,13 @@
   align-items: center;
 }
 
-.slds-card__body_table {
-  margin-top: 0;
-  margin-bottom: 0;
-  padding: 0;
-  overflow-x: auto;
-  overflow-y: auto;
+.datatable-wrapper {
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  box-sizing: border-box;
 }
 
 .all-connections-card .slds-table_header-fixed_container, 
@@ -146,7 +256,7 @@
 
 /* Alternative: Style the wrapper div that contains the datatable */
 .all-connections-card .datatable-wrapper {
-  border-top: 1px solid #c9c9c9 !important;
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -265,44 +375,11 @@ lightning-datatable {
 }
 
 
-/* Set left and right padding to 8px for All Connections card body */
-.all-connections-card {
-  --slds-c-card-body-spacing-inline-start: var(--slds-g-spacing-2);
-  --slds-c-card-body-spacing-inline-end: var(--slds-g-spacing-2);
-  --slds-c-card-body-spacing-inline: var(--slds-g-spacing-2);
-}
-
-
-.all-connections-card .slds-card__body {
-  --slds-c-card-body-spacing-inline-start: var(--slds-g-spacing-2);
-  --slds-c-card-body-spacing-inline-end: var(--slds-g-spacing-2);
-  --slds-c-card-body-spacing-inline: var(--slds-g-spacing-2);
-  padding-left: var(--slds-g-spacing-2) !important;
-  padding-right: var(--slds-g-spacing-2) !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  padding-inline-start: var(--slds-g-spacing-2) !important;
-  padding-inline-end: var(--slds-g-spacing-2) !important;
-  overflow-x: auto;
-  overflow-y: visible;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-/* Connection count display */
-.connection-count {
-  color: var(--slds-g-color-text-default, #181818);
-  padding-left: 16px;
-  padding-right: var(--slds-g-spacing-2);
-}
-
-
-/* Add 4px gap below the table */
+/* Constrain datatable on integrations tab */
 .all-connections-card lightning-datatable {
-  margin-bottom: 4px;
   width: 100%;
   max-width: 100%;
+  overflow: visible !important;
 }
 
 

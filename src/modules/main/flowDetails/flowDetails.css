@@ -2,6 +2,7 @@
 .flow-detail-view {
   padding: 0;
   margin: 0;
+  gap: var(--slds-g-spacing-3);
 }
 
 .flow-detail-header {
@@ -20,11 +21,11 @@
   --slds-c-tabs-item-color-border-active: var(--slds-g-color-accent-2);
 }
 
-/* Card padding */
+/* Card padding using styling hooks */
 .slds-card.slds-card_boundary {
-  padding-top: var(--slds-g-spacing-3);
-  padding-left: var(--slds-g-spacing-4);
-  padding-right: var(--slds-g-spacing-4);
+  --slds-c-card-spacing-block-start: var(--slds-g-spacing-3);
+  --slds-c-card-spacing-inline-start: var(--slds-g-spacing-4);
+  --slds-c-card-spacing-inline-end: var(--slds-g-spacing-4);
 }
 
 /* Add 2px spacing between detail block labels and values */

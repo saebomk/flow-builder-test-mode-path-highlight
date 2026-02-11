@@ -46,7 +46,7 @@ export default class Integrations extends LightningElement {
   recentlyModifiedColumns = RECENTLY_MODIFIED_COLUMNS;
 
   // Sorting
-  recentlyModifiedSortedBy = 'lastModified';
+  recentlyModifiedSortedBy = 'createdDate';
   recentlyModifiedSortedDirection = 'desc';
 
   @track chartSelected = false;
@@ -193,6 +193,23 @@ export default class Integrations extends LightningElement {
     this.recentlyModifiedFlows = cloneData;
     this.recentlyModifiedSortedBy = sortedBy;
     this.recentlyModifiedSortedDirection = sortDirection;
+  }
+
+  handleRecentlyModifiedRowAction(event) {
+    const action = event.detail.action;
+    const row = event.detail.row;
+    console.log('Row action:', action.name, 'on row:', row);
+    
+    switch (action.name) {
+      case 'view_connection':
+        console.log('View connection:', row.label);
+        break;
+      case 'view_creator':
+        console.log('View creator:', row.createdBy);
+        break;
+      default:
+        console.log('Unknown action:', action.name);
+    }
   }
 
 
