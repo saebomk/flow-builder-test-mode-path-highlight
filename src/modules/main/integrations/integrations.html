@@ -1,76 +1,120 @@
 <template>
-  <div class="table-page-full">
-    <lightning-card title="Get Started with Connectors">
-      <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
-        <div class="slds-grid slds-wrap connectors-grid">
-          <template for:each={visibleConnectors} for:item="connector">
-            <div key={connector.id} class="slds-col connector-card-wrapper">
-              <div class="connector-card" class:view-all-card={connector.isViewAll} onclick={handleNewClick}>
-                <template if:true={connector.isNetSuite}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+  <!-- Get Started with Connectors Card -->
+  <lightning-card title="Get Started with Connectors" class="get-started-card">
+    <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+      <div class="slds-grid slds-wrap connectors-grid">
+        <template for:each={visibleConnectors} for:item="connector">
+          <div key={connector.id} class="slds-col connector-card-wrapper">
+            <div class="connector-card" class:view-all-card={connector.isViewAll} onclick={handleNewClick}>
+              <template if:true={connector.isNetSuite}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isJira}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isSalesforce}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isGoogleSheets}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isQuickBooks}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isAbstractCompanyEnrichment}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isAbstractEmailValidator}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isMailchimp}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isStripe}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <template if:true={connector.isSAP}>
+                <div class="connector-logo">
+                  <img src={connector.imagePath} alt={connector.name} class="connector-image" />
+                </div>
+              </template>
+              <div class="connector-name">{connector.name}</div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </lightning-card>
+  
+  <!-- All Connections with Page Header and Table -->
+  <div class="table-page-full slds-m-bottom_medium">
+    <lightning-card class="slds-card_full-height all-connections-card">
+      <div class="slds-page-header">
+        <div class="slds-page-header__row">
+          <div class="slds-page-header__col-title">
+            <div class="slds-media">
+              <div class="slds-media__figure">
+                <div class="flows-icon-button">
+                  <lightning-icon icon-name="standard:connected_apps" alternative-text="Connections" class="slds-page-header__icon"></lightning-icon>
+                </div>
+              </div>
+              <div class="slds-media__body">
+                <nav class="slds-breadcrumb slds-list_horizontal" role="navigation">
+                  <ol class="slds-list_horizontal">
+                    <li class="slds-breadcrumb__item">
+                      <span>Integrations</span>
+                    </li>
+                  </ol>
+                </nav>
+                <div class="slds-page-header__name">
+                  <div class="slds-page-header__name-title">
+                    <div class="flows-title-wrapper">
+                      <div class="flows-title-container">
+                        <span class="slds-page-header__title slds-truncate">All Connections</span>
+                      </div>
+                    </div>
                   </div>
-                </template>
-                <template if:true={connector.isJira}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isSalesforce}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isGoogleSheets}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isQuickBooks}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isAbstractCompanyEnrichment}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isAbstractEmailValidator}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isMailchimp}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isStripe}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <template if:true={connector.isSAP}>
-                  <div class="connector-logo">
-                    <img src={connector.imagePath} alt={connector.name} class="connector-image" />
-                  </div>
-                </template>
-                <div class="connector-name">{connector.name}</div>
+                </div>
               </div>
             </div>
-          </template>
+          </div>
+          <div class="slds-page-header__col-actions">
+            <div class="slds-page-header__controls">
+              <div class="slds-page-header__control">
+                <lightning-button label="New Connection" variant="brand" onclick={handleNewClick}></lightning-button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slds-page-header__row">
+          <div class="slds-page-header__col-meta">
+            <p class="slds-text-body_small">
+              <span aria-live="polite" role="status">{recentlyModifiedItemCount} items • Sorted by Created Date • Filtered by All connections • Updated 37 minutes ago</span>
+            </p>
+          </div>
         </div>
       </div>
-    </lightning-card>
-    <lightning-card class="all-connections-card" title="All Connections" icon-name="standard:connected_apps">
-      <lightning-button label="New Connection" variant="brand" slot="actions" onclick={handleNewClick}></lightning-button>
-      <div class="slds-card__body">
-        <template lwc:if={showRecentlyModifiedTable}>
-          <div class="slds-text-body_small slds-m-bottom_small connection-count">
-            {recentlyModifiedItemCount} {recentlyModifiedCountLabel}
-          </div>
-          <div class="datatable-wrapper">
+      <div class="slds-card__body slds-card__body_table">
+        <div class="datatable-wrapper">
+          <template lwc:if={showRecentlyModifiedTable}>
             <lightning-datatable
               key-field="id"
               data={recentlyModifiedFlows}
@@ -80,11 +124,12 @@
               sorted-by={recentlyModifiedSortedBy}
               sorted-direction={recentlyModifiedSortedDirection}
               default-sort-direction="desc"
-              onsort={handleRecentlyModifiedSort}>
+              onsort={handleRecentlyModifiedSort}
+              onrowaction={handleRecentlyModifiedRowAction}>
               <main-status-badge-type-provider slot="customdatatypes"></main-status-badge-type-provider>
             </lightning-datatable>
-          </div>
-        </template>
+          </template>
+        </div>
       </div>
     </lightning-card>
   </div>

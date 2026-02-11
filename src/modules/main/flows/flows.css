@@ -24,7 +24,7 @@
 
 /* Alternative: Style the wrapper div that contains the datatable */
 .datatable-wrapper {
-  border-top: 1px solid #c9c9c9 !important;
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
@@ -156,6 +156,7 @@ lightning-button-menu .slds-dropdown {
   display: inline-flex;
   align-items: center;
   gap: var(--slds-g-spacing-1);
+  width: 226px;
 }
 
 .flows-title-container-inner {
