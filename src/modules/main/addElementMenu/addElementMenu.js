@@ -9,6 +9,7 @@ export default class AddElementMenu extends LightningElement {
     { id: 'group', label: 'Group', value: 'group', icon: 'utility:all', iconClass: 'menu-item-icon', section: 'group', showInfo: true },
     
     // Interaction section
+    { id: 'screen', label: 'Screen', value: 'screen', icon: 'standard:screen', iconClass: 'menu-item-icon icon-blue', section: 'interaction' },
     { id: 'action', label: 'Action', value: 'action', icon: 'standard:actions_and_buttons', iconClass: 'menu-item-icon icon-blue', section: 'interaction' },
     { id: 'subflow', label: 'Subflow', value: 'subflow', icon: 'standard:flow', iconClass: 'menu-item-icon icon-blue', section: 'interaction' },
     { id: 'send-to-flow', label: 'Send to Flow', value: 'send-to-flow', icon: 'standard:flow', iconClass: 'menu-item-icon icon-blue', section: 'interaction' },
