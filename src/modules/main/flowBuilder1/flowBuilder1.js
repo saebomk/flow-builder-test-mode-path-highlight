@@ -29,8 +29,259 @@ export default class FlowBuilder1 extends LightningElement {
   @track showAddElementMenu = false;
   @track addElementMenuPosition = { top: 0, left: 0 };
   @track activeConnectorId = null;
-  
-  
+
+  // Element card three-dots menu (e.g. Add Fault Path, Edit, Cut, Delete)
+  @track openElementMenuId = null;
+  @track _elementMenuBackdropVisible = false;
+  @track _elementMenuBackdropClickable = false;
+  _elementMenuBackdropTimeout = null;
+  _elementMenuBackdropClickableTimeout = null;
+
+  _setOpenElementMenuId(value) {
+    this.openElementMenuId = value;
+    if (value) {
+      if (this._elementMenuBackdropTimeout) clearTimeout(this._elementMenuBackdropTimeout);
+      if (this._elementMenuBackdropClickableTimeout) clearTimeout(this._elementMenuBackdropClickableTimeout);
+      this._elementMenuBackdropVisible = false;
+      this._elementMenuBackdropClickable = false;
+      this._elementMenuBackdropTimeout = setTimeout(() => {
+        this._elementMenuBackdropTimeout = null;
+        if (this.openElementMenuId) {
+          this._elementMenuBackdropVisible = true;
+          this._elementMenuBackdropClickableTimeout = setTimeout(() => {
+            this._elementMenuBackdropClickableTimeout = null;
+            if (this.openElementMenuId) this._elementMenuBackdropClickable = true;
+          }, 250);
+        }
+      }, 100);
+    } else {
+      if (this._elementMenuBackdropTimeout) clearTimeout(this._elementMenuBackdropTimeout);
+      if (this._elementMenuBackdropClickableTimeout) clearTimeout(this._elementMenuBackdropClickableTimeout);
+      this._elementMenuBackdropTimeout = null;
+      this._elementMenuBackdropClickableTimeout = null;
+      this._elementMenuBackdropVisible = false;
+      this._elementMenuBackdropClickable = false;
+    }
+  }
+
+  connectedCallback() {
+    this._boundCloseElementMenuOnOutsideClick = this._closeElementMenuOnOutsideClick.bind(this);
+    document.addEventListener('click', this._boundCloseElementMenuOnOutsideClick, false);
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('click', this._boundCloseElementMenuOnOutsideClick, false);
+    if (this._elementMenuBackdropTimeout) clearTimeout(this._elementMenuBackdropTimeout);
+    if (this._elementMenuBackdropClickableTimeout) clearTimeout(this._elementMenuBackdropClickableTimeout);
+    this._elementMenuBackdropTimeout = null;
+    this._elementMenuBackdropClickableTimeout = null;
+  }
+
+  _closeElementMenuOnOutsideClick(event) {
+    if (event.button !== 0 || !this.openElementMenuId) return;
+    const path = event.composedPath();
+    const menuAreas = this.template.querySelectorAll('[data-element-menu-area]');
+    const isInsideElementMenu = path.some((node) => {
+      if (node.nodeType !== 1) return false;
+      const el = node.getRootNode && node.getRootNode() instanceof ShadowRoot ? node.getRootNode().host : node;
+      if (el.classList && (
+        el.classList.contains('element-menu') ||
+        el.classList.contains('element-menu-wrapper') ||
+        el.classList.contains('slds-dropdown') ||
+        el.classList.contains('slds-dropdown__list') ||
+        el.classList.contains('slds-dropdown__item')
+      )) return true;
+      if (el.dataset && el.dataset.elementMenuArea !== undefined) return true;
+      return Array.from(menuAreas).some((area) => area.contains(el));
+    });
+    if (!isInsideElementMenu) {
+      setTimeout(() => {
+        if (this.openElementMenuId) this._setOpenElementMenuId(null);
+      }, 0);
+    }
+  }
+
+  get hasElementMenuBackdropVisible() {
+    return Boolean(this.openElementMenuId && this._elementMenuBackdropVisible);
+  }
+
+  get elementMenuBackdropClass() {
+    const base = 'element-menu-backdrop';
+    return this._elementMenuBackdropClickable ? base : `${base} element-menu-backdrop_no-pointer-events`;
+  }
+
+  handleElementMenuBackdropClick() {
+    if (!this._elementMenuBackdropClickable) return;
+    this._setOpenElementMenuId(null);
+  }
+
+  handleElementMenuClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    if (!elementId) return;
+    this._setOpenElementMenuId(this.openElementMenuId === elementId ? null : elementId);
+  }
+
+  handleElementMenuFocusOut() {
+    // Keep menu open; backdrop or outside click closes
+  }
+
+  handleElementMenuAction(event) {
+    event.preventDefault();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    const action = event.currentTarget?.dataset?.action;
+    this._setOpenElementMenuId(null);
+    if (action === 'delete' && elementId) {
+      const mainNode = this.compoundNodes.find((n) => n.id === elementId);
+      if (mainNode) {
+        this.compoundNodes = this.compoundNodes.filter((n) => n.id !== elementId);
+      } else {
+        for (const node of this.compoundNodes) {
+          if (node.leftBranchCards?.some((c) => c.id === elementId)) {
+            node.leftBranchCards = node.leftBranchCards.filter((c) => c.id !== elementId);
+            this.compoundNodes = [...this.compoundNodes];
+            break;
+          }
+          if (node.rightBranchCards?.some((c) => c.id === elementId)) {
+            node.rightBranchCards = node.rightBranchCards.filter((c) => c.id !== elementId);
+            this.compoundNodes = [...this.compoundNodes];
+            break;
+          }
+        }
+      }
+    }
+    // Edit/Cut: no-op for prototype
+  }
+
+  canAddFaultPath(node) {
+    if (!node || node.hasFaultPath) return false;
+    const faultPathTypes = ['getRecords', 'recordCreate', 'recordUpdate', 'recordDelete', 'action', 'subflow'];
+    return faultPathTypes.includes(node.type);
+  }
+
+  handleAddFaultPath(event) {
+    event.preventDefault();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    if (!elementId) return;
+    const node = this.compoundNodes.find((n) => n.id === elementId);
+    if (!node || !this.canAddFaultPath(node)) return;
+    const horizontalLength = this.calculateFaultPathHorizontalLength(node);
+    node.hasFaultPath = true;
+    node.faultPath = {
+      elements: [
+        {
+          id: `fault-end-${node.id}-${Date.now()}`,
+          type: 'end',
+          label: 'End',
+          description: '',
+          iconName: 'utility:stop',
+          isEndElement: true
+        }
+      ],
+      horizontalLength
+    };
+    this._setOpenElementMenuId(null);
+    this.compoundNodes = [...this.compoundNodes];
+  }
+
+  handleRemoveFaultPath(event) {
+    event.preventDefault();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    if (!elementId) return;
+    const node = this.compoundNodes.find((n) => n.id === elementId);
+    if (!node || !node.hasFaultPath) return;
+    node.hasFaultPath = false;
+    node.faultPath = null;
+    this._setOpenElementMenuId(null);
+    this.compoundNodes = [...this.compoundNodes];
+  }
+
+  calculateFaultPathHorizontalLength(node) {
+    const defaultHorizontal = 295;
+    const minHorizontal = 80;
+    return Math.max(minHorizontal, defaultHorizontal);
+  }
+
+  getFaultPathData(node) {
+    const cardWidth = 285;
+    const R = 16;
+    const customHorizontal = node.faultPath?.horizontalLength || 295;
+    const horizontalEndX = customHorizontal;
+    const startX = 2;
+    const startY = 2;
+    const firstVerticalEnd = 18;
+    const afterFirstArcY = 34;
+    const afterSecondArcY = 50;
+    const pathEndY = 58;
+    const pathData = `M ${startX}, ${startY} L ${startX}, ${firstVerticalEnd} A ${R} ${R} 0 0 0 ${startX + R}, ${afterFirstArcY} L ${horizontalEndX}, ${afterFirstArcY} A ${R} ${R} 0 0 1 ${horizontalEndX + R}, ${afterSecondArcY} L ${horizontalEndX + R}, ${pathEndY}`;
+    const faultConnectorId = `connector-${node.id}-fault`;
+    const elements = node.faultPath.elements || [];
+    const faultCardHeight = 56;
+    const connectorGap = 52;
+    const cardBorderWidth = 1;
+    const verticalConnectorHeight = connectorGap;
+    const verticalPathData = `M 2, ${-cardBorderWidth} L 2, ${verticalConnectorHeight + cardBorderWidth}`;
+    const verticalSvgHeight = verticalConnectorHeight + (cardBorderWidth * 2);
+    const elementsStartY = pathEndY + verticalConnectorHeight;
+    const totalFaultHeight = elementsStartY + elements.length * (faultCardHeight + connectorGap);
+    const svgWidth = horizontalEndX + R + 4;
+    const svgHeight = pathEndY + 4;
+    return {
+      pathData,
+      svgWidth,
+      svgHeight,
+      svgStyle: `position: absolute; left: 0; top: 0; width: ${svgWidth}px; height: ${svgHeight}px;`,
+      containerStyle: `position: absolute; left: 0; top: 0; width: ${svgWidth}px; height: ${svgHeight}px;`,
+      strokeColor: 'var(--slds-g-color-palette-red-50)',
+      strokeWidth: '2',
+      strokeDasharray: '4 4',
+      connectorId: faultConnectorId,
+      isConnectorActive: this.activeConnectorId === faultConnectorId,
+      badgeLabel: 'Fault',
+      badgeStyle: `left: ${horizontalEndX + R}px; top: ${afterSecondArcY}px; transform: translate(-50%, -50%);`,
+      verticalConnectorStyle: `position: relative; width: 4px; display: flex; flex-direction: column; align-items: center;`,
+      verticalConnectorData: {
+        pathData: verticalPathData,
+        svgHeight: verticalSvgHeight,
+        svgWidth: 4,
+        svgStyle: `width: 4px; height: ${verticalSvgHeight}px; display: block; margin: 0 auto;`,
+        containerStyle: `height: ${verticalSvgHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
+        strokeColor: 'var(--slds-g-color-palette-red-50)',
+        strokeWidth: '2',
+        strokeDasharray: '4 4'
+      },
+      elementsWrapperStyle: `position: relative; width: 285px; display: flex; flex-direction: column; align-items: center;`,
+      elements: elements.map((el) => ({
+        ...el,
+        iconClass: el.isEndElement ? 'background-red slds-icon_container_circle slds-icon-utility-stop' : this.getIconClass(el)
+      })),
+      wrapperStyle: `position: absolute; left: ${cardWidth}px; top: 0; width: ${svgWidth}px; min-height: ${totalFaultHeight}px;`
+    };
+  }
+
+  createFaultPathElement(selectedValue) {
+    const id = `fault-${selectedValue}-${Date.now()}`;
+    const types = {
+      'screen': { type: 'screen', label: 'New Screen', description: 'Screen', iconName: 'standard:screen' },
+      'action': { type: 'action', label: 'New Action', description: 'Action', iconName: 'utility:fallback' },
+      'subflow': { type: 'subflow', label: 'Subflow', description: 'Subflow', iconName: 'standard:flow' },
+      'assignment': { type: 'assignment', label: 'New Assignment', description: 'Assignment', iconName: 'standard:assignment' },
+      'decision': { type: 'decision', label: 'New Decision', description: 'Decision', iconName: 'standard:decision' },
+      'loop': { type: 'loop', label: 'Loop', description: 'Loop', iconName: 'standard:loop' },
+      'get-records': { type: 'getRecords', label: 'Get Records', description: 'Get Records', iconName: 'standard:record_lookup' },
+      'create-records': { type: 'recordCreate', label: 'Create Records', description: 'Create Records', iconName: 'standard:record_create' },
+      'update-records': { type: 'recordUpdate', label: 'Update Records', description: 'Update Records', iconName: 'standard:record_update' },
+      'delete-records': { type: 'recordDelete', label: 'Delete Records', description: 'Delete Records', iconName: 'standard:record_delete' }
+    };
+    const def = types[selectedValue];
+    if (!def) return null;
+    return {
+      id,
+      ...def,
+      isEndElement: false
+    };
+  }
 
   get flowNameWithVersion() {
     return `${this.flowName} - V1`;
@@ -157,6 +408,11 @@ export default class FlowBuilder1 extends LightningElement {
       } else {
         this.template.host.removeAttribute('data-element-panel-open');
       }
+      if (this.openElementMenuId) {
+        this.template.host.setAttribute('data-element-menu-open', 'true');
+      } else {
+        this.template.host.removeAttribute('data-element-menu-open');
+      }
       // Start at 100% zoom - skip initial fit
       this.initialFitDone = true;
     }
@@ -229,10 +485,25 @@ export default class FlowBuilder1 extends LightningElement {
 
   handleAddElementSelect(event) {
     const selectedValue = event.detail.value;
-    console.log('Add element selected:', selectedValue);
+    const connectorId = this.activeConnectorId;
     this.showAddElementMenu = false;
     this.activeConnectorId = null;
-    
+
+    if (connectorId && connectorId.endsWith('-fault')) {
+      const nodeId = connectorId.slice(11, -5);
+      const node = this.compoundNodes.find((n) => n.id === nodeId);
+      if (node && node.faultPath && node.faultPath.elements && node.faultPath.elements.length > 0) {
+        const newEl = this.createFaultPathElement(selectedValue);
+        if (newEl) {
+          const endIndex = node.faultPath.elements.findIndex((e) => e.isEndElement);
+          const insertAt = endIndex >= 0 ? endIndex : node.faultPath.elements.length;
+          node.faultPath.elements.splice(insertAt, 0, newEl);
+          this.compoundNodes = [...this.compoundNodes];
+        }
+      }
+      return;
+    }
+
     // Handle specific element types - create a new element and open the panel
     if (selectedValue === 'send-to-flow') {
       // Create a new Send to Flow element
@@ -305,7 +576,7 @@ export default class FlowBuilder1 extends LightningElement {
   }
 
   handleElementCardClick(event) {
-    if (event.target.closest('.element-menu, .slds-dropdown-trigger, .collapse-icon-wrapper, .description-container, [aria-haspopup="menu"]')) {
+    if (event.target.closest('.element-menu, .element-menu-wrapper, .slds-dropdown, .slds-dropdown__list, .slds-dropdown__item, .slds-dropdown-trigger, .collapse-icon-wrapper, .description-container, [aria-haspopup="menu"]')) {
       return;
     }
     const nodeId = event.currentTarget?.dataset?.elementId;
@@ -658,7 +929,11 @@ export default class FlowBuilder1 extends LightningElement {
       connectorId,
       isConnectorActive: this.activeConnectorId === connectorId,
       incomingConnectionsLabel: incomingCount > 0 ? `+${incomingCount} connections` : '',
-      tabIndex: card.isEndElement ? '-1' : '0'
+      tabIndex: card.isEndElement ? '-1' : '0',
+      isElementMenuOpen: this.openElementMenuId === card.id,
+      elementMenuOpenClass: this.openElementMenuId === card.id ? 'slds-is-open' : '',
+      canAddFaultPath: this.canAddFaultPath(card),
+      hasFaultPath: !!card.hasFaultPath
     };
   }
 
@@ -707,8 +982,20 @@ export default class FlowBuilder1 extends LightningElement {
     };
     return nodes.map((node, nodeIndex) => {
       const connectorId = `connector-${node.id}`;
+      const branchCardMenuOpen = (node.leftBranchCards || node.rightBranchCards || []).some((c) => c.id === this.openElementMenuId);
+      const compoundNodeClass = [
+        'alc-compound-node',
+        node.hasFaultPath ? 'has-fault-path' : '',
+        this.activeConnectorId && (this.activeConnectorId === connectorId || this.activeConnectorId.startsWith(`connector-${node.id}-`)) ? 'add-element-menu-open' : '',
+        this.openElementMenuId === node.id || branchCardMenuOpen ? 'element-menu-open' : ''
+      ].filter(Boolean).join(' ');
       const base = {
         ...node,
+        compoundNodeClass,
+        elementMenuOpenClass: this.openElementMenuId === node.id ? 'slds-is-open' : '',
+        isElementMenuOpen: this.openElementMenuId === node.id,
+        canAddFaultPath: this.canAddFaultPath(node),
+        hasFaultPath: !!node.hasFaultPath,
         connectorId,
         isConnectorActive: this.activeConnectorId === connectorId,
         showTotalRunsRow: node.showMetrics && this.isFlowActivated,
@@ -767,6 +1054,9 @@ export default class FlowBuilder1 extends LightningElement {
         base.leftBranchFlowStyle = leftMenuOpen ? 'top: 710px; z-index: 1;' : '';
         base.rightBranchFlowStyle = rightMenuOpen ? 'top: 710px; z-index: 1;' : '';
       }
+      if (node.hasFaultPath && node.faultPath && node.faultPath.elements && node.faultPath.elements.length > 0) {
+        base.faultPathData = this.getFaultPathData(node);
+      }
       return base;
     });
   }
@@ -797,11 +1087,17 @@ export default class FlowBuilder1 extends LightningElement {
     const typeClasses = {
       'start': 'background-green slds-icon_container_circle slds-icon-utility-right',
       'getRecords': 'background-pink slds-icon-standard-record-lookup',
+      'recordCreate': 'background-pink slds-icon-standard-record-create',
+      'recordUpdate': 'background-pink slds-icon-standard-record-update',
+      'recordDelete': 'background-pink slds-icon-standard-record-delete',
       'decision': 'background-orange slds-icon-standard-decision',
       'assignment': 'background-orange slds-icon-standard-assignment',
+      'loop': 'background-orange slds-icon-standard-loop',
+      'screen': 'background-blue slds-icon-standard-screen',
+      'action': 'background-blue slds-icon-utility-fallback',
+      'subflow': 'background-blue slds-icon-standard-flow',
       'end': 'background-red slds-icon_container_circle slds-icon-utility-stop'
     };
-    
     const typeClass = typeClasses[node.type] || '';
     return `${baseClasses} ${typeClass}`;
   }

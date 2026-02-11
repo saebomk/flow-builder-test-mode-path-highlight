@@ -246,16 +246,7 @@ main {
     pointer-events: auto;
 }
 
-/* Shift canvas content when right panel is open */
-:host([data-element-panel-open="true"]) .slds-flow-canvas__content {
-    padding-right: calc(25rem + 48px);
-    transition: padding-right 0.3s ease-in-out;
-}
-
-:host([data-element-panel-open="true"]) .canvas-scroll-inner {
-    transition: transform 0.3s ease-in-out;
-}
-
+/* Canvas stays fixed when right panel opens; panel overlays the right side */
 .element-details-panel.slds-panel_docked {
     position: absolute;
 }
@@ -445,20 +436,88 @@ main {
     transition: opacity 0.2s ease;
 }
 
-.element-menu {
+.element-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 6999;
+    background: transparent;
+    cursor: default;
+    animation: backdropFadeIn 0.2s ease-out;
+}
+
+@keyframes backdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.element-menu-backdrop_no-pointer-events {
+    pointer-events: none;
+}
+
+.element-menu-wrapper {
     display: flex;
     align-items: center;
+    position: relative;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
 }
 
+/* Only show three-dots per card: on hover/focus or when this card's menu is open (.is-open) */
 .alc-element-card:hover .description-container,
-.alc-element-card:hover .element-menu,
+.alc-element-card:hover .element-menu-wrapper,
 .alc-element-card:focus-within .description-container,
-.alc-element-card:focus-within .element-menu {
+.alc-element-card:focus-within .element-menu-wrapper,
+.element-menu-wrapper.is-open {
     opacity: 1;
     pointer-events: auto;
+}
+
+/* When any menu is open, only the open card's dropdown is forced visible (per-card interaction) */
+:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open .element-menu.slds-dropdown-trigger_click .slds-dropdown,
+:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open .slds-dropdown {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open {
+    position: relative;
+    z-index: 7001;
+}
+
+/* Card with open three-dots menu stacks on top so dropdown appears above all flow elements */
+.alc-compound-node.element-menu-open {
+    position: relative;
+    z-index: 10000;
+}
+
+:host([data-element-menu-open="true"]) {
+    overflow: visible;
+}
+
+:host([data-element-menu-open="true"]) main {
+    overflow: visible;
+    position: relative;
+    z-index: 7000;
+}
+
+:host([data-element-menu-open="true"]) .slds-flow-canvas__content {
+    overflow: visible;
+}
+
+:host([data-element-menu-open="true"]) .canvas-zoom-wrapper,
+:host([data-element-menu-open="true"]) .card-layout,
+:host([data-element-menu-open="true"]) .alc-compound-node,
+:host([data-element-menu-open="true"]) .alc-element-card,
+:host([data-element-menu-open="true"]) .element-card {
+    overflow: visible;
+}
+
+.element-menu {
+    display: flex;
+    align-items: center;
+    position: relative;
 }
 
 .element-menu-body-container {
@@ -531,6 +590,13 @@ main {
     display: block !important;
 }
 
+/* Single positioning context so right-branch path and straight connector share the same 50% */
+.decision-branch-connectors-wrap {
+    position: relative;
+    width: 100%;
+    max-width: var(--alc-element-card-width, 285px);
+}
+
 /* Decision branches row: left branch (Yes) | right branch (No) */
 .decision-branches {
     display: flex;
@@ -584,6 +650,12 @@ main {
     position: relative;
     overflow: visible;
     gap: 0;
+    transition: min-height 0.28s ease-out;
+}
+
+.decision-connectors:has(.add-element-menu-inline) {
+    height: auto;
+    min-height: 500px;
 }
 
 .decision-connectors .logic-connector.straight.decision-connector-left {
@@ -634,6 +706,20 @@ main {
 
 .branch-element-card {
     width: var(--alc-element-card-width, 285px);
+}
+
+/* Branch card three-dots: show only on hover or when this card's menu is open */
+.branch-element-card .element-menu-wrapper {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.branch-element-card:hover .element-menu-wrapper,
+.branch-element-card:focus-within .element-menu-wrapper,
+.branch-element-card .element-menu-wrapper.is-open {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 /* Connection link for cards with multiple incoming connectors */
@@ -719,6 +805,33 @@ main {
 }
 
 /* Add Element Menu Inline */
+@keyframes addElementMenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes addElementMenuInBranch {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes faultPathIn {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 .add-element-menu-inline {
     display: flex;
     justify-content: center;
@@ -726,7 +839,13 @@ main {
     margin-top: -4px;
     margin-bottom: 24px;
     position: relative;
-    z-index: 10;
+    z-index: 10000;
+    animation: addElementMenuIn 0.22s ease-out;
+}
+
+.add-element-menu-inline.branch-menu-left,
+.add-element-menu-inline.branch-menu-right {
+    animation-name: addElementMenuInBranch;
 }
 
 /* Vertical connector line below menu */
@@ -757,7 +876,132 @@ main {
     left: calc(50% + 147.5px);
     transform: translateX(-50%);
     margin: 0;
-    z-index: 1000;
+    z-index: 10000;
+}
+
+.add-element-menu-inline.fault-path-add-menu::after {
+    display: none;
+}
+
+.decision-connectors:has(.add-element-menu-inline) .add-element-menu-inline.branch-menu-left::after,
+.decision-connectors:has(.add-element-menu-inline) .add-element-menu-inline.branch-menu-right::after {
+    display: none;
+}
+
+/* When Add Element popover is open on this node, raise entire compound node above others */
+.alc-compound-node.add-element-menu-open {
+    position: relative;
+    z-index: 10000;
+}
+
+/* Compound node with fault path: widen to fit fault path column */
+.alc-compound-node.has-fault-path {
+    width: auto;
+    min-width: calc(var(--alc-element-card-width, 285px) + 285px);
+    position: relative;
+    transition: min-width 0.3s ease-out;
+}
+
+@keyframes dropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.element-menu .slds-dropdown {
+    display: block;
+    position: absolute;
+    right: 0;
+    left: auto;
+    top: 100%;
+    margin-top: var(--sds-g-spacing-1, 0.25rem);
+    z-index: 7000;
+    animation: dropdownIn 0.2s ease-out;
+}
+
+/* Fault path wrapper - absolute positioned container */
+.fault-path-wrapper {
+    position: absolute;
+    overflow: visible;
+    pointer-events: auto;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: faultPathIn 0.28s ease-out;
+}
+
+.fault-path-flow-container {
+    position: absolute;
+    left: 311px;
+    top: 58px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 285px;
+}
+
+.fault-path-l {
+    overflow: visible;
+    z-index: 0;
+}
+
+.fault-path-svg path {
+    stroke: var(--slds-g-color-palette-red-50);
+    stroke-dasharray: 4 4;
+}
+
+.fault-badge {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.fault-path-vertical {
+    pointer-events: auto;
+}
+
+.fault-path-straight path {
+    stroke: var(--slds-g-color-palette-red-50);
+    stroke-dasharray: 4 4;
+}
+
+.fault-path-elements {
+    width: 100%;
+}
+
+.fault-path-element-row {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.fault-path-add-menu {
+    margin-top: 0;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.fault-path-add-menu::before {
+    content: '';
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 24px;
+    border-left: 2px dashed var(--slds-g-color-palette-red-50);
+    z-index: 1;
+}
+
+.fault-path-card .base-card {
+    width: var(--alc-element-card-width, 285px);
 }
 
 /* Vertical line below branch menus to connect to cards */
