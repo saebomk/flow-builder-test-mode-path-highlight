@@ -1,34 +1,30 @@
-# Builds main and any user's proto-* branches, then deploys to GitHub Pages:
-# - Main site: repository root (e.g. https://<org>.github.io/<repo>/)
-# - Proto sites: /<branch-suffix>/ path (e.g. https://<org>.github.io/<repo>/apple/)
-# This workflow persists all branches on the 'static-site-storage' branch so they don't overwrite each other.
 name: Build & Deploy
 
 on:
   push:
+    # Use 'proto-*' to match branches like 'proto-apple' 
+    # Use '**/proto-*' only if you expect slashes like 'user/proto-apple'
     branches:
       - '**/proto-*'
+      - 'proto-*'
       - 'main'
-  # This allows you to trigger the workflow manually from the Actions tab GUI
   workflow_dispatch:
 
 permissions:
-  contents: write  # Needed to push the update back to the storage branch
-  pages: write     # Needed to trigger the Pages deploy
+  contents: write
+  pages: write
   id-token: write
 
 jobs:
   build-and-patch:
     runs-on: salesforce-ux-emu-Ubuntu
     steps:
-      # 1. Checkout the code that was just pushed (or selected in the GUI)
       - name: Checkout Current Branch
         uses: actions/checkout@v4
         with:
           path: 'source-code'
 
-      # 2. Checkout the current persistent storage branch
-      # continue-on-error handles the "Day 1" scenario where the branch doesn't exist yet
+      # IMPROVED: Ensure we always have the freshest state of the storage branch
       - name: Checkout Storage Branch
         id: checkout-storage
         uses: actions/checkout@v4
@@ -38,89 +34,84 @@ jobs:
           path: 'deployment-site'
           fetch-depth: 0
 
-      # 3. If storage branch is missing, initialize it manually
-      - name: Initialize Storage Directory
-        if: steps.checkout-storage.outcome == 'failure'
+      - name: Initialize or Sync Storage
         run: |
-          mkdir -p deployment-site
-          cd deployment-site
-          git init
-          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          git checkout -b static-site-storage
+          if [ "${{ steps.checkout-storage.outcome }}" == "failure" ]; then
+            echo "Branch not found, initializing..."
+            mkdir -p deployment-site
+            cd deployment-site
+            git init
+            git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+            git checkout -b static-site-storage
+          else
+            echo "Branch exists, pulling latest to ensure persistence..."
+            cd deployment-site
+            git pull origin static-site-storage
+          fi
 
-      # 4. Determine the folder name (e.g., john/proto-apple -> apple)
       - name: Extract Subpath
         id: vars
         run: |
           BRANCH="${{ github.ref_name }}"
           if [[ "$BRANCH" == "main" ]]; then
-            echo "dir=." >> $GITHUB_OUTPUT
+            echo "dir=ROOT" >> $GITHUB_OUTPUT
             echo "is_main=true" >> $GITHUB_OUTPUT
           else
-            # Strips everything up to and including 'proto-'
+            # Extracts 'apple' from 'user/proto-apple' or 'proto-apple'
             DIR_NAME="${BRANCH##*proto-}"
             echo "dir=$DIR_NAME" >> $GITHUB_OUTPUT
             echo "is_main=false" >> $GITHUB_OUTPUT
           fi
 
-      # 5. Build the source code
       - name: Build
         run: |
           cd source-code
           npm install
-          # Removed --base flag as it is not supported by the LWR CLI
           npm run build:prod-compat
 
-      # 6. Patch the deployment site with the new build
       - name: Update Deployment Folder
         run: |
           DIR="${{ steps.vars.outputs.dir }}"
           IS_MAIN="${{ steps.vars.outputs.is_main }}"
           
-          # Define the target path in the storage repo
           if [ "$IS_MAIN" = "true" ]; then
-            TARGET_PATH="deployment-site"
+            # We are updating the root. To persist subfolders (like /apple/), 
+            # we delete only the files in the root, NOT the subdirectories.
+            echo "Updating Root Site. Preserving subdirectories..."
+            find deployment-site -maxdepth 1 -type f -delete
+            # Optional: if your root site has specific folders (like /assets/), 
+            # you'd delete those specifically here, e.g., rm -rf deployment-site/assets
+            cp -r source-code/site/* deployment-site/
           else
+            # We are updating a subfolder (e.g., /apple/)
             TARGET_PATH="deployment-site/$DIR"
-            # Create the subfolder if it doesn't exist
+            echo "Updating Subpath: /$DIR/"
             mkdir -p "$TARGET_PATH"
-          fi
-          
-          # Clean out ONLY the specific subfolder for this branch to allow persistence of others
-          rm -rf "$TARGET_PATH"/*
-          
-          # Copy new build into the deployment folder (Assuming 'site' is the LWR output folder)
-          cp -r source-code/site/* "$TARGET_PATH/"
-
-          # If this is a proto branch, patch the absolute paths so assets load from the subfolder
-          if [ "$IS_MAIN" = "false" ]; then
-            echo "Robustly patching paths for /$DIR/ inside $TARGET_PATH"
-            # Using -exec instead of xargs to avoid "no input files" errors
+            rm -rf "$TARGET_PATH"/*
+            cp -r source-code/site/* "$TARGET_PATH/"
+            
+            # Patch paths
             find "$TARGET_PATH" -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) \
               -exec sed -i "s|\"/1/|\"/$DIR/1/|g; s|\"/public/|\"/$DIR/public/|g" {} +
           fi
 
-      # 7. Commit and Push back to the storage branch
       - name: Commit and Push
         run: |
           cd deployment-site
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          # Only commit/push if changes exist
           if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "Update proto: ${{ steps.vars.outputs.dir }}"
+            git commit -m "Update site: ${{ steps.vars.outputs.dir }}"
             git push origin static-site-storage
           else
-            echo "No changes to commit"
+            echo "No changes detected."
           fi
 
-      # 8. Tell GitHub Pages to deploy the updated cumulative folder
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./deployment-site
 
       - name: Deploy to GitHub Pages
-        id: deployment
         uses: actions/deploy-pages@v4
