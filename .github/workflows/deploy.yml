@@ -88,12 +88,17 @@ jobs:
           rm -rf "$TARGET_PATH"/*
           
           # Copy new build into the deployment folder (Assuming 'site' is the LWR output folder)
-          cp -r source-code/site/* "$TARGET_PATH/"
+          # We use -T to ensure it treats the target as a directory
+          cp -rn source-code/site/. "$TARGET_PATH/"
 
           # If this is a proto branch, patch the absolute paths so assets load from the subfolder
           if [ "$IS_MAIN" = "false" ]; then
-            echo "Robustly patching paths for /$DIR/"
-            find "$TARGET_PATH" -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) | xargs -I {} sed -i "s|\"/1/|\"/$DIR/1/|g; s|\"/public/|\"/$DIR/public/|g"
+            echo "Robustly patching paths for /$DIR/ inside $TARGET_PATH"
+            
+            # Using -exec instead of xargs to avoid "no input files" errors
+            # This looks for files and runs sed on them one by one
+            find "$TARGET_PATH" -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) \
+              -exec sed -i "s|\"/1/|\"/$DIR/1/|g; s|\"/public/|\"/$DIR/public/|g" {} +
           fi
 
       # 7. Commit and Push back to the storage branch
