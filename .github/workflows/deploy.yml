@@ -13,6 +13,7 @@ on:
     branches:
       - main
       - saebomk/test-mode
+      - Automation-App-Dark-Mode-Fixes
   workflow_dispatch:
 
 permissions:
