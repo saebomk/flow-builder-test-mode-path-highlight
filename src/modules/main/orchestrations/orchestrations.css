@@ -157,7 +157,6 @@ lightning-button-menu .slds-dropdown {
   display: inline-flex;
   align-items: center;
   gap: var(--slds-g-spacing-1);
-  width: 226px;
 }
 
 .orchestrations-title-container-inner {

@@ -17,28 +17,54 @@ main {
 
 /* Builder Header Styles */
 .slds-builder-header_container {
-    position: relative !important;
-    inset-block-start: auto;
-    inset-inline-start: auto;
-    background-color: #16325c;
-    border-bottom: 1px solid #0070d2;
+    position: relative;
     width: 100%;
     flex-shrink: 0;
     z-index: 1000;
+    background-color: var(--slds-g-color-surface-inverse-1, #16325c);
+    border-bottom: 1px solid var(--slds-g-color-surface-inverse-2, #061c3f);
+}
+
+.slds-builder-header {
+    display: flex;
+    align-items: stretch;
+    height: var(--slds-s-header-sizing-height, 3.125rem);
+    background-color: var(--slds-g-color-surface-inverse-1, #16325c);
+    color: var(--slds-g-color-on-surface-inverse-1, white);
+}
+
+.slds-builder-header__item {
+    display: flex;
+    align-items: stretch;
+    white-space: nowrap;
+}
+
+.slds-builder-header__item + .slds-builder-header__item {
+    border-inline-start: 1px solid var(--slds-g-color-surface-inverse-2, rgba(255, 255, 255, 0.2));
+}
+
+.slds-builder-header__item-action,
+.slds-builder-header__item-label {
+    padding: 0 var(--slds-g-spacing-4, 1rem);
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
 }
 
 .slds-builder-header__item-action {
-    color: white;
+    color: var(--slds-g-color-on-surface-inverse-1, white);
     border: none;
     background: transparent;
     cursor: pointer;
 }
 
 .slds-builder-header__item-action:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--slds-g-color-surface-inverse-2, rgba(255, 255, 255, 0.1));
 }
 
 .slds-builder-header__nav-list {
+    display: flex;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -46,18 +72,31 @@ main {
 
 .slds-builder-header__nav-item {
     position: relative;
+    display: flex;
+    align-items: stretch;
 }
 
-.slds-builder-header__nav-item .slds-button {
-    color: white;
+.slds-builder-header__nav-item .slds-button,
+.slds-builder-header__nav-item .slds-builder-header__item-action {
+    color: var(--slds-g-color-on-surface-inverse-1, white);
+    height: 100%;
+}
+
+.slds-builder-header__utilities-item {
+    display: flex;
+    align-items: stretch;
+}
+
+.slds-builder-header__utilities-item .slds-builder-header__item-action {
+    height: 100%;
 }
 
 .slds-builder-header__utilities {
     margin-left: auto;
 }
 
-.slds-icon_container.slds-current-color {
-    color: white;
+.slds-builder-header .slds-icon_container.slds-current-color {
+    color: var(--slds-g-color-on-surface-inverse-1, white);
 }
 
 /* Builder Toolbar Styles */
@@ -67,73 +106,36 @@ main {
     position: relative;
     z-index: 999;
     flex-shrink: 0;
-}
-
-.builder-toolbar__left-group {
     display: flex;
-    gap: 0;
-    align-items: center;
-    flex: 1;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group {
-    display: flex;
-    gap: 0;
-    align-items: center;
-    margin-inline-start: 0 !important;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
-    margin-inline-start: var(--sds-g-spacing-1, 0.25rem) !important;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group > * {
-    margin-inline-start: 0 !important;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group > *:not(:first-child) {
-    margin-inline-start: var(--sds-g-spacing-1, 0.25rem) !important;
-}
-
-.builder-toolbar__left-group .slds-button-group {
-    margin-inline-start: 0;
-}
-
-.builder-toolbar__canvas-group {
-    display: flex;
-    gap: 0;
     align-items: center;
 }
 
-.builder-toolbar__canvas-group > *:not(:first-child) {
-    margin-inline-start: var(--sds-g-spacing-1, 0.25rem);
+.slds-builder-toolbar__item-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
 }
 
-.builder-toolbar__layout-select {
-    margin-left: 0;
-    width: 120px;
+.slds-builder-toolbar__item-group:first-child {
+    flex-shrink: 0;
 }
 
-.builder-toolbar__layout-select .slds-form-element__control,
-.builder-toolbar__layout-select .slds-select_container {
-    width: 100%;
+.builder-toolbar__last-saved {
+    margin-inline-start: var(--sds-g-spacing-3, 0.75rem);
 }
 
-/* Use #down icon instead of default CSS chevron for layout select */
-.builder-toolbar__layout-select .slds-select_container::before,
-.builder-toolbar__layout-select .slds-select_container::after {
+.slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
+    margin-inline-start: var(--sds-g-spacing-3, 0.75rem);
+}
+
+.builder-toolbar__build-mode {
     display: none;
 }
 
-.builder-toolbar__layout-select .slds-input-has-icon_right .slds-select {
-    padding-inline-end: var(--slds-g-spacing-6);
-}
-
-.builder-header-status-info {
+.slds-builder-toolbar__actions {
     display: flex;
+    gap: 4px;
     align-items: center;
-    gap: 0.75rem;
-    margin-right: var(--sds-g-spacing-3, 0.75rem);
 }
 
 /* Flow Canvas Styles - constrained to viewport */
@@ -653,10 +655,6 @@ main {
     transition: min-height 0.28s ease-out;
 }
 
-.decision-connectors:has(.add-element-menu-inline) {
-    height: auto;
-    min-height: 500px;
-}
 
 .decision-connectors .logic-connector.straight.decision-connector-left {
     position: absolute;
@@ -804,23 +802,6 @@ main {
     --slds-c-icon-color-foreground: var(--slds-g-color-neutral-base-100, #fff);
 }
 
-/* Add Element Menu Inline */
-@keyframes addElementMenuIn {
-    from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@keyframes addElementMenuInBranch {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
 @keyframes faultPathIn {
     from {
         opacity: 0;
@@ -830,68 +811,6 @@ main {
         opacity: 1;
         transform: translateX(0);
     }
-}
-
-.add-element-menu-inline {
-    display: flex;
-    justify-content: center;
-    padding: 0;
-    margin-top: -4px;
-    margin-bottom: 24px;
-    position: relative;
-    z-index: 10000;
-    animation: addElementMenuIn 0.22s ease-out;
-}
-
-.add-element-menu-inline.branch-menu-left,
-.add-element-menu-inline.branch-menu-right {
-    animation-name: addElementMenuInBranch;
-}
-
-/* Vertical connector line below menu */
-.add-element-menu-inline::after {
-    content: '';
-    position: absolute;
-    bottom: -24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 2px;
-    height: 24px;
-    background-color: var(--slds-g-color-neutral-base-50, #706e6b);
-}
-
-/* Branch Add Element Menu styles */
-.add-element-menu-inline.branch-menu-left {
-    position: absolute;
-    top: 72px;
-    left: calc(50% - 155.5px);
-    transform: translateX(-50%);
-    margin: 0;
-    z-index: 1000;
-}
-
-.add-element-menu-inline.branch-menu-right {
-    position: absolute;
-    top: 72px;
-    left: calc(50% + 147.5px);
-    transform: translateX(-50%);
-    margin: 0;
-    z-index: 10000;
-}
-
-.add-element-menu-inline.fault-path-add-menu::after {
-    display: none;
-}
-
-.decision-connectors:has(.add-element-menu-inline) .add-element-menu-inline.branch-menu-left::after,
-.decision-connectors:has(.add-element-menu-inline) .add-element-menu-inline.branch-menu-right::after {
-    display: none;
-}
-
-/* When Add Element popover is open on this node, raise entire compound node above others */
-.alc-compound-node.add-element-menu-open {
-    position: relative;
-    z-index: 10000;
 }
 
 /* Compound node with fault path: widen to fit fault path column */
@@ -982,50 +901,7 @@ main {
     justify-content: center;
 }
 
-.fault-path-add-menu {
-    margin-top: 0;
-    margin-bottom: 24px;
-    position: relative;
-}
-
-.fault-path-add-menu::before {
-    content: '';
-    position: absolute;
-    bottom: -24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 24px;
-    border-left: 2px dashed var(--slds-g-color-palette-red-50);
-    z-index: 1;
-}
-
 .fault-path-card .base-card {
     width: var(--alc-element-card-width, 285px);
 }
 
-/* Vertical line below branch menus to connect to cards */
-/* 24px margin below menu */
-.add-element-menu-inline.branch-menu-left::after,
-.add-element-menu-inline.branch-menu-right::after {
-    height: 24px;
-    bottom: -24px;
-}
-
-.add-element-menu-inline.branch-card-menu {
-    margin-top: 0;
-    margin-bottom: 24px;
-}
-
-/* Push branch flows down and behind menu when menu is open */
-/* Uses .menu-open class added via JavaScript when connector menu is active */
-/* Menu starts at 72px, max-height 480px = bottom at 552px, + 24px line = 576px */
-.branch-flow.menu-open {
-    top: 576px;
-    z-index: 1;
-}
-
-/* Give branch flows a base z-index so the menu can appear above them */
-.branch-flow {
-    z-index: 5;
-}

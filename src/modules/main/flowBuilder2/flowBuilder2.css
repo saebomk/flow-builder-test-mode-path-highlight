@@ -17,28 +17,54 @@ main {
 
 /* Builder Header Styles */
 .slds-builder-header_container {
-    position: relative !important;
-    inset-block-start: auto;
-    inset-inline-start: auto;
-    background-color: #16325c;
-    border-bottom: 1px solid #0070d2;
+    position: relative;
     width: 100%;
     flex-shrink: 0;
     z-index: 1000;
+    background-color: var(--slds-g-color-surface-inverse-1, #16325c);
+    border-bottom: 1px solid var(--slds-g-color-surface-inverse-2, #061c3f);
+}
+
+.slds-builder-header {
+    display: flex;
+    align-items: stretch;
+    height: var(--slds-s-header-sizing-height, 3.125rem);
+    background-color: var(--slds-g-color-surface-inverse-1, #16325c);
+    color: var(--slds-g-color-on-surface-inverse-1, white);
+}
+
+.slds-builder-header__item {
+    display: flex;
+    align-items: stretch;
+    white-space: nowrap;
+}
+
+.slds-builder-header__item + .slds-builder-header__item {
+    border-inline-start: 1px solid var(--slds-g-color-surface-inverse-2, rgba(255, 255, 255, 0.2));
+}
+
+.slds-builder-header__item-action,
+.slds-builder-header__item-label {
+    padding: 0 var(--slds-g-spacing-4, 1rem);
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
 }
 
 .slds-builder-header__item-action {
-    color: white;
+    color: var(--slds-g-color-on-surface-inverse-1, white);
     border: none;
     background: transparent;
     cursor: pointer;
 }
 
 .slds-builder-header__item-action:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--slds-g-color-surface-inverse-2, rgba(255, 255, 255, 0.1));
 }
 
 .slds-builder-header__nav-list {
+    display: flex;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -46,18 +72,31 @@ main {
 
 .slds-builder-header__nav-item {
     position: relative;
+    display: flex;
+    align-items: stretch;
 }
 
-.slds-builder-header__nav-item .slds-button {
-    color: white;
+.slds-builder-header__nav-item .slds-button,
+.slds-builder-header__nav-item .slds-builder-header__item-action {
+    color: var(--slds-g-color-on-surface-inverse-1, white);
+    height: 100%;
+}
+
+.slds-builder-header__utilities-item {
+    display: flex;
+    align-items: stretch;
+}
+
+.slds-builder-header__utilities-item .slds-builder-header__item-action {
+    height: 100%;
 }
 
 .slds-builder-header__utilities {
     margin-left: auto;
 }
 
-.slds-icon_container.slds-current-color {
-    color: white;
+.slds-builder-header .slds-icon_container.slds-current-color {
+    color: var(--slds-g-color-on-surface-inverse-1, white);
 }
 
 /* Builder Toolbar Styles */
@@ -67,73 +106,36 @@ main {
     position: relative;
     z-index: 999;
     flex-shrink: 0;
-}
-
-.builder-toolbar__left-group {
     display: flex;
-    gap: 0;
-    align-items: center;
-    flex: 1;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group {
-    display: flex;
-    gap: 0;
-    align-items: center;
-    margin-inline-start: 0 !important;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
-    margin-inline-start: var(--sds-g-spacing-1, 0.25rem) !important;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group > * {
-    margin-inline-start: 0 !important;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group > *:not(:first-child) {
-    margin-inline-start: var(--sds-g-spacing-1, 0.25rem) !important;
-}
-
-.builder-toolbar__left-group .slds-button-group {
-    margin-inline-start: 0;
-}
-
-.builder-toolbar__canvas-group {
-    display: flex;
-    gap: 0;
     align-items: center;
 }
 
-.builder-toolbar__canvas-group > *:not(:first-child) {
-    margin-inline-start: var(--sds-g-spacing-1, 0.25rem);
+.slds-builder-toolbar__item-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
 }
 
-.builder-toolbar__layout-select {
-    margin-left: 0;
-    width: 120px;
+.slds-builder-toolbar__item-group:first-child {
+    flex-shrink: 0;
 }
 
-.builder-toolbar__layout-select .slds-form-element__control,
-.builder-toolbar__layout-select .slds-select_container {
-    width: 100%;
+.builder-toolbar__last-saved {
+    margin-inline-start: var(--sds-g-spacing-3, 0.75rem);
 }
 
-/* Use #down icon instead of default CSS chevron for layout select */
-.builder-toolbar__layout-select .slds-select_container::before,
-.builder-toolbar__layout-select .slds-select_container::after {
+.slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
+    margin-inline-start: var(--sds-g-spacing-3, 0.75rem);
+}
+
+.builder-toolbar__build-mode {
     display: none;
 }
 
-.builder-toolbar__layout-select .slds-input-has-icon_right .slds-select {
-    padding-inline-end: var(--slds-g-spacing-6);
-}
-
-.builder-header-status-info {
+.slds-builder-toolbar__actions {
     display: flex;
+    gap: 4px;
     align-items: center;
-    gap: 0.75rem;
-    margin-right: var(--sds-g-spacing-3, 0.75rem);
 }
 
 /* Flow Canvas Styles - constrained to viewport */
@@ -727,6 +729,8 @@ main {
     gap: 0;
 }
 
+/* Decision branches don't need to expand - only connectors expand */
+
 .decision-branch {
     flex: 1;
     display: flex;
@@ -767,6 +771,7 @@ main {
     position: relative;
     overflow: visible;
     gap: 0;
+    transition: min-height 0.28s ease-out;
 }
 
 /* Decision connector alignment: manually verified - see .cursor/rules/flow-builder-decision-connector-alignment.mdc */
@@ -946,14 +951,10 @@ main {
 }
 
 /* Expand decision connectors and push branch end card down when branch menu is open */
-/* Push branch end card down with gap below menu */
-.decision-connectors {
-    transition: min-height 0.28s ease-out;
-}
-
+/* Menu max-height is 360px, positioned at top: 72px, so ends around 432px. Add 24px spacing = 456px */
 .decision-connectors:has(.add-element-menu-inline) {
     height: auto;
-    min-height: 500px;
+    min-height: 456px;
 }
 
 .decision-connectors .branch-end-card {
@@ -961,7 +962,7 @@ main {
 }
 
 .decision-connectors:has(.add-element-menu-inline) .branch-end-card {
-    top: 496px;
+    top: 456px;
 }
 
 /* When connector is extended (popover open), keep badge and + button at same position as short connector (74px) */

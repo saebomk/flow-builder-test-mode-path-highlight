@@ -12,6 +12,11 @@ export default class FlowBuilder2 extends LightningElement {
   selectedElement = null; // Node selected for element details panel
   lastSavedDate = 'Dec 15, 2024 2:30 PM';
   status = 'Inactive';
+  canvasLayout = 'auto-layout'; // 'auto-layout' or 'free-form'
+
+  get canvasLayoutLabel() {
+    return this.canvasLayout === 'auto-layout' ? 'Auto-Layout' : 'Free-Form';
+  }
 
   zoomLevel = 1;
   initialFitDone = false;
@@ -359,7 +364,8 @@ export default class FlowBuilder2 extends LightningElement {
     requestAnimationFrame(tryFit);
   }
 
-  handleBack() {
+  handleBack(event) {
+    if (event) event.preventDefault();
     this.dispatchEvent(new CustomEvent('navigatetohome', {
       bubbles: true,
       composed: true
@@ -502,6 +508,48 @@ export default class FlowBuilder2 extends LightningElement {
       this.activePanel = panel;
       this.panelTitle = 'Errors and Warnings';
     }
+  }
+
+  handleUndo() {
+    // TODO: implement undo
+  }
+
+  handleRedo() {
+    // TODO: implement redo
+  }
+
+  handleBuildModeChange(event) {
+    // TODO: implement build/test mode toggle
+  }
+
+  handleRun() {
+    // TODO: implement run
+  }
+
+  handleDebug() {
+    // TODO: implement debug
+  }
+
+  handleViewTests() {
+    // TODO: implement view tests
+  }
+
+  handleSaveAsNewVersion() {
+    // TODO: implement save as new version
+  }
+
+  handleSave() {
+    // TODO: implement save
+  }
+
+  handleDeactivate() {
+    // TODO: implement deactivate
+  }
+
+  handleLayoutSelect(event) {
+    const selectedValue = event.detail.value;
+    this.canvasLayout = selectedValue;
+    // TODO: implement layout change logic
   }
 
   handlePanelClose() {
@@ -1366,7 +1414,8 @@ export default class FlowBuilder2 extends LightningElement {
         const leftConnectorId = `connector-${node.id}-left`;
         const rightConnectorId = `connector-${node.id}-right`;
         // When Add Element popover is open, the row expands. Extend both connectors so there's no gap; keep expanded height shorter.
-        const decisionConnectorsExpandedHeight = 500; // shorter connector below popover; matches CSS min-height
+        // Menu max-height is 360px, positioned at top: 72px, so ends around 432px. Add 24px spacing = 456px
+        const decisionConnectorsExpandedHeight = 456; // matches CSS min-height
         const isRightBranchMenuOpen = this.activeConnectorId === rightConnectorId;
         const isLeftBranchMenuOpen = this.activeConnectorId === leftConnectorId;
         const anyDecisionBranchMenuOpen = isRightBranchMenuOpen || isLeftBranchMenuOpen;

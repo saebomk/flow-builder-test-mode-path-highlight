@@ -12,6 +12,11 @@ export default class FlowBuilder1 extends LightningElement {
   selectedElement = null; // Node selected for element details panel
   lastSavedDate = 'Dec 15, 2024 2:30 PM';
   status = 'Inactive';
+  canvasLayout = 'auto-layout'; // 'auto-layout' or 'free-form'
+
+  get canvasLayoutLabel() {
+    return this.canvasLayout === 'auto-layout' ? 'Auto-Layout' : 'Free-Form';
+  }
 
   zoomLevel = 1;
   initialFitDone = false;
@@ -451,7 +456,8 @@ export default class FlowBuilder1 extends LightningElement {
     requestAnimationFrame(tryFit);
   }
 
-  handleBack() {
+  handleBack(event) {
+    if (event) event.preventDefault();
     this.dispatchEvent(new CustomEvent('navigatetohome', {
       bubbles: true,
       composed: true
@@ -541,14 +547,13 @@ export default class FlowBuilder1 extends LightningElement {
     return this.activeConnectorId && this.activeConnectorId.endsWith('-right');
   }
 
-  // Computed styles for branch flows - used directly in template
+  // Computed styles for branch flows - no fixed push; menu is now in-flow
   get leftBranchFlowStyle() {
-    // Push branch flow down when menu is open with gap for menu
-    return this.isLeftBranchMenuOpen ? 'top: 710px; z-index: 1;' : '';
+    return '';
   }
 
   get rightBranchFlowStyle() {
-    return this.isRightBranchMenuOpen ? 'top: 710px; z-index: 1;' : '';
+    return '';
   }
 
   handleToolboxClick() {
@@ -559,6 +564,48 @@ export default class FlowBuilder1 extends LightningElement {
       this.activePanel = panel;
       this.panelTitle = 'Toolbox';
     }
+  }
+
+  handleUndo() {
+    // TODO: implement undo
+  }
+
+  handleRedo() {
+    // TODO: implement redo
+  }
+
+  handleBuildModeChange(event) {
+    // TODO: implement build/test mode toggle
+  }
+
+  handleRun() {
+    // TODO: implement run
+  }
+
+  handleDebug() {
+    // TODO: implement debug
+  }
+
+  handleViewTests() {
+    // TODO: implement view tests
+  }
+
+  handleSaveAsNewVersion() {
+    // TODO: implement save as new version
+  }
+
+  handleSave() {
+    // TODO: implement save
+  }
+
+  handleDeactivate() {
+    // TODO: implement deactivate
+  }
+
+  handleLayoutSelect(event) {
+    const selectedValue = event.detail.value;
+    this.canvasLayout = selectedValue;
+    // TODO: implement layout change logic
   }
 
   handleErrorsClick() {
@@ -1050,9 +1097,6 @@ export default class FlowBuilder1 extends LightningElement {
         const rightMenuOpen = base.rightBranchStraightConnector?.isConnectorActive;
         base.leftBranchFlowClass = `branch-flow branch-flow-left${leftMenuOpen ? ' menu-open' : ''}`;
         base.rightBranchFlowClass = `branch-flow branch-flow-right${rightMenuOpen ? ' menu-open' : ''}`;
-        // Use inline styles for more reliable positioning
-        base.leftBranchFlowStyle = leftMenuOpen ? 'top: 710px; z-index: 1;' : '';
-        base.rightBranchFlowStyle = rightMenuOpen ? 'top: 710px; z-index: 1;' : '';
       }
       if (node.hasFaultPath && node.faultPath && node.faultPath.elements && node.faultPath.elements.length > 0) {
         base.faultPathData = this.getFaultPathData(node);
