@@ -1,7 +1,7 @@
-# Builds main and saebomk/test-mode, then deploys to GitHub Pages on push to either branch:
+# Builds main and any user's proto-* branches, then deploys to GitHub Pages:
 # - Main site: repository root (e.g. https://<org>.github.io/<repo>/)
-# - Test site: /test-mode/ path (e.g. https://<org>.github.io/<repo>/test-mode/)
-# Note: github-pages environment must allow both main and saebomk/test-mode as deployment branches.
+# - Proto sites: /<branch-suffix>/ path (e.g. https://<org>.github.io/<repo>/apple/)
+# This workflow persists all branches on the 'static-site-storage' branch so they don't overwrite each other.
 name: Build & Deploy
 
 on:
@@ -19,23 +19,34 @@ jobs:
   build-and-patch:
     runs-on: salesforce-ux-emu-Ubuntu
     steps:
-      # 1. Checkout the code that was just pushed
+      # 1. Checkout the code that was just pushed (the source)
       - name: Checkout Current Branch
         uses: actions/checkout@v4
         with:
           path: 'source-code'
 
-      # 2. Checkout the current LIVE site (the storage branch)
-      # We put this in a separate folder so we don't mix them up
-      - name: Checkout Deployment Branch
+      # 2. Checkout the current persistent storage branch
+      # continue-on-error handles the "Day 1" scenario where the branch doesn't exist yet
+      - name: Checkout Storage Branch
+        id: checkout-storage
         uses: actions/checkout@v4
+        continue-on-error: true
         with:
-          ref: 'gh-pages'
+          ref: 'static-site-storage'
           path: 'deployment-site'
-          # This ensures we have the full history to push back
           fetch-depth: 0
 
-      # 3. Determine the folder name
+      # 3. If storage branch is missing, initialize it manually
+      - name: Initialize Storage Directory
+        if: steps.checkout-storage.outcome == 'failure'
+        run: |
+          mkdir -p deployment-site
+          cd deployment-site
+          git init
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git checkout -b static-site-storage
+
+      # 4. Determine the folder name (e.g., john/proto-apple -> apple)
       - name: Extract Subpath
         id: vars
         run: |
@@ -43,43 +54,46 @@ jobs:
           if [[ "$BRANCH" == "main" ]]; then
             echo "dir=." >> $GITHUB_OUTPUT
           else
-            # Strips everything up to 'proto-'
+            # Strips everything up to and including 'proto-'
             echo "dir=${BRANCH##*proto-}" >> $GITHUB_OUTPUT
           fi
 
-      # 4. Build the source
+      # 5. Build the source code
       - name: Build
         run: |
           cd source-code
           npm install
-          # Pass the subpath to the build tool
+          # Pass the subpath to the build tool so internal links work correctly
           npm run build -- --base=/${{ steps.vars.outputs.dir }}/
 
-      # 5. Patch the deployment site
+      # 6. Patch the deployment site with the new build
       - name: Update Deployment Folder
         run: |
           # Create the subfolder if it doesn't exist
           mkdir -p deployment-site/${{ steps.vars.outputs.dir }}
           
-          # Clean out ONLY the specific subfolder for this branch
-          # This is what keeps other proto-branches safe!
+          # Clean out ONLY the specific subfolder for this branch to allow persistence of others
           rm -rf deployment-site/${{ steps.vars.outputs.dir }}/*
           
           # Copy new build into the deployment folder
           cp -r source-code/dist/* deployment-site/${{ steps.vars.outputs.dir }}/
 
-      # 6. Push the changes back to the gh-pages branch
+      # 7. Commit and Push back to the storage branch
       - name: Commit and Push
         run: |
           cd deployment-site
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          # Only commit if there are actually changes
-          git diff-index --quiet HEAD || git commit -m "Update proto: ${{ steps.vars.outputs.dir }}"
-          git push origin gh-pages
+          # Only commit/push if changes exist
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "Update proto: ${{ steps.vars.outputs.dir }}"
+            git push origin static-site-storage
+          else
+            echo "No changes to commit"
+          fi
 
-      # 7. Tell GitHub Pages to deploy the updated gh-pages branch
+      # 8. Tell GitHub Pages to deploy the updated cumulative folder
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
         with:
