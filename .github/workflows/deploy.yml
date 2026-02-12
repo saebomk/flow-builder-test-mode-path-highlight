@@ -9,6 +9,8 @@ on:
     branches:
       - '**/proto-*'
       - 'main'
+  # This allows you to trigger the workflow manually from the Actions tab GUI
+  workflow_dispatch:
 
 permissions:
   contents: write  # Needed to push the update back to the storage branch
@@ -19,7 +21,7 @@ jobs:
   build-and-patch:
     runs-on: salesforce-ux-emu-Ubuntu
     steps:
-      # 1. Checkout the code that was just pushed (the source)
+      # 1. Checkout the code that was just pushed (or selected in the GUI)
       - name: Checkout Current Branch
         uses: actions/checkout@v4
         with:
@@ -88,15 +90,12 @@ jobs:
           rm -rf "$TARGET_PATH"/*
           
           # Copy new build into the deployment folder (Assuming 'site' is the LWR output folder)
-          # We use -T to ensure it treats the target as a directory
-          cp -rn source-code/site/. "$TARGET_PATH/"
+          cp -r source-code/site/* "$TARGET_PATH/"
 
           # If this is a proto branch, patch the absolute paths so assets load from the subfolder
           if [ "$IS_MAIN" = "false" ]; then
             echo "Robustly patching paths for /$DIR/ inside $TARGET_PATH"
-            
             # Using -exec instead of xargs to avoid "no input files" errors
-            # This looks for files and runs sed on them one by one
             find "$TARGET_PATH" -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) \
               -exec sed -i "s|\"/1/|\"/$DIR/1/|g; s|\"/public/|\"/$DIR/public/|g" {} +
           fi
