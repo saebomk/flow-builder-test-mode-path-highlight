@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build-and-patch:
-    runs-on: ubuntu-latest
+    runs-on: salesforce-ux-emu-Ubuntu
     steps:
       # 1. Checkout the code that was just pushed
       - name: Checkout Current Branch
