@@ -7,150 +7,83 @@ name: Build & Deploy
 on:
   push:
     branches:
-      - main
-      - saebomk/test-mode
-  pull_request:
-    branches:
-      - main
-      - saebomk/test-mode
-  workflow_dispatch:
+      - '**/proto-*'
+      - 'main'
 
 permissions:
-  contents: read
-  pages: write
+  contents: write  # Needed to push the update back to the storage branch
+  pages: write     # Needed to trigger the Pages deploy
   id-token: write
 
-concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  build-main:
-    runs-on: salesforce-ux-emu-Ubuntu
+  build-and-patch:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
+      # 1. Checkout the code that was just pushed
+      - name: Checkout Current Branch
         uses: actions/checkout@v4
         with:
-          ref: main
+          path: 'source-code'
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build main
-        run: npm run build:prod-compat
-
-      - name: Upload main site artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-main
-          path: site
-
-      - name: Upload preview artifact (main)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-preview-main
-          path: site
-          retention-days: 7
-
-  build-test-mode:
-    runs-on: salesforce-ux-emu-Ubuntu
-    steps:
-      - name: Checkout saebomk/test-mode
+      # 2. Checkout the current LIVE site (the storage branch)
+      # We put this in a separate folder so we don't mix them up
+      - name: Checkout Deployment Branch
         uses: actions/checkout@v4
         with:
-          ref: saebomk/test-mode
+          ref: 'gh-pages'
+          path: 'deployment-site'
+          # This ensures we have the full history to push back
+          fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build test-mode
-        run: npm run build:prod-compat
-
-      - name: Upload test-mode site artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-test-mode
-          path: site
-
-      - name: Upload preview artifact (test-mode)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-preview-test-mode
-          path: site
-          retention-days: 7
-
-  deploy:
-    # Deploy on push to main or saebomk/test-mode (environment must allow both branches).
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/saebomk/test-mode')
-    needs: [build-main, build-test-mode]
-    runs-on: salesforce-ux-emu-Ubuntu
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Download main site
-        uses: actions/download-artifact@v4
-        with:
-          name: site-main
-          path: site-main
-
-      - name: Download test-mode site
-        uses: actions/download-artifact@v4
-        with:
-          name: site-test-mode
-          path: site-test-mode
-
-      - name: Combine sites for deployment
+      # 3. Determine the folder name
+      - name: Extract Subpath
+        id: vars
         run: |
-          mkdir -p combined
-          cp -r site-main/* combined/ || true
-          mkdir -p combined/test-mode
-          cp -r site-test-mode/* combined/test-mode/ || true
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" == "main" ]]; then
+            echo "dir=." >> $GITHUB_OUTPUT
+          else
+            # Strips everything up to 'proto-'
+            echo "dir=${BRANCH##*proto-}" >> $GITHUB_OUTPUT
+          fi
 
-      - name: Rewrite test-mode absolute paths to /test-mode/ prefix
+      # 4. Build the source
+      - name: Build
         run: |
-          for f in $(find combined/test-mode -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \)); do
-            sed -i.bak 's|"/1/|"/test-mode/1/|g; s|"/public/|"/test-mode/public/|g' "$f" && rm -f "${f}.bak"
-          done
+          cd source-code
+          npm install
+          # Pass the subpath to the build tool
+          npm run build -- --base=/${{ steps.vars.outputs.dir }}/
 
-      - name: Add 404.html for SPA fallback (redirect path-based URLs to hash)
+      # 5. Patch the deployment site
+      - name: Update Deployment Folder
         run: |
-          cat > combined/404.html << 'EOF'
-          <!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting</title><script>
-          (function(){
-            var p = location.pathname;
-            if (p.indexOf('/test-mode') === 0) {
-              var rest = p.slice(10).replace(/^\/+/, '') || '';
-              location.replace('/test-mode/#/' + rest);
-            } else {
-              var rest = p.replace(/^\/+/, '') || '';
-              location.replace('/#' + (rest ? '/' + rest : ''));
-            }
-          })();
-          </script></head><body>Redirecting...</body></html>
-          EOF
+          # Create the subfolder if it doesn't exist
+          mkdir -p deployment-site/${{ steps.vars.outputs.dir }}
+          
+          # Clean out ONLY the specific subfolder for this branch
+          # This is what keeps other proto-branches safe!
+          rm -rf deployment-site/${{ steps.vars.outputs.dir }}/*
+          
+          # Copy new build into the deployment folder
+          cp -r source-code/dist/* deployment-site/${{ steps.vars.outputs.dir }}/
 
-      - name: Upload pages artifact
+      # 6. Push the changes back to the gh-pages branch
+      - name: Commit and Push
+        run: |
+          cd deployment-site
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          # Only commit if there are actually changes
+          git diff-index --quiet HEAD || git commit -m "Update proto: ${{ steps.vars.outputs.dir }}"
+          git push origin gh-pages
+
+      # 7. Tell GitHub Pages to deploy the updated gh-pages branch
+      - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: combined
+          path: ./deployment-site
 
       - name: Deploy to GitHub Pages
-        id: deployment
         uses: actions/deploy-pages@v4
