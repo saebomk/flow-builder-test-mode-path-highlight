@@ -139,6 +139,9 @@
   gap: var(--slds-g-spacing-1);
 }
 
+.home-recently-viewed-title {
+  color: red;
+}
 
 /* Ensure button menu dropdown appears above table */
 lightning-button-menu {
