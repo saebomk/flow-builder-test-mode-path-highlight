@@ -53,9 +53,12 @@ jobs:
           BRANCH="${{ github.ref_name }}"
           if [[ "$BRANCH" == "main" ]]; then
             echo "dir=." >> $GITHUB_OUTPUT
+            echo "is_main=true" >> $GITHUB_OUTPUT
           else
             # Strips everything up to and including 'proto-'
-            echo "dir=${BRANCH##*proto-}" >> $GITHUB_OUTPUT
+            DIR_NAME="${BRANCH##*proto-}"
+            echo "dir=$DIR_NAME" >> $GITHUB_OUTPUT
+            echo "is_main=false" >> $GITHUB_OUTPUT
           fi
 
       # 5. Build the source code
@@ -63,20 +66,35 @@ jobs:
         run: |
           cd source-code
           npm install
-          # Pass the subpath to the build tool so internal links work correctly
-          npm run build -- --base=/${{ steps.vars.outputs.dir }}/
+          # Removed --base flag as it is not supported by the LWR CLI
+          npm run build:prod-compat
 
       # 6. Patch the deployment site with the new build
       - name: Update Deployment Folder
         run: |
-          # Create the subfolder if it doesn't exist
-          mkdir -p deployment-site/${{ steps.vars.outputs.dir }}
+          DIR="${{ steps.vars.outputs.dir }}"
+          IS_MAIN="${{ steps.vars.outputs.is_main }}"
+          
+          # Define the target path in the storage repo
+          if [ "$IS_MAIN" = "true" ]; then
+            TARGET_PATH="deployment-site"
+          else
+            TARGET_PATH="deployment-site/$DIR"
+            # Create the subfolder if it doesn't exist
+            mkdir -p "$TARGET_PATH"
+          fi
           
           # Clean out ONLY the specific subfolder for this branch to allow persistence of others
-          rm -rf deployment-site/${{ steps.vars.outputs.dir }}/*
+          rm -rf "$TARGET_PATH"/*
           
-          # Copy new build into the deployment folder
-          cp -r source-code/dist/* deployment-site/${{ steps.vars.outputs.dir }}/
+          # Copy new build into the deployment folder (Assuming 'site' is the LWR output folder)
+          cp -r source-code/site/* "$TARGET_PATH/"
+
+          # If this is a proto branch, patch the absolute paths so assets load from the subfolder
+          if [ "$IS_MAIN" = "false" ]; then
+            echo "Robustly patching paths for /$DIR/"
+            find "$TARGET_PATH" -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) | xargs -I {} sed -i "s|\"/1/|\"/$DIR/1/|g; s|\"/public/|\"/$DIR/public/|g"
+          fi
 
       # 7. Commit and Push back to the storage branch
       - name: Commit and Push
@@ -100,4 +118,5 @@ jobs:
           path: ./deployment-site
 
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
