@@ -1,7 +1,3 @@
-# Builds main and saebomk/test-mode, then deploys to GitHub Pages on push to either branch:
-# - Main site: repository root (e.g. https://<org>.github.io/<repo>/)
-# - Test site: /test-mode/ path (e.g. https://<org>.github.io/<repo>/test-mode/)
-# Note: github-pages environment must allow both main and saebomk/test-mode as deployment branches.
 name: Build & Deploy
 
 on:
@@ -119,10 +115,3 @@ jobs:
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
-
-      # region agent log — 404 debug: deployed URL (H3, H4)
-      - name: Debug deployed URL
-        run: |
-          echo "=== H3/H4: Open this URL (and /test-mode/) to verify; if 404, check Settings → Pages source is GitHub Actions ==="
-          echo "page_url=${{ steps.deployment.outputs.page_url }}"
-      # endregion
