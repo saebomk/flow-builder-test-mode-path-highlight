@@ -1,3 +1,27 @@
+/* Override lightning-primitive-icon color for the down arrow button */
+/* These styles target the primitive icon through Shadow DOM */
+.monitor-list-view-icon-button lightning-primitive-icon,
+.monitor-list-view-icon-button lightning-icon lightning-primitive-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-icon-button lightning-primitive-icon svg,
+.monitor-list-view-icon-button lightning-icon lightning-primitive-icon svg {
+  fill: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+/* Global override for lightning-primitive-icon within the monitor component */
+.monitor-flow-interviews-card lightning-primitive-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-icon-button lightning-primitive-icon svg {
+  fill: var(--slds-g-color-on-surface-3) !important;
+}
+
 /* Full-width, full-height table page */
 .table-page-full {
   display: flex;
@@ -7,51 +31,303 @@
   width: 100%;
 }
 
-/* Monitor tab: tabs_card + Flow Interviews table */
-.monitor-tabs.slds-tabs_card {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
-  border-radius: var(--slds-g-radius-border-2, 0.25rem);
-  overflow: hidden;
-  background-color: var(--sds-g-color-surface-1, #ffffff);
-}
-
-.monitor-tabs .slds-tabs_default {
+.table-page-full .slds-card_full-height {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
 
-.monitor-tabs .slds-tabs_default__content {
+.table-page-full .slds-card__body_table {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 0;
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
+  width: 100%;
+  max-width: 100%;
 }
 
-.monitor-tabs .slds-tabs_default__content .slds-card {
-  border: none;
-  border-radius: 0;
+/* Remove margin below datatable */
+.monitor-flow-interviews-card .slds-card__body_table lightning-datatable {
+  margin-bottom: 0;
 }
 
-/* Monitor Flow Interviews: container with border neutral 80 */
-.monitor-tabs .slds-tabs_default__content .monitor-flow-interviews-card {
-  --slds-c-card-header-spacing-block-end: 0;
-  --slds-c-card-body-spacing-block-start: 0;
-  --slds-c-card-body-spacing-block-end: 0;
-  border: 1px solid var(--slds-g-color-palette-neutral-80, var(--slds-g-color-neutral-base-1, #c9c9c9));
+.monitor-flow-interviews-card .slds-card__body_table {
+  margin-bottom: 0;
+}
+
+/* Monitor Flow Interviews card: gray border */
+.monitor-flow-interviews-card {
+  border: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
+  background-color: var(--slds-g-color-surface-1, #ffffff) !important;
+  box-shadow: none !important;
   border-radius: var(--slds-g-radius-border-2, 0.25rem);
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 /* Table Page Header Padding */
 .slds-card__header.slds-page-header {
-  padding: 0.5rem 0.75rem;
+  padding: var(--slds-g-spacing-4);
+  margin-bottom: 0;
+  padding-bottom: var(--slds-g-spacing-4);
+  position: relative;
+  z-index: 1;
 }
 
-.slds-card__body_table {
-  margin-block-start: 0;
+/* Remove gap between header and table body */
+.monitor-flow-interviews-card .slds-page-header + .slds-card__body_table {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Ensure border is visible on the table container */
+.monitor-flow-interviews-card .slds-card__body_table {
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
+  overflow-x: auto;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Style the wrapper div that contains the datatable */
+.datatable-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Center the page header icon in its container */
+.monitor-flow-interviews-card .slds-page-header .slds-media__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 12px;
+}
+
+.monitor-flow-interviews-card .slds-page-header .slds-page-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon container styling */
+.monitor-icon-button {
+  background: transparent;
+  border: none;
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.monitor-icon-button::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+  display: none;
+}
+
+
+/* Ensure button menu dropdown appears above table */
+lightning-button-menu {
+  position: relative;
+  z-index: 1;
+}
+
+lightning-button-menu .slds-dropdown {
+  z-index: 7000 !important;
+}
+
+/* Wrapper for title container and pin button */
+.monitor-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Hover effect for All Flow Interviews title and icon */
+.monitor-title-container {
+  position: relative;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--slds-g-spacing-1);
+}
+
+.monitor-title-container-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.monitor-title-container:hover .monitor-list-view-trigger {
+  color: var(--slds-g-color-on-surface-3);
+}
+
+/* Style the list view menu trigger button to match slds-page-header__title */
+.monitor-list-view-trigger {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  position: relative;
+}
+
+.monitor-list-view-trigger:hover {
+  color: var(--slds-g-color-on-surface-3);
+}
+
+
+.monitor-list-view-text {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+/* Style the down arrow button icon */
+.monitor-list-view-icon-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monitor-list-view-down-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-down-icon lightning-primitive-icon {
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-3) !important;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+.monitor-list-view-down-icon lightning-primitive-icon svg {
+  fill: var(--slds-g-color-on-surface-3) !important;
+  color: var(--slds-g-color-on-surface-3) !important;
+}
+
+/* Pin button - white round button, same size as refresh button */
+.monitor-pin-button {
+  --slds-c-button-radius-border: var(--slds-g-radius-border-circle);
+  --slds-c-button-color-background: var(--slds-g-color-surface-1);
+  --slds-c-button-color-border: var(--slds-g-color-border-1);
+  margin-left: 12px;
+}
+
+
+.monitor-title-container::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+}
+
+.monitor-title-container:hover::after {
+  background-color: currentColor;
+}
+
+.monitor-icon-button:hover::after {
+  display: none;
+}
+
+/* Popover styling */
+.monitor-list-view-popup {
+  width: 386px;
+  box-shadow: var(--slds-g-shadow-2);
+  background-color: var(--slds-g-color-surface-1, #ffffff);
+  border: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+  border-radius: var(--slds-g-radius-border-2);
+  margin-top: 8px;
+}
+
+.monitor-list-view-popup .slds-popover__body {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.monitor-list-view-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.monitor-list-view-search-input {
+  width: 100%;
+  flex: 1;
+}
+
+.monitor-list-view-search-input .slds-input {
+  padding-right: var(--slds-g-spacing-10);
+}
+
+.monitor-list-view-search-icon {
+  position: absolute;
+  right: 12px;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-neutral-3);
+}
+
+/* Menu styling - separate SLDS dropdown */
+.monitor-list-view-menu {
+  position: absolute;
+  z-index: 10000;
+  width: 360px;
+  min-width: 360px;
+  max-width: 360px;
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+  border-top-left-radius: var(--slds-g-radius-border-2) !important;
+  border-top-right-radius: var(--slds-g-radius-border-2) !important;
+  visibility: hidden;
+}
+
+/* Indent all menu item text */
+.monitor-list-view-menu .slds-dropdown__item .slds-truncate {
+  padding-left: 24px;
+}
+
+/* Checkmark icon positioning */
+.monitor-list-view-menu .slds-dropdown__item .checked-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.monitor-list-view-menu .slds-dropdown__item .checked-item lightning-icon {
+  position: absolute;
+  left: var(--slds-g-spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 0;
+  z-index: 1; /* Ensure checkmark is above text */
 }

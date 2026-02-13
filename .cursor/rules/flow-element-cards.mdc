@@ -1,0 +1,135 @@
+---
+description: Type definitions for flow element cards—icon, background color, and icon shape. Use when generating or rendering flow elements.
+alwaysApply: false
+---
+
+# Flow Element Card Type Definitions
+
+When rendering or generating flow element cards in the flow builder, each element type MUST follow this pattern for **icon**, **background color** (SLDS semantic or palette token), and **icon background shape**.
+
+## Start and End Elements
+
+| Element      | Icon (name) | Background color (class) | Shape    |
+|-------------|-------------|---------------------------|----------|
+| Start       | `utility:play`  | vibrant-teal-50           | circular |
+| End         | `utility:stop`   | vibrant-red-50           | circular |
+
+## Interaction Elements
+
+| Element        | Icon (name)        | Background color (class) | Shape  |
+|----------------|--------------------|---------------------------|--------|
+| Screen         | `standard:screen`  | foundation-blue-60        | square |
+| Action         | `utility:fallback` | foundation-blue-20        | square |
+| Subflow        | `standard:flow`    | foundation-blue-20        | square |
+| Custom Error   | `utility:error`    | foundation-blue-20        | square |
+
+## Logic Elements
+
+| Element          | Icon (name)              | Background color (class) | Shape   |
+|------------------|--------------------------|---------------------------|---------|
+| Group            | `standard:choice`        | foundation-orange-60      | square  |
+| Assignment       | `standard:assignment`    | foundation-orange-60      | square  |
+| Decision         | `standard:decision`     | foundation-orange-60      | square  |
+| Loop             | `standard:loop`          | foundation-orange-60      | square  |
+| Transform        | `standard:data_mapping`  | foundation-orange-60      | square  |
+| Collection Sort  | `utility:sort`           | foundation-orange-60      | square  |
+| Collection Filter| `utility:filter`         | foundation-orange-60      | square  |
+
+## Data Elements
+
+| Element          | Icon (name)            | Background color (class) | Shape  |
+|------------------|------------------------|---------------------------|--------|
+| Create Records   | `standard:record_create`  | foundation-pink-60      | square |
+| Update Records   | `standard:record_update`  | foundation-pink-60      | square |
+| Get Records      | `standard:record_lookup`  | foundation-pink-60      | square |
+| Delete Records   | `standard:record_delete` | foundation-pink-60      | square |
+
+## Implementation Notes
+
+- **Circular**: Use `slds-icon_container_circle` and `--slds-c-icon-radius-border: 9999px` (or equivalent).
+- **Square**: Default icon container (no circle class).
+- **Diamond**: (Not used for decision; decision uses square.) Use custom class `alc-icon-shape-diamond` only if a diamond shape is required elsewhere.
+- **Colors**: Map to SLDS palette tokens, e.g. `vibrant-teal-50` → `--slds-g-color-palette-teal-50`, `foundation-blue-60` → `--slds-g-color-palette-blue-60`, `foundation-blue-20` → `--slds-g-color-palette-blue-20`, `foundation-orange-60` → `--slds-g-color-palette-orange-60`, `foundation-pink-60` → `--slds-g-color-palette-pink-60`, `vibrant-red-50` → `--slds-g-color-palette-red-50`.
+
+## Data Rows (Metrics) Visibility
+
+- **Data rows** (e.g. "Total Runs" metric row on element cards) MUST only be shown when the flow is **activated**.
+- In **inactive** (draft) flows, do not render or display the metric/data row on element cards.
+- Implement by: rendering the metric row only when `isFlowActivated === true`, or hiding it via CSS when the host has `data-flow-draft` (draft = inactive).
+
+## Layout: No Overlap
+
+- **Element cards and connectors MUST NOT overlap** with each other.
+- When laying out the flow (auto-layout or manual), ensure sufficient spacing so that no card intersects another card and no connector line crosses or overlaps another connector or card.
+- Fault paths, decision branches, loop paths, and main path connectors must be positioned so that their bounding areas do not overlap; use spacing, offsets, or routing so each element and connector has a distinct, non-overlapping region.
+
+## Fault Path Availability
+
+- **"Add Fault Path"** is only available for:
+  - **Data Elements**: Create Records, Update Records, Get Records, Delete Records
+  - **Interaction Elements**: Action, Subflow
+- Fault path is not available for Start, End, Screen, Decision, Assignment, Loop, or other element types.
+
+## Element Card Actions Menu (Three-Dots)
+
+- **Visibility** – The three-dots actions button MUST be shown only on hover (or focus-within) of the element card. Use a wrapper (e.g. `element-menu-wrapper`) with `opacity: 0` by default and `opacity: 1` on `.alc-element-card:hover .element-menu-wrapper` and `.element-menu-wrapper.is-open` so the open menu stays visible. For branch cards (cards on decision branches), apply the same pattern: show three-dots only on hover/focus or when that card’s menu is open.
+- **Per-card interaction** – Only one card’s menu may be open at a time. Opening a menu sets open state to that card’s id (main path node id or branch card id). When the menu is open, only that card’s wrapper has the open class (e.g. `is-open`); do not make all cards’ three-dots visible when any menu is open. Force dropdown visibility only for the open card’s wrapper (e.g. `:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open .slds-dropdown`).
+- **Dropdown on top** – When the three-dots dropdown is open, the compound node containing that card MUST be raised above other flow elements (e.g. `z-index: 10000`) so the dropdown is not clipped and appears on top. Use a class on the compound node (e.g. `element-menu-open`) when the open menu belongs to that node or to a branch card inside it.
+- **Element details panel** – The element details (property) panel MUST open only when the user clicks the element card body (e.g. label, icon, card area). Clicks on the three-dots button or any dropdown menu item (Edit, Cut, Delete, Add Fault Path, Remove Fault Path) MUST NOT open the panel. In the card click handler, ignore events whose target is inside `.element-menu-wrapper`, `.slds-dropdown`, `.slds-dropdown__list`, `.slds-dropdown__item`, or the trigger (e.g. `[aria-haspopup="menu"]`).
+
+---
+
+# Dynamic Rules: Fault Path
+
+When a fault path is present on an element, apply these rules for structure, styling, and behavior.
+
+## Structure (order and layout)
+
+1. **Fault path wrapper** – Absolute-positioned container to the right of the main card; expands the compound node’s width (e.g. `min-width: card width + fault column width`). Use a single wrapper for the entire fault path.
+2. **L-shaped connector** – SVG path from the card (e.g. right edge) horizontally right, then vertically down. **Stroke**: red palette token (e.g. `--slds-g-color-palette-red-50`). **Style**: dashed (`stroke-dasharray`, e.g. `4 4`).
+3. **Fault badge** – Positioned on the horizontal segment of the L. Label: **"Fault"**. Use SLDS error/negative variant (e.g. `slds-theme_error` or `slds-badge` with error styling).
+4. **Vertical connector** – Straight dashed red line downward from the L. Same stroke and dash as the L.
+5. **Add Element trigger** – On the vertical connector: **+** button to open the Add Element menu (same behavior as main path). When active, show **close (X)** button and inline Add Element menu below.
+6. **Fault path elements** – Vertical stack of element cards (and optionally an End card) below the add trigger. Reuse the same card types and styling as the main path (icon, background color, shape per type). Each row is one card; End element uses the standard End icon (e.g. `utility:stop`, red circular).
+
+## Styling and animation
+
+- **Connectors**: Red, dashed; no fill. Consistent stroke width (e.g. 2px).
+- **Layout**: Fault column has a fixed width (e.g. same as element card width). Vertical connector and cards are centered in that column.
+- **Animation**: When the fault path is added (e.g. after "Add Fault Path" from the element menu), animate the fault path wrapper (e.g. fade-in and optional slight slide-in) so the new path appears smoothly. Use CSS animation (e.g. ~0.28s ease-out).
+
+## Behavior
+
+- **Add Fault Path** – Shown in the element’s three-dot menu only when the element type allows it (see Fault Path Availability). Adds the fault path structure (L, badge, vertical connector, add button). No elements required until the user adds them.
+- **Remove Fault Path** – Shown in the three-dot menu when a fault path exists. Removes the entire fault path and its elements.
+- **Adding elements on fault path** – Use the same Add Element menu and element types as the main path. New elements are appended (or inserted before End) in the fault path element list.
+- **Compound node width** – When the fault path exists, the compound node must reserve width for the fault column (transition min-width smoothly, e.g. ~0.3s ease-out).
+
+---
+
+# Dynamic Rules: Decision Path
+
+When an element is a **Decision**, apply these rules for branches, connectors, and layout.
+
+## Structure (two branches)
+
+1. **Decision branches container** – One row containing two branch regions: **left** and **right** (e.g. "When condition is met" / "When condition is not met" or custom labels). Width matches card layout (e.g. same as element card width or centered).
+2. **Left branch** – Curved or angled connector from the decision card down and left; vertical segment aligned (e.g. left half). **Straight connector** segment with:
+   - Connector **badge** (label, e.g. "When condition is met").
+   - **Add Element** trigger (+ button). When active: show close (X) and inline Add Element menu below.
+3. **Right branch** – Mirror of the left: connector down and right; straight segment with badge and Add Element trigger (and inline menu when active).
+4. **Branch End card** – On the **right** branch only: an **End** element card at the bottom of the right branch (standard End icon and styling). The left branch continues to the next element(s) in the flow; the right branch terminates at this End card.
+
+## Connector styling and layout
+
+- **Branch connectors**: Use main connector stroke color (e.g. neutral palette). Solid stroke; consistent width.
+- **Straight segments**: Same stroke; badge and + button positioned on the segment (e.g. badge centered, trigger below). Vertical spacing (e.g. ~24px) below menu when Add Element is open.
+- **Layout**: When the Add Element menu is open on either branch, the decision connector area can expand (e.g. min-height and top offset for the branch end card) so the menu and any new cards fit. Use smooth transitions (e.g. min-height and top ~0.28s ease-out).
+
+## Behavior
+
+- **Labels** – Each branch’s straight connector has a label (badge). Default or configurable (e.g. "When condition is met" / "When condition is not met"). Use SLDS badge lightest/default for readability.
+- **Add element** – Clicking + on a branch opens the same Add Element menu as the main path. Selecting an element adds it on that branch. Left branch: new card(s) between decision and next main-path element. Right branch: new card(s) between decision and the branch End card.
+- **Animation** – When opening the Add Element popover on a decision branch, use the same entrance animation as other Add Element menus (e.g. fade or slight scale). Branch menus should not override horizontal positioning (e.g. keep `translateX(-50%)` for centering); use opacity-only or a branch-specific animation so layout stays correct.
+- **Z-index and overlap** – When a branch’s Add Element menu is open, raise the compound node (e.g. `z-index`) so the menu appears above other cards and connectors. Ensure no overlap of cards and connectors across branches and main path (see Layout: No Overlap).
+- **Branch cards and three-dots** – Cards on decision branches (e.g. "Set MeetsEligibility to True" on the left branch, "Set MeetsEligibility to False" on the right) MUST have the same actions menu as main path cards: three-dots visible only on hover (or when that card’s menu is open), click opens dropdown (Edit Element, Cut Element, Delete Element, Add Fault Path when applicable, Remove Fault Path when applicable). Use the same wrapper + dropdown structure and per-card open state (e.g. `openElementMenuId` can be a branch card id). Delete from the dropdown removes that card from the branch’s card array (e.g. `leftBranchCards` / `rightBranchCards`). When a branch card’s menu is open, the parent decision compound node still gets the raised z-index so the dropdown appears on top.

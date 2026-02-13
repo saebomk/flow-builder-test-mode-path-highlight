@@ -4,22 +4,18 @@
     <div class="slds-builder-header_container">
       <header class="slds-builder-header">
         <div class="slds-builder-header__item">
-          <button 
-            class="slds-button slds-button_icon slds-builder-header__item-action" 
-            title="Back"
-            aria-label="Back"
-            onclick={handleBack}>
-            <span class="slds-icon_container slds-current-color">
+          <a href="#" class="slds-builder-header__item-action" title="Back" role="button" tabindex="0" onclick={handleBack}>
+            <span class="slds-icon_container slds-icon-utility-back slds-current-color">
               <lightning-icon icon-name="utility:back" size="x-small" alternative-text="Back"></lightning-icon>
               <span class="slds-assistive-text">Back</span>
             </span>
-          </button>
+          </a>
         </div>
         <div class="slds-builder-header__item">
           <div class="slds-builder-header__item-label slds-media slds-media_center">
             <div class="slds-media__figure">
-              <span class="slds-icon_container slds-current-color">
-                <lightning-icon icon-name="utility:flow" size="x-small" alternative-text="Flow Builder"></lightning-icon>
+              <span class="slds-icon_container slds-icon-utility-builder slds-current-color">
+                <lightning-icon icon-name="utility:builder" size="x-small" alternative-text="Flow Builder"></lightning-icon>
               </span>
             </div>
             <div class="slds-media__body">Flow Builder</div>
@@ -27,18 +23,17 @@
         </div>
         <nav class="slds-builder-header__item slds-builder-header__nav">
           <ul class="slds-builder-header__nav-list">
-            <li class="slds-builder-header__nav-item">
-              <button class="slds-button slds-builder-header__item-action slds-media slds-media_center"
-                aria-haspopup="true" aria-expanded="false" title="View Options">
+            <li class="slds-builder-header__nav-item slds-dropdown-trigger slds-dropdown-trigger_click">
+              <button class="slds-button slds-builder-header__item-action slds-media slds-media_center" aria-haspopup="true" aria-expanded="false" title="Click to open menu">
                 <span class="slds-media__figure">
-                  <span class="slds-icon_container slds-current-color">
+                  <span class="slds-icon_container slds-icon-utility-page slds-current-color">
                     <lightning-icon icon-name="utility:page" size="x-small" alternative-text="Page"></lightning-icon>
                   </span>
                 </span>
                 <span class="slds-media__body">
                   <span class="slds-truncate" title={flowNameWithVersion}>{flowNameWithVersion}</span>
-                  <span class="slds-icon_container slds-current-color slds-m-left_small">
-                    <lightning-icon icon-name="utility:down" size="x-small" alternative-text="Open menu"></lightning-icon>
+                  <span class="slds-icon_container slds-icon-utility-chevrondown slds-current-color slds-m-left_small">
+                    <lightning-icon icon-name="utility:chevrondown" size="x-small" alternative-text="Open menu"></lightning-icon>
                   </span>
                 </span>
               </button>
@@ -53,21 +48,26 @@
         </template>
         <div class="slds-builder-header__item slds-builder-header__utilities">
           <div class="slds-builder-header__utilities-item">
-            <button
-              type="button"
-              class="slds-button slds-button_icon slds-button_icon-container-more slds-button_icon-inverse slds-builder-header__item-action"
-              aria-haspopup="true"
-              aria-expanded="false"
-              title="Flow Builder Help"
-              aria-label="Flow Builder Help">
-              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520">
-                <use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#help"></use>
-              </svg>
-              <svg class="slds-button__icon slds-button__icon_x-small" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520">
-                <use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use>
-              </svg>
-              <span class="slds-assistive-text">Flow Builder Help</span>
-            </button>
+            <a href="#" class="slds-builder-header__item-action slds-media slds-media_center" role="button" tabindex="0">
+              <span class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-utility-settings slds-current-color">
+                  <lightning-icon icon-name="utility:settings" size="x-small" alternative-text="Settings"></lightning-icon>
+                </span>
+              </span>
+              <span class="slds-media__body">
+                <span class="slds-truncate" title="Settings">Settings</span>
+              </span>
+            </a>
+          </div>
+          <div class="slds-builder-header__utilities-item">
+            <a href="#" class="slds-builder-header__item-action slds-media slds-media_center" role="button" tabindex="0">
+              <div class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-utility-help slds-current-color">
+                  <lightning-icon icon-name="utility:help" size="x-small" alternative-text="Help"></lightning-icon>
+                </span>
+              </div>
+              <div class="slds-media__body">Help</div>
+            </a>
           </div>
         </div>
       </header>
@@ -188,7 +188,7 @@
           <div class="card-layout" style={canvasTransformStyle}>
           <template for:each={processedNodes} for:item="node" for:index="index">
             <!-- Compound Node -->
-            <div key={node.id} class="alc-compound-node">
+            <div key={node.id} class={node.compoundNodeClass}>
               <!-- Element Card -->
               <div class="alc-element-card">
                 <div class="element-card">
@@ -260,14 +260,55 @@
                           </span>
                         </template>
                         <template if:true={node.showMenu}>
-                          <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small">
-                            <lightning-button-icon 
-                              variant="container"
-                              icon-name="utility:threedots_vertical"
-                              title="Actions"
-                              aria-expanded="false"
-                              aria-haspopup="menu">
-                            </lightning-button-icon>
+                          <div class="element-menu-wrapper {node.isElementMenuOpen ? 'is-open' : ''}" data-element-menu-area onfocusout={handleElementMenuFocusOut}>
+                            <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small {node.elementMenuOpenClass}">
+                              <lightning-button-icon
+                                class="slds-button_icon-container-more"
+                                variant="container"
+                                icon-name="utility:threedots_vertical"
+                                alternative-text="Actions"
+                                title="Actions"
+                                aria-haspopup="true"
+                                aria-expanded={node.isElementMenuOpen}
+                                data-element-id={node.id}
+                                onclick={handleElementMenuClick}>
+                              </lightning-button-icon>
+                              <template if:true={node.isElementMenuOpen}>
+                                <div class="slds-dropdown slds-dropdown_left">
+                                  <ul class="slds-dropdown__list" role="menu" aria-label="Element actions">
+                                    <li class="slds-dropdown__item" role="presentation">
+                                      <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={node.id} data-action="edit" onclick={handleElementMenuAction}>
+                                        <span class="slds-truncate" title="Edit Element">Edit Element</span>
+                                      </a>
+                                    </li>
+                                    <li class="slds-dropdown__item" role="presentation">
+                                      <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={node.id} data-action="cut" onclick={handleElementMenuAction}>
+                                        <span class="slds-truncate" title="Cut Element">Cut Element</span>
+                                      </a>
+                                    </li>
+                                    <li class="slds-dropdown__item" role="presentation">
+                                      <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={node.id} data-action="delete" onclick={handleElementMenuAction}>
+                                        <span class="slds-truncate" title="Delete Element">Delete Element</span>
+                                      </a>
+                                    </li>
+                                    <template if:true={node.canAddFaultPath}>
+                                      <li class="slds-dropdown__item" role="presentation">
+                                        <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={node.id} onclick={handleAddFaultPath}>
+                                          <span class="slds-truncate" title="Add Fault Path">Add Fault Path</span>
+                                        </a>
+                                      </li>
+                                    </template>
+                                    <template if:true={node.hasFaultPath}>
+                                      <li class="slds-dropdown__item" role="presentation">
+                                        <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={node.id} onclick={handleRemoveFaultPath}>
+                                          <span class="slds-truncate" title="Remove Fault Path">Remove Fault Path</span>
+                                        </a>
+                                      </li>
+                                    </template>
+                                  </ul>
+                                </div>
+                              </template>
+                            </div>
                           </div>
                         </template>
                       </div>
@@ -291,6 +332,7 @@
 
               <!-- Decision branches (Yes/No with branched cards) -->
               <template if:true={node.showDecisionBranches}>
+                <div class="decision-branch-connectors-wrap">
                 <div class="decision-branches">
                   <div class="decision-branch decision-branch-left">
                     <template if:true={node.leftBranch}>
@@ -337,12 +379,6 @@
                         </div>
                       </template>
                     </div>
-                    <!-- Inline Add Element Menu for left branch -->
-                    <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
-                      <div class="add-element-menu-inline branch-menu-left">
-                        <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
-                      </div>
-                    </template>
                   </template>
                   <template if:true={node.rightBranchStraightConnector}>
                     <div class="logic-connector straight decision-connector-right has-badge" style={node.rightBranchStraightConnector.connectorContainerStyle}>
@@ -369,16 +405,16 @@
                         </div>
                       </template>
                     </div>
-                    <!-- Inline Add Element Menu for right branch -->
-                    <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
-                      <div class="add-element-menu-inline branch-menu-right">
-                        <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
-                      </div>
-                    </template>
                   </template>
                 </div>
+                </div>
                 <!-- Left branch cards (Yes: Set MeetsEligibility to True → End) -->
-                <div class="branch-flow branch-flow-left" style={leftBranchFlowStyle}>
+                <div class="branch-flow branch-flow-left">
+                  <template if:true={node.leftBranchStraightConnector.isConnectorActive}>
+                    <div class="add-element-menu-inline branch-menu-inflow">
+                      <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
+                    </div>
+                  </template>
                   <template for:each={node.leftBranchCards} for:item="branchCard" for:index="idx">
                     <div key={branchCard.id} class="branch-card-container">
                       <template if:true={branchCard.showConnectorAbove}>
@@ -429,8 +465,55 @@
                                   </template>
                                 </span>
                                 <template if:true={branchCard.showMenu}>
-                                  <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small">
-                                    <lightning-button-icon variant="container" icon-name="utility:threedots_vertical" title="Actions" aria-expanded="false" aria-haspopup="menu"></lightning-button-icon>
+                                  <div class="element-menu-wrapper {branchCard.isElementMenuOpen ? 'is-open' : ''}" data-element-menu-area onfocusout={handleElementMenuFocusOut}>
+                                    <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small {branchCard.elementMenuOpenClass}">
+                                      <lightning-button-icon
+                                        class="slds-button_icon-container-more"
+                                        variant="container"
+                                        icon-name="utility:threedots_vertical"
+                                        alternative-text="Actions"
+                                        title="Actions"
+                                        aria-haspopup="true"
+                                        aria-expanded={branchCard.isElementMenuOpen}
+                                        data-element-id={branchCard.id}
+                                        onclick={handleElementMenuClick}>
+                                      </lightning-button-icon>
+                                      <template if:true={branchCard.isElementMenuOpen}>
+                                        <div class="slds-dropdown slds-dropdown_left">
+                                          <ul class="slds-dropdown__list" role="menu" aria-label="Element actions">
+                                            <li class="slds-dropdown__item" role="presentation">
+                                              <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} data-action="edit" onclick={handleElementMenuAction}>
+                                                <span class="slds-truncate" title="Edit Element">Edit Element</span>
+                                              </a>
+                                            </li>
+                                            <li class="slds-dropdown__item" role="presentation">
+                                              <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} data-action="cut" onclick={handleElementMenuAction}>
+                                                <span class="slds-truncate" title="Cut Element">Cut Element</span>
+                                              </a>
+                                            </li>
+                                            <li class="slds-dropdown__item" role="presentation">
+                                              <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} data-action="delete" onclick={handleElementMenuAction}>
+                                                <span class="slds-truncate" title="Delete Element">Delete Element</span>
+                                              </a>
+                                            </li>
+                                            <template if:true={branchCard.canAddFaultPath}>
+                                              <li class="slds-dropdown__item" role="presentation">
+                                                <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} onclick={handleAddFaultPath}>
+                                                  <span class="slds-truncate" title="Add Fault Path">Add Fault Path</span>
+                                                </a>
+                                              </li>
+                                            </template>
+                                            <template if:true={branchCard.hasFaultPath}>
+                                              <li class="slds-dropdown__item" role="presentation">
+                                                <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} onclick={handleRemoveFaultPath}>
+                                                  <span class="slds-truncate" title="Remove Fault Path">Remove Fault Path</span>
+                                                </a>
+                                              </li>
+                                            </template>
+                                          </ul>
+                                        </div>
+                                      </template>
+                                    </div>
                                   </div>
                                 </template>
                               </div>
@@ -452,7 +535,12 @@
                   </template>
                 </div>
                 <!-- Right branch cards (No: Set MeetsEligibility to False → End) -->
-                <div class="branch-flow branch-flow-right" style={rightBranchFlowStyle}>
+                <div class="branch-flow branch-flow-right">
+                  <template if:true={node.rightBranchStraightConnector.isConnectorActive}>
+                    <div class="add-element-menu-inline branch-menu-inflow">
+                      <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
+                    </div>
+                  </template>
                   <template for:each={node.rightBranchCards} for:item="branchCard" for:index="idx">
                     <div key={branchCard.id} class="branch-card-container">
                       <template if:true={branchCard.showConnectorAbove}>
@@ -503,8 +591,55 @@
                                   </template>
                                 </span>
                                 <template if:true={branchCard.showMenu}>
-                                  <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small">
-                                    <lightning-button-icon variant="container" icon-name="utility:threedots_vertical" title="Actions" aria-expanded="false" aria-haspopup="menu"></lightning-button-icon>
+                                  <div class="element-menu-wrapper {branchCard.isElementMenuOpen ? 'is-open' : ''}" data-element-menu-area onfocusout={handleElementMenuFocusOut}>
+                                    <div class="element-menu slds-dropdown-trigger slds-dropdown-trigger_click slds-m-left_x-small {branchCard.elementMenuOpenClass}">
+                                      <lightning-button-icon
+                                        class="slds-button_icon-container-more"
+                                        variant="container"
+                                        icon-name="utility:threedots_vertical"
+                                        alternative-text="Actions"
+                                        title="Actions"
+                                        aria-haspopup="true"
+                                        aria-expanded={branchCard.isElementMenuOpen}
+                                        data-element-id={branchCard.id}
+                                        onclick={handleElementMenuClick}>
+                                      </lightning-button-icon>
+                                      <template if:true={branchCard.isElementMenuOpen}>
+                                        <div class="slds-dropdown slds-dropdown_left">
+                                          <ul class="slds-dropdown__list" role="menu" aria-label="Element actions">
+                                            <li class="slds-dropdown__item" role="presentation">
+                                              <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} data-action="edit" onclick={handleElementMenuAction}>
+                                                <span class="slds-truncate" title="Edit Element">Edit Element</span>
+                                              </a>
+                                            </li>
+                                            <li class="slds-dropdown__item" role="presentation">
+                                              <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} data-action="cut" onclick={handleElementMenuAction}>
+                                                <span class="slds-truncate" title="Cut Element">Cut Element</span>
+                                              </a>
+                                            </li>
+                                            <li class="slds-dropdown__item" role="presentation">
+                                              <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} data-action="delete" onclick={handleElementMenuAction}>
+                                                <span class="slds-truncate" title="Delete Element">Delete Element</span>
+                                              </a>
+                                            </li>
+                                            <template if:true={branchCard.canAddFaultPath}>
+                                              <li class="slds-dropdown__item" role="presentation">
+                                                <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} onclick={handleAddFaultPath}>
+                                                  <span class="slds-truncate" title="Add Fault Path">Add Fault Path</span>
+                                                </a>
+                                              </li>
+                                            </template>
+                                            <template if:true={branchCard.hasFaultPath}>
+                                              <li class="slds-dropdown__item" role="presentation">
+                                                <a href="javascript:void(0)" role="menuitem" tabindex="0" data-element-id={branchCard.id} onclick={handleRemoveFaultPath}>
+                                                  <span class="slds-truncate" title="Remove Fault Path">Remove Fault Path</span>
+                                                </a>
+                                              </li>
+                                            </template>
+                                          </ul>
+                                        </div>
+                                      </template>
+                                    </div>
                                   </div>
                                 </template>
                               </div>
@@ -593,6 +728,93 @@
                   </div>
                 </template>
               </template>
+
+              <!-- Fault path (dotted red L-shaped line, Fault badge, add button, then elements) -->
+              <template if:true={node.faultPathData}>
+                <div class="fault-path-wrapper" style={node.faultPathData.wrapperStyle}>
+                  <div class="fault-path-l logic-connector fault-path-connector" style={node.faultPathData.containerStyle}>
+                    <svg height={node.faultPathData.svgHeight} width={node.faultPathData.svgWidth} class="fault-path-svg" style={node.faultPathData.svgStyle} aria-hidden="true">
+                      <path d={node.faultPathData.pathData} stroke={node.faultPathData.strokeColor} stroke-width={node.faultPathData.strokeWidth} stroke-dasharray={node.faultPathData.strokeDasharray} fill="none"></path>
+                    </svg>
+                  </div>
+                  <div class="connector-badge fault-badge slds-badge_container" style={node.faultPathData.badgeStyle}>
+                    <span class="slds-badge slds-theme_error" title={node.faultPathData.badgeLabel}>{node.faultPathData.badgeLabel}</span>
+                  </div>
+                  <div class="fault-path-flow-container">
+                    <div class="fault-path-vertical" style={node.faultPathData.verticalConnectorStyle}>
+                      <div class="logic-connector straight fault-path-straight" style={node.faultPathData.verticalConnectorData.containerStyle}>
+                        <svg height={node.faultPathData.verticalConnectorData.svgHeight} width={node.faultPathData.verticalConnectorData.svgWidth} class="straight fault-path-straight-svg" style={node.faultPathData.verticalConnectorData.svgStyle}>
+                          <g>
+                            <path d={node.faultPathData.verticalConnectorData.pathData} stroke={node.faultPathData.verticalConnectorData.strokeColor} stroke-width={node.faultPathData.verticalConnectorData.strokeWidth} stroke-dasharray={node.faultPathData.verticalConnectorData.strokeDasharray} fill="none"></path>
+                          </g>
+                        </svg>
+                        <div class="trigger-wrapper">
+                          <template if:false={node.faultPathData.isConnectorActive}>
+                            <button class="slds-button slds-button_icon connector slds-button_icon-small" aria-haspopup="dialog" tabindex="0" type="button" aria-label="Add element" title="Add element" data-connector-id={node.faultPathData.connectorId} onclick={handleAddElementClick}>
+                              <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Add element"></lightning-icon>
+                              <span class="slds-assistive-text">Add element</span>
+                            </button>
+                          </template>
+                          <template if:true={node.faultPathData.isConnectorActive}>
+                            <button class="slds-button slds-button_icon connector connector-close slds-button_icon-small" tabindex="0" type="button" aria-label="Close menu" title="Close menu" onclick={handleCloseButtonClick}>
+                              <lightning-icon icon-name="utility:close" size="x-small" variant="inverse" alternative-text="Close menu"></lightning-icon>
+                              <span class="slds-assistive-text">Close menu</span>
+                            </button>
+                          </template>
+                        </div>
+                      </div>
+                      <template if:true={node.faultPathData.isConnectorActive}>
+                        <div class="add-element-menu-inline fault-path-add-menu">
+                          <main-add-element-menu onelementselect={handleAddElementSelect}></main-add-element-menu>
+                        </div>
+                      </template>
+                      <div class="fault-path-elements" style={node.faultPathData.elementsWrapperStyle}>
+                        <template for:each={node.faultPathData.elements} for:item="faultEl">
+                          <div key={faultEl.id} class="fault-path-element-row">
+                            <template if:true={faultEl.isEndElement}>
+                              <div class="alc-element-card fault-path-card">
+                                <div class="element-card">
+                                  <div class="slds-card base-card border is-end-element" tabindex="-1" role="menu" aria-label="End">
+                                    <div class="slds-card__header">
+                                      <div class="element-info">
+                                        <span>
+                                          <lightning-icon class="background-red slds-icon_container_circle slds-icon-utility-stop slds-icon_container" icon-name="utility:stop" size="small" variant="inverse" alternative-text="End"></lightning-icon>
+                                        </span>
+                                        <span class="text-container">
+                                          <span class="text-element-label slds-truncate" title="End">{faultEl.label}</span>
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </template>
+                            <template if:false={faultEl.isEndElement}>
+                              <div class="alc-element-card fault-path-card">
+                                <div class="element-card">
+                                  <div class="slds-card base-card border">
+                                    <div class="slds-card__header">
+                                      <div class="element-info">
+                                        <span>
+                                          <lightning-icon class={faultEl.iconClass} icon-name={faultEl.iconName} size="small" variant="inverse" alternative-text={faultEl.label}></lightning-icon>
+                                        </span>
+                                        <span class="text-container">
+                                          <span class="text-element-label slds-truncate" title={faultEl.label}>{faultEl.label}</span>
+                                          <div class="text-element-type slds-truncate"><span class="element-type-label">{faultEl.description}</span></div>
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </template>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </template>
             </div>
           </template>
         </div>
@@ -652,4 +874,7 @@
     </div>
 
   </main>
+  <template if:true={hasElementMenuBackdropVisible}>
+    <div class={elementMenuBackdropClass} role="presentation" onclick={handleElementMenuBackdropClick} aria-hidden="true"></div>
+  </template>
 </template>

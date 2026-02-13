@@ -1,50 +1,170 @@
-/* Card Styles */
-.slds-card {
-  --slds-c-card-header-spacing-block-end: 0;
-  --slds-c-card-body-spacing-block-start: 0;
-  --slds-c-card-body-spacing-block-end: 0;
-  border: 1px solid var(--sds-g-color-border-1, #c9c9c9);
-  border-radius: var(--slds-g-radius-border-2, 0.25rem);
-  overflow: hidden;
-  background-color: var(--sds-g-color-surface-1, #ffffff);
-}
-
 .slds-card__body {
   overflow: hidden;
+  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
 }
 
-/* Table Page Header Padding */
-.slds-card__header.slds-page-header {
-  padding: 0.5rem 0.75rem;
+/* Recently Modified card: white background */
+.recently-modified-card {
+  box-shadow: none;
+  /* Hide the automatically generated card header */
+  --slds-c-card-header-spacing-block-start: 0 !important;
+  --slds-c-card-header-spacing-block-end: 0 !important;
+  --slds-c-card-header-spacing-inline-start: 0 !important;
+  --slds-c-card-header-spacing-inline-end: 0 !important;
+  /* Set card body padding to 0 */
+  --slds-c-card-body-spacing-block-start: 0 !important;
+  --slds-c-card-body-spacing-block-end: 0 !important;
+  --slds-c-card-body-spacing-block: 0 !important;
+  --slds-c-card-body-spacing-inline-start: 0 !important;
+  --slds-c-card-body-spacing-inline-end: 0 !important;
+  --slds-c-card-body-spacing-inline: 0 !important;
 }
 
-/* Table Page Header Label Text Alignment */
-.slds-card__header.slds-page-header .slds-grid.slds-wrap {
+/* Hide the card header wrapper */
+.recently-modified-card ::slotted([slot="header"]),
+.recently-modified-card .slds-card__header {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Full-width, full-height table page */
+.table-page-full {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.table-page-full .slds-card_full-height {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.table-page-full .slds-card__body_table {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Remove gap between header and table body */
+.recently-modified-card .slds-page-header + .slds-card__body_table {
   margin-top: 0;
-  padding: 0;
+  margin-bottom: 0;
+  background-color: transparent;
 }
 
-.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child {
+/* Search input spacing */
+.flows-search-input {
+  margin-right: var(--slds-g-spacing-2);
+}
+
+/* Center the page header icon in its container */
+.recently-modified-card .slds-page-header .slds-media__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 12px;
+}
+
+.recently-modified-card .slds-page-header .slds-page-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon container styling */
+.flows-icon-button {
+  background: transparent;
+  border: none;
   padding: 0;
   display: flex;
   align-items: center;
-  text-align: left;
-  margin-left: 0;
-  padding-left: 0;
+  justify-content: center;
+  position: relative;
 }
 
-.slds-card__header.slds-page-header .slds-grid.slds-wrap .slds-col:first-child p {
-  margin: 0;
-  padding: 0;
-  text-align: left;
+.flows-icon-button::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+  display: none;
+}
+
+/* Alternative: Style the wrapper div that contains the datatable */
+.datatable-wrapper {
+  border-top: 1px solid var(--slds-g-color-border-1, #c9c9c9) !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.flows-icon-button:hover::after {
+  display: none;
+}
+
+/* Title wrapper for flex layout */
+.flows-title-wrapper {
   display: flex;
   align-items: center;
+  gap: 6px;
 }
 
-.slds-card__body_table {
-  margin-block-start: 0;
-  margin-block-end: 0;
-  padding: 0;
+/* Title container */
+.flows-title-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--slds-g-spacing-1);
+}
+
+.home-recently-viewed-title {
+  color: purple;
+}
+
+/* Ensure button menu dropdown appears above table */
+lightning-button-menu {
+  position: relative;
+  z-index: 1;
+}
+
+lightning-button-menu .slds-dropdown {
+  z-index: 7000 !important;
+}
+
+/* Datatable container with overflow handling for action menus */
+.slds-scrollable_x,
+.slds-scrollable_y {
+  overflow: visible !important;
+}
+
+lightning-datatable {
+  overflow: visible !important;
+}
+
+/* Constrain datatable on home tab */
+.recently-modified-card lightning-datatable {
+  width: 100%;
+  max-width: 100%;
 }

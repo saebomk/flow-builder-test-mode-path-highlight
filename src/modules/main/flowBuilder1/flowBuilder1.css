@@ -17,28 +17,54 @@ main {
 
 /* Builder Header Styles */
 .slds-builder-header_container {
-    position: relative !important;
-    inset-block-start: auto;
-    inset-inline-start: auto;
-    background-color: #16325c;
-    border-bottom: 1px solid #0070d2;
+    position: relative;
     width: 100%;
     flex-shrink: 0;
     z-index: 1000;
+    background-color: var(--slds-g-color-surface-inverse-1, #16325c);
+    border-bottom: 1px solid var(--slds-g-color-surface-inverse-2, #061c3f);
+}
+
+.slds-builder-header {
+    display: flex;
+    align-items: stretch;
+    height: var(--slds-s-header-sizing-height, 3.125rem);
+    background-color: var(--slds-g-color-surface-inverse-1, #16325c);
+    color: var(--slds-g-color-on-surface-inverse-1, white);
+}
+
+.slds-builder-header__item {
+    display: flex;
+    align-items: stretch;
+    white-space: nowrap;
+}
+
+.slds-builder-header__item + .slds-builder-header__item {
+    border-inline-start: 1px solid var(--slds-g-color-surface-inverse-2, rgba(255, 255, 255, 0.2));
+}
+
+.slds-builder-header__item-action,
+.slds-builder-header__item-label {
+    padding: 0 var(--slds-g-spacing-4, 1rem);
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
 }
 
 .slds-builder-header__item-action {
-    color: white;
+    color: var(--slds-g-color-on-surface-inverse-1, white);
     border: none;
     background: transparent;
     cursor: pointer;
 }
 
 .slds-builder-header__item-action:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--slds-g-color-surface-inverse-2, rgba(255, 255, 255, 0.1));
 }
 
 .slds-builder-header__nav-list {
+    display: flex;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -46,18 +72,31 @@ main {
 
 .slds-builder-header__nav-item {
     position: relative;
+    display: flex;
+    align-items: stretch;
 }
 
-.slds-builder-header__nav-item .slds-button {
-    color: white;
+.slds-builder-header__nav-item .slds-button,
+.slds-builder-header__nav-item .slds-builder-header__item-action {
+    color: var(--slds-g-color-on-surface-inverse-1, white);
+    height: 100%;
+}
+
+.slds-builder-header__utilities-item {
+    display: flex;
+    align-items: stretch;
+}
+
+.slds-builder-header__utilities-item .slds-builder-header__item-action {
+    height: 100%;
 }
 
 .slds-builder-header__utilities {
     margin-left: auto;
 }
 
-.slds-icon_container.slds-current-color {
-    color: white;
+.slds-builder-header .slds-icon_container.slds-current-color {
+    color: var(--slds-g-color-on-surface-inverse-1, white);
 }
 
 /* Builder Toolbar Styles */
@@ -67,20 +106,13 @@ main {
     position: relative;
     z-index: 999;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
 }
 
-.builder-toolbar__left-group {
+.slds-builder-toolbar__item-group {
     display: flex;
-    gap: 0;
-    align-items: center;
-    flex: 1;
-}
-
-.builder-toolbar__left-group .slds-builder-toolbar__item-group {
-    display: flex;
-    gap: 0;
-    align-items: center;
-    margin-inline-start: 0 !important;
+    gap: 4px;
 }
 
 .builder-toolbar__left-group .slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
@@ -109,28 +141,21 @@ main {
     margin-inline-start: var(--sds-g-spacing-1, 0.25rem);
 }
 
-.builder-toolbar__layout-select {
-    margin-left: 0;
-    width: 120px;
+.builder-toolbar__last-saved {
+    margin-inline-start: var(--sds-g-spacing-3, 0.75rem);
 }
 
-.builder-toolbar__layout-select .slds-form-element__control,
-.builder-toolbar__layout-select .slds-select_container {
-    width: 100%;
+.slds-builder-toolbar__item-group + .slds-builder-toolbar__item-group {
+    margin-inline-start: var(--sds-g-spacing-3, 0.75rem);
 }
 
-/* Use #down icon instead of default CSS chevron for layout select */
-.builder-toolbar__layout-select .slds-select_container::before,
-.builder-toolbar__layout-select .slds-select_container::after {
+.builder-toolbar__build-mode {
     display: none;
 }
 
-.builder-toolbar__layout-select .slds-input-has-icon_right .slds-select {
-    padding-inline-end: var(--slds-g-spacing-6);
-}
-
-.builder-header-status-info {
+.slds-builder-toolbar__actions {
     display: flex;
+    gap: 4px;
     align-items: center;
     gap: 0.75rem;
     margin-right: var(--sds-g-spacing-3, 0.75rem);
@@ -282,6 +307,8 @@ main {
     transform: translateX(0);
     pointer-events: auto;
 }
+
+/* Canvas stays fixed when right panel opens; panel overlays the right side */
 
 .element-details-panel.slds-panel_docked {
     position: absolute;
@@ -508,20 +535,88 @@ main {
     transition: opacity 0.2s ease;
 }
 
-.element-menu {
+.element-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 6999;
+    background: transparent;
+    cursor: default;
+    animation: backdropFadeIn 0.2s ease-out;
+}
+
+@keyframes backdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.element-menu-backdrop_no-pointer-events {
+    pointer-events: none;
+}
+
+.element-menu-wrapper {
     display: flex;
     align-items: center;
+    position: relative;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
 }
 
+/* Only show three-dots per card: on hover/focus or when this card's menu is open (.is-open) */
 .alc-element-card:hover .description-container,
-.alc-element-card:hover .element-menu,
+.alc-element-card:hover .element-menu-wrapper,
 .alc-element-card:focus-within .description-container,
-.alc-element-card:focus-within .element-menu {
+.alc-element-card:focus-within .element-menu-wrapper,
+.element-menu-wrapper.is-open {
     opacity: 1;
     pointer-events: auto;
+}
+
+/* When any menu is open, only the open card's dropdown is forced visible (per-card interaction) */
+:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open .element-menu.slds-dropdown-trigger_click .slds-dropdown,
+:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open .slds-dropdown {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+:host([data-element-menu-open="true"]) .element-menu-wrapper.is-open {
+    position: relative;
+    z-index: 7001;
+}
+
+/* Card with open three-dots menu stacks on top so dropdown appears above all flow elements */
+.alc-compound-node.element-menu-open {
+    position: relative;
+    z-index: 10000;
+}
+
+:host([data-element-menu-open="true"]) {
+    overflow: visible;
+}
+
+:host([data-element-menu-open="true"]) main {
+    overflow: visible;
+    position: relative;
+    z-index: 7000;
+}
+
+:host([data-element-menu-open="true"]) .slds-flow-canvas__content {
+    overflow: visible;
+}
+
+:host([data-element-menu-open="true"]) .canvas-zoom-wrapper,
+:host([data-element-menu-open="true"]) .card-layout,
+:host([data-element-menu-open="true"]) .alc-compound-node,
+:host([data-element-menu-open="true"]) .alc-element-card,
+:host([data-element-menu-open="true"]) .element-card {
+    overflow: visible;
+}
+
+.element-menu {
+    display: flex;
+    align-items: center;
+    position: relative;
 }
 
 .element-menu-body-container {
@@ -591,6 +686,13 @@ main {
     display: block !important;
 }
 
+/* Single positioning context so right-branch path and straight connector share the same 50% */
+.decision-branch-connectors-wrap {
+    position: relative;
+    width: 100%;
+    max-width: var(--alc-element-card-width, 285px);
+}
+
 /* Decision branches row: left branch (Yes) | right branch (No) */
 .decision-branches {
     display: flex;
@@ -644,7 +746,9 @@ main {
     position: relative;
     overflow: visible;
     gap: 0;
+    transition: min-height 0.28s ease-out;
 }
+
 
 .decision-connectors .logic-connector.straight.decision-connector-left {
     position: absolute;
@@ -694,6 +798,20 @@ main {
 
 .branch-element-card {
     width: var(--alc-element-card-width, 285px);
+}
+
+/* Branch card three-dots: show only on hover or when this card's menu is open */
+.branch-element-card .element-menu-wrapper {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.branch-element-card:hover .element-menu-wrapper,
+.branch-element-card:focus-within .element-menu-wrapper,
+.branch-element-card .element-menu-wrapper.is-open {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 /* Connection link for cards with multiple incoming connectors */
@@ -778,72 +896,107 @@ main {
     --slds-c-icon-color-foreground: var(--slds-g-color-neutral-base-100, #fff);
 }
 
-/* Add Element Menu Inline */
-.add-element-menu-inline {
+@keyframes faultPathIn {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Compound node with fault path: widen to fit fault path column */
+.alc-compound-node.has-fault-path {
+    width: auto;
+    min-width: calc(var(--alc-element-card-width, 285px) + 285px);
+    position: relative;
+    transition: min-width 0.3s ease-out;
+}
+
+@keyframes dropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.element-menu .slds-dropdown {
+    display: block;
+    position: absolute;
+    right: 0;
+    left: auto;
+    top: 100%;
+    margin-top: var(--sds-g-spacing-1, 0.25rem);
+    z-index: 7000;
+    animation: dropdownIn 0.2s ease-out;
+}
+
+/* Fault path wrapper - absolute positioned container */
+.fault-path-wrapper {
+    position: absolute;
+    overflow: visible;
+    pointer-events: auto;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: faultPathIn 0.28s ease-out;
+}
+
+.fault-path-flow-container {
+    position: absolute;
+    left: 311px;
+    top: 58px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 285px;
+}
+
+.fault-path-l {
+    overflow: visible;
+    z-index: 0;
+}
+
+.fault-path-svg path {
+    stroke: var(--slds-g-color-palette-red-50);
+    stroke-dasharray: 4 4;
+}
+
+.fault-badge {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.fault-path-vertical {
+    pointer-events: auto;
+}
+
+.fault-path-straight path {
+    stroke: var(--slds-g-color-palette-red-50);
+    stroke-dasharray: 4 4;
+}
+
+.fault-path-elements {
+    width: 100%;
+}
+
+.fault-path-element-row {
+    width: 100%;
     display: flex;
     justify-content: center;
-    padding: 0;
-    margin-top: -4px;
-    margin-bottom: 24px;
-    position: relative;
-    z-index: 10;
 }
 
-/* Vertical connector line below menu */
-.add-element-menu-inline::after {
-    content: '';
-    position: absolute;
-    bottom: -24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 2px;
-    height: 24px;
-    background-color: var(--slds-g-color-neutral-base-50, #706e6b);
-}
-
-/* Branch Add Element Menu styles */
-.add-element-menu-inline.branch-menu-left {
-    position: absolute;
-    top: 72px;
-    left: calc(50% - 155.5px);
-    transform: translateX(-50%);
-    margin: 0;
-    z-index: 1000;
-}
-
-.add-element-menu-inline.branch-menu-right {
-    position: absolute;
-    top: 72px;
-    left: calc(50% + 147.5px);
-    transform: translateX(-50%);
-    margin: 0;
-    z-index: 1000;
-}
-
-/* Vertical line below branch menus to connect to cards */
-/* 24px margin below menu */
-.add-element-menu-inline.branch-menu-left::after,
-.add-element-menu-inline.branch-menu-right::after {
-    height: 24px;
-    bottom: -24px;
-}
-
-.add-element-menu-inline.branch-card-menu {
-    margin-top: 0;
-    margin-bottom: 24px;
-}
-
-/* Push branch flows down and behind menu when menu is open */
-/* Uses .menu-open class added via JavaScript when connector menu is active */
-/* Menu starts at 72px, max-height 480px = bottom at 552px, + 24px line = 576px */
-.branch-flow.menu-open {
-    top: 576px;
-    z-index: 1;
-}
-
-/* Give branch flows a base z-index so the menu can appear above them */
-.branch-flow {
-    z-index: 5;
+.fault-path-card .base-card {
+    width: var(--alc-element-card-width, 285px);
 }
 
 /* Node context menu (Build: Copy/Cut/Delete; Test: Set/Remove Start/End) */
@@ -903,3 +1056,4 @@ main {
     background: rgba(255, 255, 255, 0.7);
     z-index: 2000;
 }
+

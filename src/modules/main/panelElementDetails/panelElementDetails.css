@@ -59,6 +59,7 @@
 .element-details-panel .slds-panel__body {
     overflow-y: auto;
     height: calc(100% - 56px);
+    overscroll-behavior: contain;
 }
 
 /* Icon background colors */

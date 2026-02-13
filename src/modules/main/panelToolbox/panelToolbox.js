@@ -29,4 +29,9 @@ export default class PanelToolbox extends LightningElement {
   handleClose() {
     this.dispatchEvent(new CustomEvent('close'));
   }
+
+  handleWheel(event) {
+    // Stop wheel events from propagating to the canvas
+    event.stopPropagation();
+  }
 }

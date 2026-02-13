@@ -91,6 +91,11 @@ export default class FlowBuilder2 extends LightningElement {
   get contextMenuStyle() { return `position: fixed; left: ${this.contextMenuX}px; top: ${this.contextMenuY}px; z-index: 10001;`; }
   get isContextMenuNodeStart() { return !!this.contextMenuNodeId && this.startNodeId === this.contextMenuNodeId; }
   get isContextMenuNodeEnd() { return !!this.contextMenuNodeId && this.endNodeId === this.contextMenuNodeId; }
+  canvasLayout = 'auto-layout'; // 'auto-layout' or 'free-form'
+
+  get canvasLayoutLabel() {
+    return this.canvasLayout === 'auto-layout' ? 'Auto-Layout' : 'Free-Form';
+  }
 
   zoomLevel = 1;
   initialFitDone = false;
@@ -108,8 +113,112 @@ export default class FlowBuilder2 extends LightningElement {
   @track showAddElementMenu = false;
   @track addElementMenuPosition = { top: 0, left: 0 };
   @track activeConnectorId = null;
-  
-  
+
+  // Element card three-dots menu (e.g. Add Fault Path, Edit, Cut, Delete)
+  @track openElementMenuId = null;
+  cutElementId = null; // Shell: element id cut for paste
+  @track _elementMenuBackdropVisible = false;
+  @track _elementMenuBackdropClickable = false;
+  _elementMenuMouseDownOnTrigger = false;
+  _elementMenuBackdropTimeout = null;
+  _elementMenuBackdropClickableTimeout = null;
+
+  /** Instrumentation: log when menu state changes to trace unwanted close. Remove after fix. */
+  _setOpenElementMenuId(value) {
+    const prev = this.openElementMenuId;
+    this.openElementMenuId = value;
+    if (value) {
+      if (this._elementMenuBackdropTimeout) clearTimeout(this._elementMenuBackdropTimeout);
+      if (this._elementMenuBackdropClickableTimeout) clearTimeout(this._elementMenuBackdropClickableTimeout);
+      this._elementMenuBackdropVisible = false;
+      this._elementMenuBackdropClickable = false;
+      this._elementMenuBackdropTimeout = setTimeout(() => {
+        this._elementMenuBackdropTimeout = null;
+        if (this.openElementMenuId) {
+          this._elementMenuBackdropVisible = true;
+          this._elementMenuBackdropClickableTimeout = setTimeout(() => {
+            this._elementMenuBackdropClickableTimeout = null;
+            if (this.openElementMenuId) this._elementMenuBackdropClickable = true;
+          }, 250);
+        }
+      }, 100);
+    } else {
+      if (this._elementMenuBackdropTimeout) clearTimeout(this._elementMenuBackdropTimeout);
+      if (this._elementMenuBackdropClickableTimeout) clearTimeout(this._elementMenuBackdropClickableTimeout);
+      this._elementMenuBackdropTimeout = null;
+      this._elementMenuBackdropClickableTimeout = null;
+      this._elementMenuBackdropVisible = false;
+      this._elementMenuBackdropClickable = false;
+    }
+    if (prev !== value) {
+      const stack = new Error().stack || '';
+      // eslint-disable-next-line no-console
+      console.warn('[element-menu] openElementMenuId', prev, '->', value, stack);
+    }
+  }
+
+  connectedCallback() {
+    this._boundCloseElementMenuOnOutsideClick = this._closeElementMenuOnOutsideClick.bind(this);
+    document.addEventListener('click', this._boundCloseElementMenuOnOutsideClick, false);
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('click', this._boundCloseElementMenuOnOutsideClick, false);
+    if (this._elementMenuBackdropTimeout) clearTimeout(this._elementMenuBackdropTimeout);
+    if (this._elementMenuBackdropClickableTimeout) clearTimeout(this._elementMenuBackdropClickableTimeout);
+    this._elementMenuBackdropTimeout = null;
+    this._elementMenuBackdropClickableTimeout = null;
+  }
+
+  _closeElementMenuOnOutsideClick(event) {
+    if (event.button !== 0 || !this.openElementMenuId) return;
+    const path = event.composedPath();
+    const menuAreas = this.template.querySelectorAll('[data-element-menu-area]');
+    const isInsideElementMenu = path.some((node) => {
+      if (node.nodeType !== 1) return false;
+      const el = node.getRootNode && node.getRootNode() instanceof ShadowRoot ? node.getRootNode().host : node;
+      if (el.classList && (
+        el.classList.contains('element-menu') ||
+        el.classList.contains('element-menu-wrapper') ||
+        el.classList.contains('slds-dropdown') ||
+        el.classList.contains('slds-dropdown__list') ||
+        el.classList.contains('slds-dropdown__item')
+      )) return true;
+      if (el.dataset && el.dataset.elementMenuArea !== undefined) return true;
+      return Array.from(menuAreas).some((area) => area.contains(el));
+    });
+    if (!isInsideElementMenu) {
+      setTimeout(() => {
+        if (this.openElementMenuId) this._setOpenElementMenuId(null);
+      }, 0);
+    }
+  }
+
+  renderedCallback() {
+    if (this.openElementMenuId) {
+      this.setAttribute('data-element-menu-open', 'true');
+    } else {
+      this.removeAttribute('data-element-menu-open');
+    }
+  }
+
+  get hasElementMenuOpen() {
+    return Boolean(this.openElementMenuId);
+  }
+
+  get hasElementMenuBackdropVisible() {
+    return Boolean(this.openElementMenuId && this._elementMenuBackdropVisible);
+  }
+
+  get elementMenuBackdropClass() {
+    const base = 'element-menu-backdrop';
+    return this._elementMenuBackdropClickable ? base : `${base} element-menu-backdrop_no-pointer-events`;
+  }
+
+  handleElementMenuBackdropClick() {
+    if (!this._elementMenuBackdropClickable) return;
+    this._setOpenElementMenuId(null);
+  }
 
   get flowNameWithVersion() {
     return `${this.flowName} - V1`;
@@ -334,7 +443,8 @@ export default class FlowBuilder2 extends LightningElement {
     requestAnimationFrame(tryFit);
   }
 
-  handleBack() {
+  handleBack(event) {
+    if (event) event.preventDefault();
     this.dispatchEvent(new CustomEvent('navigatetohome', {
       bubbles: true,
       composed: true
@@ -368,13 +478,27 @@ export default class FlowBuilder2 extends LightningElement {
 
   handleAddElementSelect(event) {
     const selectedValue = event.detail.value;
-    console.log('Add element selected:', selectedValue);
+    const connectorId = this.activeConnectorId;
     this.showAddElementMenu = false;
     this.activeConnectorId = null;
+
+    if (connectorId && connectorId.endsWith('-fault')) {
+      const nodeId = connectorId.slice(11, -5);
+      const node = this.compoundNodes.find((n) => n.id === nodeId);
+      if (node && node.faultPath && node.faultPath.elements && node.faultPath.elements.length > 0) {
+        const newEl = this.createFaultPathElement(selectedValue);
+        if (newEl) {
+          const endIndex = node.faultPath.elements.findIndex((e) => e.isEndElement);
+          const insertAt = endIndex >= 0 ? endIndex : node.faultPath.elements.length;
+          node.faultPath.elements.splice(insertAt, 0, newEl);
+          this.compoundNodes = [...this.compoundNodes];
+        }
+      }
+      return;
+    }
     
     // Handle specific element types - create a new element and open the panel
     if (selectedValue === 'send-to-flow') {
-      // Create a new Send to Flow element
       const newElement = {
         id: `send-to-flow-${Date.now()}`,
         type: 'send-to-flow',
@@ -389,6 +513,32 @@ export default class FlowBuilder2 extends LightningElement {
       this.selectedElement = newElement;
     }
     // TODO: Implement element creation logic for other types
+  }
+
+  createFaultPathElement(selectedValue) {
+    const id = `fault-${selectedValue}-${Date.now()}`;
+    const types = {
+      'screen': { type: 'screen', label: 'New Screen', description: 'Screen', iconName: 'standard:screen' },
+      'action': { type: 'action', label: 'New Action', description: 'Action', iconName: 'utility:fallback' },
+      'subflow': { type: 'subflow', label: 'Subflow', description: 'Subflow', iconName: 'standard:flow' },
+      'assignment': { type: 'assignment', label: 'New Assignment', description: 'Assignment', iconName: 'standard:assignment' },
+      'decision': { type: 'decision', label: 'New Decision', description: 'Decision', iconName: 'standard:decision' },
+      'loop': { type: 'loop', label: 'Loop', description: 'Loop', iconName: 'standard:loop' },
+      'get-records': { type: 'getRecords', label: 'Get Records', description: 'Get Records', iconName: 'standard:record_lookup' },
+      'create-records': { type: 'recordCreate', label: 'Create Records', description: 'Create Records', iconName: 'standard:record_create' },
+      'update-records': { type: 'recordUpdate', label: 'Update Records', description: 'Update Records', iconName: 'standard:record_update' },
+      'delete-records': { type: 'recordDelete', label: 'Delete Records', description: 'Delete Records', iconName: 'standard:record_delete' }
+    };
+    const t = types[selectedValue];
+    if (!t) return null;
+    return {
+      id,
+      type: t.type,
+      label: t.label,
+      description: t.description,
+      iconName: t.iconName,
+      isEndElement: false
+    };
   }
 
   handleAddElementMenuClose() {
@@ -411,12 +561,12 @@ export default class FlowBuilder2 extends LightningElement {
 
   // Computed styles for branch flows - used directly in template
   get leftBranchFlowStyle() {
-    // Push branch flow down when menu is open with 24px gap
-    return this.isLeftBranchMenuOpen ? 'top: 686px; z-index: 1;' : '';
+    // Push branch flow down when menu is open with gap for menu
+    return this.isLeftBranchMenuOpen ? 'top: 710px; z-index: 1;' : '';
   }
 
   get rightBranchFlowStyle() {
-    return this.isRightBranchMenuOpen ? 'top: 686px; z-index: 1;' : '';
+    return this.isRightBranchMenuOpen ? 'top: 710px; z-index: 1;' : '';
   }
 
   handleToolboxClick() {
@@ -437,6 +587,48 @@ export default class FlowBuilder2 extends LightningElement {
       this.activePanel = panel;
       this.panelTitle = 'Errors and Warnings';
     }
+  }
+
+  handleUndo() {
+    // TODO: implement undo
+  }
+
+  handleRedo() {
+    // TODO: implement redo
+  }
+
+  handleBuildModeChange(event) {
+    // TODO: implement build/test mode toggle
+  }
+
+  handleRun() {
+    // TODO: implement run
+  }
+
+  handleDebug() {
+    // TODO: implement debug
+  }
+
+  handleViewTests() {
+    // TODO: implement view tests
+  }
+
+  handleSaveAsNewVersion() {
+    // TODO: implement save as new version
+  }
+
+  handleSave() {
+    // TODO: implement save
+  }
+
+  handleDeactivate() {
+    // TODO: implement deactivate
+  }
+
+  handleLayoutSelect(event) {
+    const selectedValue = event.detail.value;
+    this.canvasLayout = selectedValue;
+    // TODO: implement layout change logic
   }
 
   handlePanelClose() {
@@ -674,6 +866,402 @@ export default class FlowBuilder2 extends LightningElement {
     this.selectedElement = null;
   }
 
+  handleElementMenuFocusOut(event) {
+    // Instrumentation: log when wrapper loses focus (e.g. mouse moved off). Remove after fix.
+    const relatedTarget = event.relatedTarget;
+    const stillInside = relatedTarget && this.template.host?.contains(relatedTarget);
+    // eslint-disable-next-line no-console
+    console.warn('[element-menu] focusout on wrapper', { openId: this.openElementMenuId, stillInside, relatedTarget: relatedTarget?.className });
+  }
+
+  handleElementMenuClick(event) {
+    event.stopPropagation();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    if (!elementId) return;
+    const nextOpen = this.openElementMenuId === elementId ? null : elementId;
+    /* Only open from trigger; never close from trigger click. Close only via outside click or choosing an action. */
+    if (nextOpen === null) {
+      return;
+    }
+    this._setOpenElementMenuId(nextOpen);
+  }
+
+  handleElementMenuAction(event) {
+    event.preventDefault();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    const action = event.currentTarget?.dataset?.action;
+    if (!elementId || !action) return;
+    this._setOpenElementMenuId(null);
+    if (action === 'edit') {
+      this.handleEditElement(elementId);
+    } else if (action === 'cut') {
+      this.handleCutElement(elementId);
+    } else if (action === 'delete') {
+      this.handleDeleteElement(elementId);
+    }
+  }
+
+  handleEditElement(elementId) {
+    // Shell: open element details panel for elementId
+    const node = this.compoundNodes.find((n) => n.id === elementId);
+    if (node) this.selectedElement = node;
+  }
+
+  handleCutElement(elementId) {
+    // Shell: cut element to clipboard for paste
+    this.cutElementId = elementId;
+  }
+
+  handleDeleteElement(elementId) {
+    // Shell: remove element from flow
+    this.compoundNodes = this.compoundNodes.filter((n) => n.id !== elementId);
+  }
+
+  handleAddFaultPath(event) {
+    event.preventDefault();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    if (!elementId) return;
+    const node = this.compoundNodes.find((n) => n.id === elementId);
+    if (!node || !this.canAddFaultPath(node)) return;
+    
+    // Calculate optimal horizontal length to avoid overlaps
+    const horizontalLength = this.calculateFaultPathHorizontalLength(node);
+    
+    node.hasFaultPath = true;
+    node.faultPath = {
+      elements: [
+        {
+          id: `fault-end-${node.id}-${Date.now()}`,
+          type: 'end',
+          label: 'End',
+          description: '',
+          iconName: 'utility:stop',
+          isEndElement: true
+        }
+      ],
+      horizontalLength // Store custom horizontal length
+    };
+    this._setOpenElementMenuId(null);
+    // Force reactivity on compoundNodes
+    this.compoundNodes = [...this.compoundNodes];
+  }
+
+  handleRemoveFaultPath(event) {
+    event.preventDefault();
+    const elementId = event.currentTarget?.dataset?.elementId;
+    if (!elementId) return;
+    const node = this.compoundNodes.find((n) => n.id === elementId);
+    if (!node || !node.hasFaultPath) return;
+    node.hasFaultPath = false;
+    node.faultPath = null;
+    this._setOpenElementMenuId(null);
+    this.compoundNodes = [...this.compoundNodes];
+  }
+
+  calculateFaultPathHorizontalLength(node) {
+    const cardWidth = 285;
+    const defaultHorizontal = 295; // Default from production (295 - 16 - 2 = 277px actual horizontal)
+    const R = 16;
+    const minHorizontal = 80; // Minimum horizontal length
+    
+    // Get node's position and height
+    const nodeTop = node.position?.top || 0;
+    const nodeHeight = this.getCardHeight(node);
+    const nodeBottom = nodeTop + nodeHeight;
+    const nodeRight = cardWidth; // Card ends at 285px
+    
+    // Fault path bounding box (approximate - starts at node's right edge)
+    const faultPathStartX = nodeRight;
+    const faultPathEndX = nodeRight + defaultHorizontal + R; // End of horizontal + second curve
+    const faultPathTop = nodeTop;
+    const faultPathBottom = nodeTop + 58 + 52 + 56 + 52; // Path end + connector + End card + extra
+    
+    let maxHorizontalNeeded = defaultHorizontal;
+    
+    // Check all other nodes for overlap
+    this.compoundNodes.forEach((otherNode) => {
+      if (otherNode.id === node.id) return;
+      
+      const otherTop = otherNode.position?.top || 0;
+      const otherHeight = this.getCardHeight(otherNode);
+      const otherBottom = otherTop + otherHeight;
+      const otherLeft = 0; // Cards start at 0
+      const otherRight = cardWidth; // Cards end at 285px
+      
+      // Check vertical overlap first (if no vertical overlap, no collision possible)
+      if (otherBottom <= faultPathTop || otherTop >= faultPathBottom) return;
+      
+      // Check horizontal overlap
+      // If other card is to the LEFT of fault path start
+      if (otherRight > faultPathStartX && otherLeft < faultPathStartX) {
+        // Other card intrudes into fault path start area - lengthen fault path horizontal
+        const intrusion = otherRight - faultPathStartX;
+        const neededExtension = intrusion + 50; // Add 50px buffer
+        maxHorizontalNeeded = Math.max(maxHorizontalNeeded, defaultHorizontal + neededExtension);
+      }
+      
+      // Check connectors (branch paths, loop paths, etc.) for left intrusion
+      if (otherNode.showDecisionBranches && otherNode.rightBranch) {
+        // Right branch extends right - check if it overlaps with fault path area
+        const branchEndX = otherRight + (otherNode.rightBranch.horizontalLength || 200);
+        if (branchEndX > faultPathStartX && otherLeft < faultPathStartX) {
+          const intrusion = branchEndX - faultPathStartX;
+          const neededExtension = intrusion + 50;
+          maxHorizontalNeeded = Math.max(maxHorizontalNeeded, defaultHorizontal + neededExtension);
+        }
+      }
+    });
+    
+    return Math.max(minHorizontal, maxHorizontalNeeded);
+  }
+
+  /**
+   * Calculate fault path bounding box for collision detection
+   * Returns { left, right, top, bottom } in absolute canvas coordinates
+   */
+  getFaultPathBounds(node) {
+    if (!node.hasFaultPath) return null;
+    
+    const cardWidth = 285;
+    const R = 16;
+    const nodeTop = node.position?.top || 0;
+    const nodeRight = cardWidth;
+    
+    const horizontalLength = node.faultPath?.horizontalLength || 295;
+    const faultPathWidth = horizontalLength + R + 142.5; // Horizontal + arc + half card width
+    
+    // Approximate total height: L-path (58) + vertical connector (52) + End card (56) + buffer (52)
+    const faultPathHeight = 58 + 52 + 56 + 52;
+    
+    return {
+      left: nodeRight,
+      right: nodeRight + faultPathWidth,
+      top: nodeTop,
+      bottom: nodeTop + faultPathHeight
+    };
+  }
+
+  /**
+   * Check for right-side collisions and adjust overlapping elements
+   * Called after fault paths are added to nodes
+   */
+  adjustForFaultPathCollisions(mappedNodes) {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:entry',message:'Collision detection started',data:{nodeCount:mappedNodes.length,nodesWithFaults:mappedNodes.filter(n=>n.hasFaultPath).length},timestamp:Date.now(),hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
+    
+    const cardWidth = 285;
+    const buffer = 50; // Minimum clearance between fault path and other elements
+    
+    // Find all nodes with fault paths
+    const nodesWithFaultPaths = mappedNodes.filter(n => n.hasFaultPath);
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:nodesFound',message:'Fault path nodes found',data:{faultNodeIds:nodesWithFaultPaths.map(n=>n.id)},timestamp:Date.now(),hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
+    
+    nodesWithFaultPaths.forEach(faultNode => {
+      const faultBounds = this.getFaultPathBounds(faultNode);
+      if (!faultBounds) return;
+      
+      // Only extend the branch of the decision that immediately precedes the fault path node in the flow
+      const faultNodeIndex = mappedNodes.findIndex(n => n.id === faultNode.id);
+      const predecessorNode = faultNodeIndex > 0 ? mappedNodes[faultNodeIndex - 1] : null;
+      const predecessorId = predecessorNode?.id || null;
+      
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:bounds',message:'Fault path bounds',data:{nodeId:faultNode.id,bounds:faultBounds,predecessorId},timestamp:Date.now(),hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
+      
+      // Check all other nodes for collisions
+      mappedNodes.forEach(otherNode => {
+        if (otherNode.id === faultNode.id) return;
+        
+        // Only extend branches of the immediate predecessor of the fault path node
+        const isPredecessor = otherNode.id === predecessorId;
+        
+        const otherTop = otherNode.position?.top || 0;
+        const otherHeight = this.getCardHeight(otherNode);
+        const otherBottom = otherTop + otherHeight;
+        const otherLeft = 0;
+        const otherRight = cardWidth;
+        
+        // #region agent log
+        fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:checkNode',message:'Checking node for collision',data:{nodeId:otherNode.id,nodeType:otherNode.type,nodeBounds:{top:otherTop,bottom:otherBottom,left:otherLeft,right:otherRight},faultBounds,verticalOverlap:!(otherBottom <= faultBounds.top || otherTop >= faultBounds.bottom),showDecisionBranches:!!otherNode.showDecisionBranches},timestamp:Date.now(),hypothesisId:'C'})}).catch(()=>{});
+        // #endregion
+        
+        // Check if main card is to the RIGHT of fault path and overlaps both vertically and horizontally
+        const mainCardOverlaps = !(otherBottom <= faultBounds.top || otherTop >= faultBounds.bottom) && 
+                                  (otherLeft < faultBounds.right && otherRight > faultBounds.left);
+        
+        if (mainCardOverlaps && isPredecessor) {
+          // #region agent log
+          fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:collision',message:'Collision detected',data:{faultNodeId:faultNode.id,otherNodeId:otherNode.id,otherNodeType:otherNode.type,hasBranches:!!otherNode.showDecisionBranches,otherBounds:{top:otherTop,bottom:otherBottom,left:otherLeft,right:otherRight}},timestamp:Date.now(),hypothesisId:'C'})}).catch(()=>{});
+          // #endregion
+          
+          // Collision detected on the right side! Only extend the predecessor decision's branches
+          if (otherNode.showDecisionBranches) {
+            const sourceNode = this.compoundNodes.find(n => n.id === otherNode.id);
+            if (sourceNode) {
+              const requiredExtension = (faultBounds.right - otherLeft) + buffer;
+              
+              // #region agent log
+              fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:extend',message:'Extending branches',data:{nodeId:otherNode.id,requiredExtension,leftBranchBefore:otherNode.leftBranch?.horizontalLength,rightBranchBefore:otherNode.rightBranch?.horizontalLength},timestamp:Date.now(),hypothesisId:'D'})}).catch(()=>{});
+              // #endregion
+              
+              if (otherNode.leftBranch) {
+                const currentLength = otherNode.leftBranch.horizontalLength || 200;
+                const newLength = Math.max(currentLength, requiredExtension);
+                sourceNode.customLeftBranchLength = newLength;
+                
+                // Update the already-created branch object immediately
+                otherNode.leftBranch.horizontalLength = newLength;
+                const h = this.branchConnectorHeight;
+                otherNode.leftBranch.pathData = this.getBranchPathData('branchLeft', h, newLength);
+                otherNode.leftBranch.svgWidth = newLength + 4;
+                otherNode.leftBranch.svgStyle = `position: absolute; right: 0; top: 0; width: ${newLength + 4}px; height: ${otherNode.leftBranch.svgHeight}px;`;
+              }
+              
+              if (otherNode.rightBranch) {
+                const currentLength = otherNode.rightBranch.horizontalLength || 200;
+                const newLength = Math.max(currentLength, requiredExtension);
+                sourceNode.customRightBranchLength = newLength;
+                
+                // Update the already-created branch object immediately
+                otherNode.rightBranch.horizontalLength = newLength;
+                const h = this.branchConnectorHeight;
+                otherNode.rightBranch.pathData = this.getBranchPathData('branchRight', h, newLength);
+                otherNode.rightBranch.svgWidth = newLength + 4;
+                otherNode.rightBranch.svgStyle = `position: absolute; left: 0; top: 0; width: ${newLength + 4}px; height: ${otherNode.rightBranch.svgHeight}px;`;
+                otherNode.rightBranch.containerStyle = `position: absolute; left: 50%; width: ${newLength + 4}px; top: 0; height: ${otherNode.rightBranch.svgHeight}px;`;
+              }
+              
+              // #region agent log
+              fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:extendAfter',message:'Branches extended',data:{nodeId:otherNode.id,leftBranchAfter:otherNode.leftBranch?.horizontalLength,rightBranchAfter:otherNode.rightBranch?.horizontalLength},timestamp:Date.now(),hypothesisId:'D'})}).catch(()=>{});
+              // #endregion
+            }
+          }
+        }
+        
+        // Check branch end cards independently (they extend beyond the main card)
+        // This check must be separate from the main card overlap check
+        if (otherNode.showDecisionBranches) {
+          // #region agent log
+          fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:checkingBranches',message:'Checking branch end cards',data:{nodeId:otherNode.id,hasLeftBranch:!!otherNode.leftBranch,hasRightBranch:!!otherNode.rightBranch,leftBranchLength:otherNode.leftBranch?.horizontalLength,rightBranchLength:otherNode.rightBranch?.horizontalLength},timestamp:Date.now(),hypothesisId:'E'})}).catch(()=>{});
+          // #endregion
+          
+          // Right branch end card position
+          if (otherNode.rightBranch) {
+            const branchLength = otherNode.rightBranch.horizontalLength || 200;
+            const branchEndCardLeft = otherRight + branchLength - 142.5; // Card is centered at branch end
+            const branchEndCardRight = branchEndCardLeft + cardWidth;
+            const branchEndCardTop = otherTop + this.branchConnectorHeight + 14; // Below connector
+            const branchEndCardBottom = branchEndCardTop + 56; // End card height
+            
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:rightBranchEndCard',message:'Right branch end card bounds',data:{nodeId:otherNode.id,branchEndCardBounds:{left:branchEndCardLeft,right:branchEndCardRight,top:branchEndCardTop,bottom:branchEndCardBottom},faultBounds},timestamp:Date.now(),hypothesisId:'E'})}).catch(()=>{});
+            // #endregion
+            
+            // Only extend the immediate predecessor's branch (e.g. "Shipping country IS CHANGED" when fault path is on "Find Related Contacts")
+            // Predecessor: extend if horizontal overlap so the "No" path clears the fault path; do not extend other decisions (e.g. "Contacts Found")
+            const horizontalOverlap = branchEndCardLeft < faultBounds.right && branchEndCardRight > faultBounds.left;
+            const shouldExtendRight = isPredecessor && horizontalOverlap;
+            
+            if (shouldExtendRight) {
+              const sourceNode = this.compoundNodes.find(n => n.id === otherNode.id);
+              if (sourceNode && otherNode.rightBranch) {
+                // Dynamic extension: horizontal fault path line width + End element width (so End card just clears the fault path)
+                const faultPathHorizontalLength = faultNode.faultPath?.horizontalLength || 295;
+                const requiredExtension = faultPathHorizontalLength + cardWidth; // no extra clearance
+                const currentLength = otherNode.rightBranch.horizontalLength || 200;
+                const newLength = Math.max(currentLength, requiredExtension);
+                
+                // Store in source node for future renders
+                sourceNode.customRightBranchLength = newLength;
+                
+                // ALSO update the already-created branch object immediately for this render
+                otherNode.rightBranch.horizontalLength = newLength;
+                // Regenerate the path data with the new length
+                const h = this.branchConnectorHeight;
+                otherNode.rightBranch.pathData = this.getBranchPathData('branchRight', h, newLength);
+                otherNode.rightBranch.svgWidth = newLength + 4;
+                otherNode.rightBranch.svgStyle = `position: absolute; left: 0; top: 0; width: ${newLength + 4}px; height: ${otherNode.rightBranch.svgHeight}px;`;
+                otherNode.rightBranch.containerStyle = `position: absolute; left: 50%; width: ${newLength + 4}px; top: 0; height: ${otherNode.rightBranch.svgHeight}px;`;
+
+                // Move badge, vertical connector, and End card to align with end of curved line
+                const connectorWithBadgeHeight = (52 + 20) + 2;
+                const cardBorderWidth = 1;
+                if (otherNode.rightBranchStraightConnector) {
+                  otherNode.rightBranchStraightConnector.connectorContainerStyle = `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: absolute; left: calc(50% + ${newLength}px); transform: translateX(-50%);`;
+                }
+                otherNode.rightBranchEndCardStyle = `left: calc(50% + ${newLength}px); transform: translateX(-50%);`;
+                otherNode.rightBranchMenuStyle = `left: calc(50% + ${newLength}px); transform: translateX(-50%);`;
+                
+                // #region agent log
+                fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:rightBranchExtended',message:'Right branch extended for end card collision',data:{nodeId:otherNode.id,isPredecessor,requiredExtension,newLength},timestamp:Date.now(),hypothesisId:'E'})}).catch(()=>{});
+                // #endregion
+              }
+            }
+          }
+          
+          // Left branch end card position
+          if (otherNode.leftBranch) {
+            const branchLength = otherNode.leftBranch.horizontalLength || 200;
+            const branchEndCardLeft = otherLeft - branchLength - 142.5; // Card is centered at branch end
+            const branchEndCardRight = branchEndCardLeft + cardWidth;
+            const branchEndCardTop = otherTop + this.branchConnectorHeight + 14;
+            const branchEndCardBottom = branchEndCardTop + 56;
+            
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:leftBranchEndCard',message:'Left branch end card bounds',data:{nodeId:otherNode.id,branchEndCardBounds:{left:branchEndCardLeft,right:branchEndCardRight,top:branchEndCardTop,bottom:branchEndCardBottom},faultBounds},timestamp:Date.now(),hypothesisId:'E'})}).catch(()=>{});
+            // #endregion
+            
+            // Only extend the immediate predecessor's branch
+            const leftHorizontalOverlap = branchEndCardLeft < faultBounds.right && branchEndCardRight > faultBounds.left;
+            const shouldExtendLeft = isPredecessor && leftHorizontalOverlap;
+            
+            if (shouldExtendLeft) {
+              const sourceNode = this.compoundNodes.find(n => n.id === otherNode.id);
+              if (sourceNode && otherNode.leftBranch) {
+                const requiredExtension = (faultBounds.right - otherRight) + (cardWidth / 2) + buffer;
+                const currentLength = otherNode.leftBranch.horizontalLength || 200;
+                const newLength = Math.max(currentLength, requiredExtension);
+                
+                sourceNode.customLeftBranchLength = newLength;
+                otherNode.leftBranch.horizontalLength = newLength;
+                const h = this.branchConnectorHeight;
+                otherNode.leftBranch.pathData = this.getBranchPathData('branchLeft', h, newLength);
+                otherNode.leftBranch.svgWidth = newLength + 4;
+                otherNode.leftBranch.svgStyle = `position: absolute; right: 0; top: 0; width: ${newLength + 4}px; height: ${otherNode.leftBranch.svgHeight}px;`;
+                
+                // #region agent log
+                fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:adjustForFaultPathCollisions:leftBranchExtended',message:'Left branch extended for end card collision',data:{nodeId:otherNode.id,isPredecessor,requiredExtension,newLength},timestamp:Date.now(),hypothesisId:'E'})}).catch(()=>{});
+                // #endregion
+              }
+            }
+          }
+        }
+      });
+    });
+  }
+
+  canAddFaultPath(node) {
+    if (!node || node.type === 'start' || node.isEndElement) return false;
+    if (node.hasFaultPath) return false;
+    
+    // Fault Path is only available for Data Elements and Action, Subflow
+    const allowedTypes = [
+      'getRecords',
+      'recordCreate',
+      'recordUpdate',
+      'recordDelete',
+      'action',
+      'subflow'
+    ];
+    
+    return allowedTypes.includes(node.type);
+  }
+
   handleElementLabelChange(event) {
     if (this.selectedElement) {
       this.selectedElement.label = event.detail.value;
@@ -881,6 +1469,7 @@ export default class FlowBuilder2 extends LightningElement {
   calculateAutoLayout() {
     const cardSpacing = 52;
     const badgeExtraLength = 20;
+    const extraSpacingBeforeDecision = 24; // avoid decision connector lines overlapping the card above
     const processedNodes = [];
     
     for (let i = 0; i < this.compoundNodes.length; i++) {
@@ -898,7 +1487,9 @@ export default class FlowBuilder2 extends LightningElement {
         processedNode.showLoopPaths = true;
         connectorHeight = baseHeight;
       } else if (i < this.compoundNodes.length - 1) {
-        connectorHeight = baseHeight;
+        const nextNode = this.compoundNodes[i + 1];
+        const nextIsDecisionWithBranches = nextNode?.type === 'decision' && (nextNode.leftBranchLabel || nextNode.rightBranchLabel);
+        connectorHeight = baseHeight + (nextIsDecisionWithBranches ? extraSpacingBeforeDecision : 0);
       }
       
       processedNode.connectorHeight = connectorHeight;
@@ -969,7 +1560,9 @@ export default class FlowBuilder2 extends LightningElement {
     if (!node.leftBranchLabel) return null;
     const h = this.branchConnectorHeight;
     const ext = this.branchPathExtension;
-    const L = this.branchHorizontalLength;
+    // Read custom length from the source node in compoundNodes (not the mapped node parameter)
+    const sourceNode = this.compoundNodes.find(n => n.id === node.id);
+    const L = sourceNode?.customLeftBranchLength || this.branchHorizontalLength;
     const pathData = this.getBranchPathData('branchLeft', h, L);
     return {
       pathData,
@@ -979,7 +1572,8 @@ export default class FlowBuilder2 extends LightningElement {
       containerStyle: `height: ${h + ext}px; position: relative;`,
       connectorLabel: node.leftBranchLabel,
       connectorHeight: h,
-      connectorClass: 'branchLeft'
+      connectorClass: 'branchLeft',
+      horizontalLength: L // Store actual length used
     };
   }
 
@@ -987,17 +1581,26 @@ export default class FlowBuilder2 extends LightningElement {
     if (!node.rightBranchLabel) return null;
     const h = this.branchConnectorHeight;
     const ext = this.branchPathExtension;
-    const L = this.branchHorizontalLength;
+    // Read custom length from the source node in compoundNodes (not the mapped node parameter)
+    const sourceNode = this.compoundNodes.find(n => n.id === node.id);
+    const L = sourceNode?.customRightBranchLength || this.branchHorizontalLength;
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/b2a8960f-284f-4d1c-bcb3-7fa038273776',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'flowBuilder2.js:getDecisionRightBranch',message:'Creating right branch',data:{nodeId:node.id,customLength:sourceNode?.customRightBranchLength,defaultLength:this.branchHorizontalLength,actualLength:L},timestamp:Date.now(),hypothesisId:'F'})}).catch(()=>{});
+    // #endregion
+    
     const pathData = this.getBranchPathData('branchRight', h, L);
     return {
       pathData,
       svgWidth: L + 4,
       svgHeight: h + ext,
       svgStyle: `position: absolute; left: 0; top: 0; width: ${L + 4}px; height: ${h + ext}px;`,
-      containerStyle: `height: ${h + ext}px; position: relative;`,
+      /* Position from shared 50% so path end (at x=L) always meets the straight connector at 50%+L */
+      containerStyle: `position: absolute; left: 50%; width: ${L + 4}px; top: 0; height: ${h + ext}px;`,
       connectorLabel: node.rightBranchLabel,
       connectorHeight: h,
-      connectorClass: 'branchRight'
+      connectorClass: 'branchRight',
+      horizontalLength: L // Store actual length used
     };
   }
 
@@ -1070,7 +1673,9 @@ export default class FlowBuilder2 extends LightningElement {
     const strokeColorDefault = 'var(--slds-g-color-palette-neutral-40)';
     const strokeWidthBranchDefault = '2';
     const branchVertOffset = 202; // vertical line position (branchHorizontalLength + 2)
-    return nodes.map((node, index) => {
+    const mappedNodes = nodes.map((node, index) => {
+      // Align cards from "Find Related Contacts" (index 2) onwards with the left branch vertical line
+      // Cards before that (Start, Shipping country decision) stay centered
       const alignCenterToLeftBranch = index >= 2;
       const isNestedBranch = index >= 4;
       const connectorId = `connector-${node.id}`;
@@ -1084,9 +1689,16 @@ export default class FlowBuilder2 extends LightningElement {
         metricRowHideClass: this.status === 'Activated' ? '' : 'slds-hide',
         alignCenterToLeftBranch,
         isNestedBranch,
-        compoundNodeClass: alignCenterToLeftBranch 
-          ? (isNestedBranch ? 'alc-compound-node align-center-left-branch align-nested-branch' : 'alc-compound-node align-center-left-branch')
-          : 'alc-compound-node',
+        compoundNodeClass: [
+          'alc-compound-node',
+          alignCenterToLeftBranch ? (isNestedBranch ? 'align-center-left-branch align-nested-branch' : 'align-center-left-branch') : '',
+          node.hasFaultPath ? 'has-fault-path' : '',
+          this.activeConnectorId && (this.activeConnectorId === connectorId || this.activeConnectorId.startsWith(`connector-${node.id}-`)) ? 'add-element-menu-open' : '',
+          this.openElementMenuId === node.id ? 'element-menu-open' : ''
+        ].filter(Boolean).join(' '),
+        isElementMenuOpen: this.openElementMenuId === node.id,
+        elementMenuOpenClass: this.openElementMenuId === node.id ? 'slds-is-open' : '',
+        canAddFaultPath: this.canAddFaultPath(node),
         iconClass: this.getIconClass(node),
         iconSize: this.getIconSize(node),
         cardClass: this.getCardClass(node),
@@ -1129,16 +1741,26 @@ export default class FlowBuilder2 extends LightningElement {
         const connectorWithBadgeHeight = (cardSpacing + badgeExtraLength) + (cardBorderWidth * 2);
         const leftConnectorId = `connector-${node.id}-left`;
         const rightConnectorId = `connector-${node.id}-right`;
+        // When Add Element popover is open, the row expands. Extend both connectors so there's no gap; keep expanded height shorter.
+        // Menu max-height is 360px, positioned at top: 72px, so ends around 432px. Add 24px spacing = 456px
+        const decisionConnectorsExpandedHeight = 456; // matches CSS min-height
+        const isRightBranchMenuOpen = this.activeConnectorId === rightConnectorId;
+        const isLeftBranchMenuOpen = this.activeConnectorId === leftConnectorId;
+        const anyDecisionBranchMenuOpen = isRightBranchMenuOpen || isLeftBranchMenuOpen;
         if (base.leftBranch) {
+          const extendLeftConnector = anyDecisionBranchMenuOpen;
+          const leftHeight = extendLeftConnector ? decisionConnectorsExpandedHeight + cardBorderWidth : connectorWithBadgeHeight;
+          const leftPathEndY = extendLeftConnector ? decisionConnectorsExpandedHeight : cardSpacing + badgeExtraLength + cardBorderWidth;
           base.leftBranchStraightConnector = {
-            pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + badgeExtraLength + cardBorderWidth}`,
+            pathData: `M 2, ${-cardBorderWidth} L 2, ${leftPathEndY}`,
             svgWidth: 4,
-            svgHeight: connectorWithBadgeHeight,
-            svgStyle: `width: 4px; height: ${connectorWithBadgeHeight}px; display: block; margin: 0 auto;`,
+            svgHeight: leftHeight,
+            svgStyle: `width: 4px; height: ${leftHeight}px; display: block; margin: 0 auto;`,
             connectorLabel: node.leftBranchLabel,
             connectorHeight: cardSpacing + badgeExtraLength,
             connectorClass: 'straight',
-            connectorContainerStyle: `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
+            connectorWrapperClass: `logic-connector straight decision-connector-left has-badge${extendLeftConnector ? ' connector-extended' : ''}`,
+            connectorContainerStyle: `height: ${leftHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
             strokeColor: this.getConnectorStrokeColor(node.id, nextNodeId),
             strokeWidth: this.getConnectorStrokeWidth(node.id, nextNodeId),
             connectorId: leftConnectorId,
@@ -1146,20 +1768,27 @@ export default class FlowBuilder2 extends LightningElement {
           };
         }
         if (base.rightBranch) {
+          const rightBranchLength = base.rightBranch.horizontalLength || this.branchHorizontalLength;
+          const extendRightConnector = anyDecisionBranchMenuOpen;
+          const rightHeight = extendRightConnector ? decisionConnectorsExpandedHeight + cardBorderWidth : connectorWithBadgeHeight;
+          const rightPathEndY = extendRightConnector ? decisionConnectorsExpandedHeight : cardSpacing + badgeExtraLength + cardBorderWidth;
           base.rightBranchStraightConnector = {
-            pathData: `M 2, ${-cardBorderWidth} L 2, ${cardSpacing + badgeExtraLength + cardBorderWidth}`,
+            pathData: `M 2, ${-cardBorderWidth} L 2, ${rightPathEndY}`,
             svgWidth: 4,
-            svgHeight: connectorWithBadgeHeight,
-            svgStyle: `width: 4px; height: ${connectorWithBadgeHeight}px; display: block; margin: 0 auto;`,
+            svgHeight: rightHeight,
+            svgStyle: `width: 4px; height: ${rightHeight}px; display: block; margin: 0 auto;`,
             connectorLabel: node.rightBranchLabel,
             connectorHeight: cardSpacing + badgeExtraLength,
             connectorClass: 'straight',
-            connectorContainerStyle: `height: ${connectorWithBadgeHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
+            connectorWrapperClass: `logic-connector straight decision-connector-right has-badge${extendRightConnector ? ' connector-extended' : ''}`,
+            connectorContainerStyle: `height: ${rightHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: absolute; left: calc(50% + ${rightBranchLength}px); transform: translateX(-50%);`,
             strokeColor: this.getConnectorStrokeColor(node.id, nextNodeId),
             strokeWidth: this.getConnectorStrokeWidth(node.id, nextNodeId),
             connectorId: rightConnectorId,
             isConnectorActive: this.activeConnectorId === rightConnectorId
           };
+          base.rightBranchEndCardStyle = `left: calc(50% + ${rightBranchLength}px); transform: translateX(-50%);`;
+          base.rightBranchMenuStyle = `left: calc(50% + ${rightBranchLength}px); transform: translateX(-50%);`;
         }
       }
       if (node.showLoopPaths) {
@@ -1299,8 +1928,89 @@ export default class FlowBuilder2 extends LightningElement {
         const spacerHeight = 120; // Gap between Add loop item and Update the Contacts card
         base.connectorSpacerStyle = `height: ${spacerHeight}px; position: relative;`;
       }
+      if (node.hasFaultPath && node.faultPath && node.faultPath.elements && node.faultPath.elements.length > 0) {
+        base.faultPathData = this.getFaultPathData(node);
+      }
       return base;
     });
+    
+    // Adjust for right-side collisions with fault paths
+    this.adjustForFaultPathCollisions(mappedNodes);
+
+    return mappedNodes;
+  }
+
+  getFaultPathData(node) {
+    const cardHeight = this.getCardHeight(node);
+    const cardWidth = 285;
+    const R = 16; // Arc radius (matches production)
+    
+    // Use custom horizontal length if provided (from collision avoidance), otherwise default
+    const customHorizontal = node.faultPath?.horizontalLength || 295;
+    const horizontalEndX = customHorizontal; // End X of horizontal segment
+    
+    // Production path structure: start at right of card, down, arc right, horizontal, arc down, vertical
+    const startX = 2;
+    const startY = 2;
+    const firstVerticalEnd = 18; // Short vertical down from card
+    const afterFirstArcY = 34; // Y after first arc (down + radius + arc)
+    const afterSecondArcY = 50; // Y after second arc turns down
+    const pathEndY = 58; // Where path ends
+    const buttonStartY = pathEndY + 16; // Add 16px gap below path for badge clearance
+    
+    // Production path: M 2, 2 L 2, 18 A 16 16 0 0 0, 18, 34 L 295, 34 A 16 16 0 0 1, 311, 50 L 311, 58
+    // With custom horizontal: replace 295 with horizontalEndX, and 311 with horizontalEndX + R
+    const pathData = `M ${startX}, ${startY} L ${startX}, ${firstVerticalEnd} A ${R} ${R} 0 0 0 ${startX + R}, ${afterFirstArcY} L ${horizontalEndX}, ${afterFirstArcY} A ${R} ${R} 0 0 1 ${horizontalEndX + R}, ${afterSecondArcY} L ${horizontalEndX + R}, ${pathEndY}`;
+    
+    const faultConnectorId = `connector-${node.id}-fault`;
+    const elements = node.faultPath.elements || [];
+    const faultCardHeight = 56;
+    const connectorGap = 52;
+    
+    // Calculate vertical connector from path end to first element (no gap, 52px height)
+    const verticalConnectorHeight = connectorGap;
+    const cardBorderWidth = 1;
+    const verticalPathData = `M 2, ${-cardBorderWidth} L 2, ${verticalConnectorHeight + cardBorderWidth}`;
+    const verticalSvgHeight = verticalConnectorHeight + (cardBorderWidth * 2);
+    
+    const elementsStartY = pathEndY + verticalConnectorHeight;
+    const totalFaultHeight = elementsStartY + elements.length * (faultCardHeight + connectorGap);
+    const svgWidth = horizontalEndX + R + 4;
+    const svgHeight = pathEndY + 4;
+    
+    return {
+      pathData,
+      svgWidth,
+      svgHeight,
+      svgStyle: `position: absolute; left: 0; top: 0; width: ${svgWidth}px; height: ${svgHeight}px;`,
+      containerStyle: `position: absolute; left: 0; top: 0; width: ${svgWidth}px; height: ${svgHeight}px;`,
+      strokeColor: 'var(--slds-g-color-palette-red-50)',
+      strokeWidth: '2',
+      strokeDasharray: '4 4',
+      connectorId: faultConnectorId,
+      isConnectorActive: this.activeConnectorId === faultConnectorId,
+      badgeLabel: 'Fault',
+      badgeStyle: `left: ${horizontalEndX + R}px; top: ${afterSecondArcY}px; transform: translate(-50%, -50%);`,
+      verticalConnectorStyle: `position: absolute; left: ${horizontalEndX + R}px; transform: translateX(-50%); top: ${pathEndY}px; width: 4px;`,
+      verticalConnectorData: {
+        pathData: verticalPathData,
+        svgHeight: verticalSvgHeight,
+        svgWidth: 4,
+        svgStyle: `width: 4px; height: ${verticalSvgHeight}px; display: block; margin: 0 auto;`,
+        containerStyle: `height: ${verticalSvgHeight}px; margin-top: -${cardBorderWidth}px; margin-bottom: -${cardBorderWidth}px; position: relative;`,
+        strokeColor: 'var(--slds-g-color-palette-red-50)',
+        strokeWidth: '2',
+        strokeDasharray: '4 4'
+      },
+      isFaultMenuActive: this.activeConnectorId === faultConnectorId,
+      verticalConnectorStyle: `position: relative; width: 4px; display: flex; flex-direction: column; align-items: center;`,
+      elementsWrapperStyle: `position: relative; width: 285px; display: flex; flex-direction: column; align-items: center;`,
+      elements: elements.map((el) => ({
+        ...el,
+        iconClass: el.isEndElement ? 'background-red slds-icon_container_circle slds-icon-utility-stop' : this.getIconClass(el)
+      })),
+      wrapperStyle: `position: absolute; left: ${cardWidth}px; top: 0; width: ${svgWidth}px; min-height: ${totalFaultHeight}px;`
+    };
   }
 
   // Element Card helpers
@@ -1328,11 +2038,16 @@ export default class FlowBuilder2 extends LightningElement {
     const baseClasses = 'slds-icon_container';
     const typeClasses = {
       'start': 'background-green slds-icon_container_circle slds-icon-utility-right',
+      'screen': 'background-blue slds-icon-standard-screen',
       'getRecords': 'background-pink slds-icon-standard-record-lookup',
       'decision': 'background-orange slds-icon-standard-decision',
       'assignment': 'background-orange slds-icon-standard-assignment',
       'loop': 'background-orange slds-icon-standard-loop',
       'recordUpdate': 'background-pink slds-icon-standard-record-update',
+      'recordCreate': 'background-pink slds-icon-standard-record-create',
+      'recordDelete': 'background-pink slds-icon-standard-record-delete',
+      'subflow': 'background-blue slds-icon-standard-flow',
+      'action': 'background-blue slds-icon-utility-fallback',
       'end': 'background-red slds-icon_container_circle slds-icon-utility-stop'
     };
 

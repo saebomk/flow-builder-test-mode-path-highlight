@@ -125,4 +125,9 @@ export default class PanelElementDetails extends LightningElement {
     const value = event.detail?.value ?? event.target?.value;
     this.dispatchEvent(new CustomEvent('descriptionchange', { detail: { value } }));
   }
+
+  handleWheel(event) {
+    // Stop wheel events from propagating to the canvas
+    event.stopPropagation();
+  }
 }

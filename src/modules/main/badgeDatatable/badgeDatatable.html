@@ -1,0 +1,93 @@
+<template>
+  <div class="slds-table_container">
+    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout" role="grid">
+      <thead>
+        <tr class="slds-line-height_reset">
+          <template lwc:if={showRowNumberColumn}>
+            <th scope="col" class="slds-text-align_right row-number-column">
+              <span class="slds-assistive-text">Row Number</span>
+            </th>
+          </template>
+          <template for:each={processedColumns} for:item="col">
+            <template lwc:if={col.isAction}>
+              <th key={col.fieldName} scope="col" class="slds-cell-shrink">
+                <span class="slds-assistive-text">Actions</span>
+              </th>
+            </template>
+            <template lwc:elseif={col.sortable}>
+              <th key={col.fieldName} scope="col" aria-sort={col.ariaSort} style={col.colStyle}>
+                <a href="javascript:void(0)" 
+                   class="slds-th__action slds-text-link_reset" 
+                   role="button"
+                   data-field-name={col.fieldName}
+                   onclick={handleSort}>
+                  <span class="slds-assistive-text">Sort by: </span>
+                  <div class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate">
+                    <span class="slds-truncate" title={col.label}>{col.label}</span>
+                    <span class="slds-icon_container slds-icon-utility-arrowdown">
+                      <lightning-icon icon-name={col.sortIconName} size="xx-small" alternative-text="Sort"></lightning-icon>
+                    </span>
+                  </div>
+                </a>
+              </th>
+            </template>
+            <template lwc:else>
+              <th key={col.fieldName} scope="col" style={col.colStyle}>
+                <div class={col.headerClass} title={col.label}>{col.label}</div>
+              </th>
+            </template>
+          </template>
+        </tr>
+      </thead>
+      <tbody>
+        <template for:each={processedData} for:item="row">
+          <tr key={row._key} class="slds-hint-parent">
+            <template lwc:if={showRowNumberColumn}>
+              <td class="slds-text-align_right row-number-column">
+                <div class="slds-truncate">{row._rowNumber}</div>
+              </td>
+            </template>
+            <template for:each={row._cells} for:item="cell">
+              <template lwc:if={cell.isAction}>
+                <td key={cell.fieldName} class="slds-cell-shrink">
+                  <lightning-button-menu
+                    alternative-text="Show actions"
+                    icon-name="utility:down"
+                    variant="border-filled"
+                    menu-alignment={cell.menuAlignment}
+                    data-row-key={row._key}
+                    onselect={handleRowAction}>
+                    <template for:each={cell.rowActions} for:item="action">
+                      <lightning-menu-item key={action.name} value={action.name} label={action.label}></lightning-menu-item>
+                    </template>
+                  </lightning-button-menu>
+                </td>
+              </template>
+              <template lwc:elseif={cell.isBadge}>
+                <td key={cell.fieldName}>
+                  <span class={cell.badgeClass}>{cell.value}</span>
+                </td>
+              </template>
+              <template lwc:elseif={cell.isButton}>
+                <td key={cell.fieldName}>
+                  <lightning-button
+                    label={cell.buttonLabel}
+                    variant={cell.buttonVariant}
+                    data-row-key={row._key}
+                    data-button-name={cell.buttonName}
+                    onclick={handleButtonClick}>
+                  </lightning-button>
+                </td>
+              </template>
+              <template lwc:else>
+                <td key={cell.fieldName}>
+                  <div class="slds-truncate" title={cell.value}>{cell.value}</div>
+                </td>
+              </template>
+            </template>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+</template>

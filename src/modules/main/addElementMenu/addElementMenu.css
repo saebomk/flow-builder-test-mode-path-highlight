@@ -1,18 +1,30 @@
-/* Add Element Menu styles */
+/* Add Element Menu styles - limited height so popover doesn't overshadow connectors/cards */
+@keyframes menuPanelIn {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .menu-panel {
     background: var(--slds-g-color-neutral-base-100, #fff);
-    border: 1px solid var(--slds-g-color-border-base-1, #c9c9c9);
+    border: 1px solid var(--slds-g-color-neutral-base-80, #c9c9c9);
     border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     width: 320px;
-    max-height: 480px;
+    max-height: 360px;
     display: flex;
     flex-direction: column;
+    overscroll-behavior: contain;
+    animation: menuPanelIn 0.2s ease-out;
 }
 
 .menu-header-fixed {
-    flex-shrink: 0;
-    background: var(--slds-g-color-neutral-base-100, #fff);
+    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
     border-radius: 8px 8px 0 0;
 }
 
@@ -30,10 +42,13 @@
 }
 
 .menu-scrollable {
-    flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
+    flex: 1;
     min-height: 0;
+    max-height: 260px;
+    overscroll-behavior: contain;
+    padding-bottom: 8px;
 }
 
 .menu-item-container {
@@ -48,13 +63,16 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--slds-g-color-neutral-base-10, #181818);
-    padding: 8px 16px 4px;
+    padding: 8px 12px 4px;
 }
 
+/* SLDS menu item: 36px height, 4px top/bottom padding, 12px left/right padding */
 .menu-item {
     display: block;
     width: 100%;
-    padding: 8px 16px;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 4px 12px;
     background: none;
     border: none;
     text-align: left;
@@ -77,8 +95,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
-    margin: 0 4px;
+    padding: 4px 12px;
+    min-height: 36px;
+    box-sizing: border-box;
 }
 
 .menu-item-icon {

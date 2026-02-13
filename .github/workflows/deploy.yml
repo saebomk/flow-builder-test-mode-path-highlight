@@ -6,185 +6,118 @@ name: Build & Deploy
 
 on:
   push:
+    # Use 'proto-*' to match branches like 'proto-apple' 
+    # Use '**/proto-*' only if you expect slashes like 'user/proto-apple'
     branches:
-      - main
-      - saebomk/test-mode
-  pull_request:
-    branches:
-      - main
-      - saebomk/test-mode
+      - '**/proto-*'
+      - 'proto-*'
+      - 'main'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
-concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  build-main:
+  build-and-patch:
     runs-on: salesforce-ux-emu-Ubuntu
     steps:
-      - name: Checkout main
+      - name: Checkout Current Branch
         uses: actions/checkout@v4
         with:
-          ref: main
+          path: 'source-code'
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build main
-        run: npm run build:prod-compat
-
-      - name: Upload main site artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-main
-          path: site
-
-      - name: Upload preview artifact (main)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-preview-main
-          path: site
-          retention-days: 7
-
-  build-test-mode:
-    runs-on: salesforce-ux-emu-Ubuntu
-    steps:
-      - name: Checkout saebomk/test-mode
+      # IMPROVED: Ensure we always have the freshest state of the storage branch
+      - name: Checkout Storage Branch
+        id: checkout-storage
         uses: actions/checkout@v4
+        continue-on-error: true
         with:
-          ref: saebomk/test-mode
+          ref: 'static-site-storage'
+          path: 'deployment-site'
+          fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build test-mode
-        run: npm run build:prod-compat
-
-      - name: Upload test-mode site artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-test-mode
-          path: site
-
-      - name: Upload preview artifact (test-mode)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-preview-test-mode
-          path: site
-          retention-days: 7
-
-  deploy:
-    # Deploy on push to main or saebomk/test-mode (environment must allow both branches).
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/saebomk/test-mode')
-    needs: [build-main, build-test-mode]
-    runs-on: salesforce-ux-emu-Ubuntu
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Download main site
-        uses: actions/download-artifact@v4
-        with:
-          name: site-main
-          path: site-main
-
-      - name: Download test-mode site
-        uses: actions/download-artifact@v4
-        with:
-          name: site-test-mode
-          path: site-test-mode
-
-      # region agent log — 404 debug: artifact layout (H1, H2, H5)
-      - name: Debug artifact layout after download
+      - name: Initialize or Sync Storage
         run: |
-          echo "=== H1/H5: workspace root and artifact dirs ==="
-          ls -la
-          echo "=== site-main top-level (expect index.html, 1/, public/, etc.) ==="
-          ls -la site-main/ || true
-          echo "=== site-test-mode top-level ==="
-          ls -la site-test-mode/ || true
-          echo "=== site-main index.html? ==="
-          test -f site-main/index.html && echo "yes" || echo "MISSING"
-      # endregion
+          if [ "${{ steps.checkout-storage.outcome }}" == "failure" ]; then
+            echo "Branch not found, initializing..."
+            mkdir -p deployment-site
+            cd deployment-site
+            git init
+            git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+            git checkout -b static-site-storage
+          else
+            echo "Branch exists, pulling latest to ensure persistence..."
+            cd deployment-site
+            git pull origin static-site-storage
+          fi
 
-      - name: Combine sites for deployment
+      - name: Extract Subpath
+        id: vars
         run: |
-          mkdir -p combined
-          cp -r site-main/* combined/ || true
-          mkdir -p combined/test-mode
-          cp -r site-test-mode/* combined/test-mode/ || true
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" == "main" ]]; then
+            echo "dir=ROOT" >> $GITHUB_OUTPUT
+            echo "is_main=true" >> $GITHUB_OUTPUT
+          else
+            # Extracts 'apple' from 'user/proto-apple' or 'proto-apple'
+            DIR_NAME="${BRANCH##*proto-}"
+            echo "dir=$DIR_NAME" >> $GITHUB_OUTPUT
+            echo "is_main=false" >> $GITHUB_OUTPUT
+          fi
 
-      - name: Rewrite test-mode absolute paths to /test-mode/ prefix
+      - name: Build
         run: |
-          for f in $(find combined/test-mode -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \)); do
-            sed -i.bak 's|"/1/|"/test-mode/1/|g; s|"/public/|"/test-mode/public/|g' "$f" && rm -f "${f}.bak"
-          done
-      # region agent log — verify rewrite applied (test-mode 404)
-      - name: Verify test-mode index paths after rewrite
-        run: |
-          echo "=== Lines with src= or href= in combined/test-mode/index.html (expect /test-mode/1/ not /1/) ==="
-          grep -E 'src=|href=' combined/test-mode/index.html | head -20
-      # endregion
+          cd source-code
+          npm install
+          npm run build:prod-compat
 
-      - name: Add 404.html for SPA fallback (redirect path-based URLs to hash)
+      - name: Update Deployment Folder
         run: |
-          cat > combined/404.html << 'EOF'
-          <!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting</title><script>
-          (function(){
-            var p = location.pathname;
-            if (p.indexOf('/test-mode') === 0) {
-              var rest = p.slice(10).replace(/^\/+/, '') || '';
-              location.replace('/test-mode/#/' + rest);
-            } else {
-              var rest = p.replace(/^\/+/, '') || '';
-              location.replace('/#' + (rest ? '/' + rest : ''));
-            }
-          })();
-          </script></head><body>Redirecting...</body></html>
-          EOF
+          DIR="${{ steps.vars.outputs.dir }}"
+          IS_MAIN="${{ steps.vars.outputs.is_main }}"
+          
+          if [ "$IS_MAIN" = "true" ]; then
+            # We are updating the root. To persist subfolders (like /apple/), 
+            # we delete only the files in the root, NOT the subdirectories.
+            echo "Updating Root Site. Preserving subdirectories..."
+            find deployment-site -maxdepth 1 -type f -delete
+            # Optional: if your root site has specific folders (like /assets/), 
+            # you'd delete those specifically here, e.g., rm -rf deployment-site/assets
+            cp -r source-code/site/* deployment-site/
+          else
+            # We are updating a subfolder (e.g., /apple/)
+            TARGET_PATH="deployment-site/$DIR"
+            echo "Updating Subpath: /$DIR/"
+            mkdir -p "$TARGET_PATH"
+            rm -rf "$TARGET_PATH"/*
+            cp -r source-code/site/* "$TARGET_PATH/"
+            
+            # Patch paths
+            find "$TARGET_PATH" -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" \) \
+              -exec sed -i "s|\"/1/|\"/$DIR/1/|g; s|\"/public/|\"/$DIR/public/|g" {} +
+          fi
 
-      - name: Verify deployment artifact
+      - name: Commit and Push
         run: |
-          echo "=== H2: combined root contents ==="
-          ls -la combined/
-          echo "Root index.html present:"
-          test -f combined/index.html && echo "yes" || echo "MISSING"
-          echo "=== combined/test-mode contents ==="
-          ls -la combined/test-mode/ || true
-          echo "Test-mode index.html present:"
-          test -f combined/test-mode/index.html && echo "yes" || echo "MISSING"
-          echo "=== first 20 lines of combined/index.html (if present) ==="
-          head -20 combined/index.html 2>/dev/null || echo "(no file)"
+          cd deployment-site
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "Update site: ${{ steps.vars.outputs.dir }}"
+            git push origin static-site-storage
+          else
+            echo "No changes detected."
+          fi
 
-      - name: Upload pages artifact
+      - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: combined
+          path: ./deployment-site
 
       - name: Deploy to GitHub Pages
-        id: deployment
         uses: actions/deploy-pages@v4
 
       # region agent log — 404 debug: deployed URL (H3, H4)

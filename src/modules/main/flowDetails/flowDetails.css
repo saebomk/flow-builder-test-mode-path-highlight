@@ -1,13 +1,46 @@
 /* Flow Detail View Styles */
 .flow-detail-view {
-  padding: var(--slds-g-spacing-4, 1rem);
+  padding: 0;
+  margin: 0;
+  gap: var(--slds-g-spacing-3);
 }
 
-.flow-detail-header {
-  background: var(--slds-g-color-neutral-base-95, #f3f3f3);
-  border-radius: var(--slds-g-radius-border-2, 0.25rem);
+/* Flow detail icon - match flows page header icon size (32px) */
+.flow-detail-header .flows-icon-avatar {
+  min-width: var(--slds-g-sizing-8);
+  min-height: var(--slds-g-sizing-8);
 }
 
 .flow-detail-tabs {
-  --slds-c-tabs-list-sizing-border: none;
+  /* Ensure the active tab bottom border bar is visible */
+  --slds-c-tabs-item-color-border-active: var(--slds-g-color-accent-2);
+}
+
+/* Card padding using styling hooks */
+.slds-card.slds-card_boundary {
+  --slds-c-card-spacing-block-start: var(--slds-g-spacing-3);
+  --slds-c-card-spacing-inline-start: var(--slds-g-spacing-4);
+  --slds-c-card-spacing-inline-end: var(--slds-g-spacing-4);
+}
+
+/* Add 2px spacing between detail block labels and values */
+.flow-detail-header .slds-page-header__detail-block .slds-text-title {
+  margin-bottom: 2px;
+}
+
+/* Expandable section chevron icon vertical alignment */
+.slds-section__title-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Shift edit pencil icons 8px to the right */
+.slds-form-element__control .slds-button_icon {
+  margin-left: 8px;
+}
+
+/* Remove 4px of padding from form elements */
+.slds-form-element_edit.slds-form-element_readonly.slds-form-element_stacked.slds-hint-parent {
+  padding: 0;
 }
