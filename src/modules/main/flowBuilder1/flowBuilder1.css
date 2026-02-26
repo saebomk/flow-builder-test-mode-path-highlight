@@ -186,15 +186,15 @@ main {
 /* Build mode: dotted grid on the whole canvas container */
 .slds-flow-canvas.build-mode {
     background-color: var(--slds-g-color-neutral-base-95, #f3f3f3);
-    background-image: radial-gradient(circle, var(--slds-g-color-neutral-base-70, #aeaeae) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-image: radial-gradient(circle, var(--slds-g-color-border-1, #aeaeae) 1px, transparent 1px);
+    background-size: 40px 40px;
     background-position: center center;
     background-repeat: repeat;
 }
 
 /* Test mode: solid background */
 .slds-flow-canvas.test-mode {
-    background-color: var(--slds-g-color-neutral-base-85, #d8d8d8);
+    background-color: var(--slds-g-color-neutral-base-90, #e5e5e5);
     background-image: none;
 }
 
@@ -212,6 +212,7 @@ main {
 }
 
 /* Inner scroll wrapper - centers content when smaller than viewport, expands for horizontal scroll */
+/* padding-left compensates for scroll container's margin-left: -25rem so content centers in visible area */
 .canvas-scroll-inner {
     display: inline-flex;
     min-width: 100%;
@@ -219,20 +220,16 @@ main {
     min-height: 100%;
     justify-content: center;
     align-items: flex-start;
+    padding-left: 400px;
 }
 
-/* Zoom Controls - Left Bottom */
+/* Zoom Controls - Left Bottom; left tracks left panel width so controls stay visible when panel resizes */
 .canvas-zoom-controls {
     position: absolute;
-    left: 24px;
+    left: calc(var(--left-panel-width-px, 0px) + 24px);
     bottom: 24px;
     z-index: 50;
     pointer-events: auto;
-    transition: left 0.3s ease-in-out;
-}
-
-:host([data-panel-open="true"]) .canvas-zoom-controls {
-    left: calc(25rem + 24px);
 }
 
 .canvas-zoom-controls .slds-button-group {
@@ -270,6 +267,7 @@ main {
     top: 0;
     left: 0;
     height: 100%;
+    width: fit-content;
     z-index: 100;
     transform: translateX(-100%);
     transition: transform 0.3s ease-in-out;
@@ -309,6 +307,10 @@ main {
 }
 
 /* Canvas stays fixed when right panel opens; panel overlays the right side */
+
+.left-panel-wrapper.slds-panel_docked {
+    position: absolute;
+}
 
 .element-details-panel.slds-panel_docked {
     position: absolute;
@@ -424,9 +426,13 @@ main {
 /* Focused/active state for element cards (tabindex="0" excludes end elements) */
 :host .base-card[tabindex="0"]:focus,
 :host .base-card[tabindex="0"].is-active {
-    background-color: var(--slds-g-color-surface-2, #f3f3f3);
-    border-color: var(--slds-g-color-palette-blue-50, #0176d3);
-    box-shadow: 0 0 0 2px white, 0 0 0 3px var(--slds-g-color-palette-blue-40, #0b5cab), 0 0 6px 3px var(--slds-g-color-palette-blue-40, #0b5cab);
+  background-color: var(--slds-g-color-surface-2, #f3f3f3);
+  border-color: var(--slds-g-color-palette-blue-50, #0176d3);
+  box-shadow: 0 0 0 2px white, 0 0 0 3px var(--slds-g-color-palette-blue-40, #0b5cab), 0 0 6px 3px var(--slds-g-color-palette-blue-40, #0b5cab);
+}
+:host .base-card.flow-canvas-card-selected-path {
+  border-color: var(--slds-g-color-border-accent-2, #0b5cab);
+  box-shadow: 0 0 0 1px var(--slds-g-color-border-accent-2, #0b5cab);
 }
 
 .base-card .slds-card__header {
@@ -664,12 +670,23 @@ main {
     width: 4px;
 }
 
+/* When a table row is selected, non-visited connectors and badges dim to 50% */
+.logic-connector.dimmed {
+    opacity: 0.5;
+}
+
+/* When a table row is selected, element cards not on the selected path dim to 50% */
+.base-card.flow-canvas-card-dimmed {
+    opacity: 0.5;
+}
+
 .logic-connector svg {
     position: absolute;
     z-index: 0;
     opacity: 1;
     visibility: visible;
     display: block;
+    overflow: visible;
 }
 
 /* Stroke and stroke-width are set by template (node.strokeColor, node.strokeWidth) for run-result coloring */
@@ -1043,6 +1060,30 @@ main {
     margin-bottom: -0.625rem;
     background: var(--slds-g-color-error-base-50, #c23934);
     color: var(--slds-g-color-neutral-base-100, #fff);
+}
+
+/* Full viewport discard automated modal (outside panel so fixed = viewport) */
+.flow-builder-discard-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+}
+.flow-builder-discard-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+}
+.flow-builder-discard-modal-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.flow-builder-discard-modal-dialog .slds-modal__container {
+    max-height: calc(100vh - 2rem);
 }
 
 /* Loading overlay when running test */

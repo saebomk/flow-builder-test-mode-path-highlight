@@ -14,8 +14,8 @@
         <div class="slds-builder-header__item">
           <div class="slds-builder-header__item-label slds-media slds-media_center">
             <div class="slds-media__figure">
-              <span class="slds-icon_container slds-icon-utility-builder slds-current-color">
-                <lightning-icon icon-name="utility:builder" size="x-small" alternative-text="Flow Builder"></lightning-icon>
+              <span class="slds-icon_container slds-current-color">
+                <lightning-icon icon-name="standard:flow" size="x-small" alternative-text="Flow Builder"></lightning-icon>
               </span>
             </div>
             <div class="slds-media__body">Flow Builder</div>
@@ -40,34 +40,28 @@
             </li>
           </ul>
         </nav>
-        <template if:true={hasRun}>
-          <div class="slds-builder-header__item slds-builder-header__item-label builder-header-test-run" aria-label={testRunHeaderLabel}>
-            <span class="slds-text-body_small slds-text-color_weak">{testRunHeaderLabel}</span>
-            <span class={testRunStatusBadgeClass}>{testRunStatusBadgeLabel}</span>
+        <template if:true={showTestHeaderInBuilder}>
+          <div class="slds-builder-header__item slds-builder-header__item-label builder-header-test-run" title={primaryHeaderLabel} aria-label={primaryHeaderLabel}>
+            <template if:true={showTestRunInHeader}>
+              <span class="slds-text-body_small slds-text-color_weak">{primaryHeaderLabel}</span>
+              <span class={testRunStatusBadgeClass}>{testRunStatusBadgeLabel}</span>
+            </template>
+            <template if:false={showTestRunInHeader}>
+              {primaryHeaderLabel}
+            </template>
           </div>
         </template>
         <div class="slds-builder-header__item slds-builder-header__utilities">
-          <div class="slds-builder-header__utilities-item">
-            <a href="#" class="slds-builder-header__item-action slds-media slds-media_center" role="button" tabindex="0">
-              <span class="slds-media__figure">
-                <span class="slds-icon_container slds-icon-utility-settings slds-current-color">
-                  <lightning-icon icon-name="utility:settings" size="x-small" alternative-text="Settings"></lightning-icon>
-                </span>
+          <div class={helpDropdownTriggerClass}>
+            <button type="button" class="slds-builder-header__item-action slds-media slds-media_center" title="Help" aria-label="Help" aria-haspopup="true" aria-expanded={helpDropdownOpen} onclick={handleHelpDropdownToggle}>
+              <span class="slds-icon_container slds-current-color">
+                <lightning-icon icon-name="utility:help" size="x-small" alternative-text="Help"></lightning-icon>
               </span>
-              <span class="slds-media__body">
-                <span class="slds-truncate" title="Settings">Settings</span>
-              </span>
-            </a>
-          </div>
-          <div class="slds-builder-header__utilities-item">
-            <a href="#" class="slds-builder-header__item-action slds-media slds-media_center" role="button" tabindex="0">
-              <span class="slds-media__figure">
-                <span class="slds-icon_container slds-icon-utility-help slds-current-color">
-                  <lightning-icon icon-name="utility:help" size="x-small" alternative-text="Help"></lightning-icon>
-                </span>
-              </span>
-              <span class="slds-media__body">Help</span>
-            </a>
+            </button>
+            <div class={helpDropdownClass} role="menu" aria-label="Help menu">
+              <ul class="slds-dropdown__list" role="group">
+              </ul>
+            </div>
           </div>
         </div>
       </header>
@@ -84,6 +78,8 @@
       is-errors-selected={isErrorsSelected}
       is-test-scenarios-panel-open={isTestScenariosPanelOpen}
       show-test-flow-button={showTestFlowButton}
+      test-flow-button-label={testFlowButtonLabel}
+      has-last-test-setup={hasLastTestSetup}
       show-save-and-run-actions={showSaveAndRunActions}
       is-save-test-scenario-disabled={isSaveTestScenarioDisabled}
       show-save-as-new-option={showSaveAsNewOption}
@@ -96,12 +92,11 @@
       onopentestflow={handleOpenTestFlow}
       onsavetestscenario={handleSaveTestScenario}
       onsaveasnewscenario={handleSaveAsNewScenario}
-      onrun={handleRun}
-      onstartnewtest={handleStartNewTest}>
+      onrun={handleRun}>
     </main-flow-builder-toolbar>
 
     <!-- Flow Canvas -->
-    <div class={canvasContainerClass} onmousedown={handleCanvasMouseDown} onmousemove={handleCanvasMouseMove} onmouseup={handleCanvasMouseUp} onmouseleave={handleCanvasMouseUp} onwheel={handleCanvasWheel}>
+    <div class={canvasContainerClass} onmousedown={handleCanvasMouseDown} onmousemove={handleCanvasMouseMove} onmouseup={handleCanvasMouseUp} onmouseleave={handleCanvasMouseUp} onwheel={handleCanvasWheel} onpanelwidthchange={handlePanelWidthChange}>
       <!-- Zoom Controls - Left Bottom -->
       <div class="canvas-zoom-controls" role="group" aria-label="Canvas zoom controls">
         <div class="slds-button-group">
@@ -147,18 +142,78 @@
           <main-panel-test-scenarios
             is-open={isTestScenariosPanelOpen}
             view={testScenarioView}
+            open-scenario-to-run-details={openScenarioToRunDetails}
+            open-scenario-to-setup-tab={openScenarioToSetupTab}
             panel-title={testScenariosPanelTitle}
             scenarios={testScenarios}
             current-scenario={currentScenario}
+            scenario-saved-timestamp={scenarioSavedTimestamp}
             run-result={runResult}
             has-run={hasRun}
             execution-node-list={executionNodeList}
+            test-flow-button-label={testFlowButtonLabel}
+            has-last-test-setup={hasLastTestSetup}
+            path-coverage-percent={pathCoveragePercent}
+            total-paths-count={totalPathsCount}
+            covered-paths-count={coveredPathsCount}
             onclose={handlePanelClose}
             onback={handleTestScenarioPanelBack}
-            onopenscenario={handleOpenScenario}>
+            onbackwithunsaved={handleBackWithUnsaved}
+            onunsavedchangeschange={handleUnsavedChangesChange}
+            onopenscenario={handleOpenScenario}
+            onopentestflow={handleOpenTestFlow}
+            onrunselected={handleRunSelectedFromList}
+            onrunall={handleRunAllFromList}
+            onautomatedtestingchange={handleAutomatedTestingChange}
+            onrequestdiscardautomated={handleRequestDiscardAutomated}
+            onresetsettings={handleResetSettings}
+            onscenariodetailschange={handleScenarioDetailsChange}
+            onscenarioselectionchange={handleScenarioSelectionChange}>
           </main-panel-test-scenarios>
         </template>
       </div>
+
+      <!-- Unsaved changes: full-page confirmation when leaving saved scenario -->
+      <template if:true={backConfirmModalOpen}>
+        <div class="flow-builder-discard-modal-overlay">
+          <div class="flow-builder-discard-modal-backdrop slds-backdrop slds-backdrop_open"></div>
+          <section class="flow-builder-discard-modal-dialog slds-modal slds-fade-in-open" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="back-confirm-modal-title-fb2" aria-describedby="back-confirm-modal-body-fb2">
+            <div class="slds-modal__container">
+              <header class="slds-modal__header">
+                <h2 id="back-confirm-modal-title-fb2" class="slds-modal__title slds-hyphenate">Unsaved Changes</h2>
+              </header>
+              <div id="back-confirm-modal-body-fb2" class="slds-modal__content slds-p-around_medium">
+                <p class="slds-text-body_regular">You have unsaved changes. Do you want to save and leave, or cancel and go back to edit?</p>
+              </div>
+              <footer class="slds-modal__footer">
+                <button type="button" class="slds-button slds-button_neutral" onclick={handleBackConfirmCancel}>Cancel</button>
+                <button type="button" class="slds-button slds-button_brand" onclick={handleBackConfirmSaveAndLeave}>Save and Leave</button>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </template>
+
+      <!-- Discard Automated Testing confirmation (full viewport, outside panel) -->
+      <template if:true={discardAutomatedModalOpen}>
+        <div class="flow-builder-discard-modal-overlay">
+          <div class="flow-builder-discard-modal-backdrop slds-backdrop slds-backdrop_open"></div>
+          <section class="flow-builder-discard-modal-dialog slds-modal slds-fade-in-open" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="discard-automated-modal-title-fb2" aria-describedby="discard-automated-modal-body-fb2">
+            <div class="slds-modal__container">
+              <header class="slds-modal__header">
+                <h2 id="discard-automated-modal-title-fb2" class="slds-modal__title slds-hyphenate">Disable Automated Testing</h2>
+              </header>
+              <div id="discard-automated-modal-body-fb2" class="slds-modal__content slds-p-around_medium">
+                <p class="slds-text-body_regular">Are you sure you want to discard all automated testing specific settings? This action cannot be undone.</p>
+              </div>
+              <footer class="slds-modal__footer">
+                <button class="slds-button slds-button_neutral" onclick={handleDiscardAutomatedCancel}>Cancel</button>
+                <button class="slds-button slds-button_destructive" onclick={handleDiscardAutomatedConfirm}>Discard</button>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </template>
 
       <!-- Loading overlay when running test -->
       <template if:true={isRunning}>
@@ -334,18 +389,22 @@
                 <div class="decision-branches">
                   <div class="decision-branch decision-branch-left">
                     <template if:true={node.leftBranch}>
-                      <div class="logic-connector branchLeft" style={node.leftBranch.containerStyle}>
+                      <div class={node.leftBranch.connectorWrapperClass} style={node.leftBranch.containerStyle}>
                         <svg height={node.leftBranch.svgHeight} width={node.leftBranch.svgWidth} class="branchLeft" style={node.leftBranch.svgStyle}>
-                          <g><path d={node.leftBranch.pathData} stroke={node.leftBranch.strokeColor} stroke-width={node.leftBranch.strokeWidth} fill="none"></path></g>
+                          <template for:each={node.leftBranch.strokeLines} for:item="line">
+                          <g key={line.id} transform={line.transform}><path d={line.pathDataOrFallback} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                        </template>
                         </svg>
                       </div>
                     </template>
                   </div>
                   <div class="decision-branch decision-branch-right">
                     <template if:true={node.rightBranch}>
-                      <div class="logic-connector branchRight" style={node.rightBranch.containerStyle}>
+                      <div class={node.rightBranch.connectorWrapperClass} style={node.rightBranch.containerStyle}>
                         <svg height={node.rightBranch.svgHeight} width={node.rightBranch.svgWidth} class="branchRight" style={node.rightBranch.svgStyle}>
-                          <g><path d={node.rightBranch.pathData} stroke={node.rightBranch.strokeColor} stroke-width={node.rightBranch.strokeWidth} fill="none"></path></g>
+                          <template for:each={node.rightBranch.strokeLines} for:item="line">
+                          <g key={line.id} transform={line.transform}><path d={line.pathDataOrFallback} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                        </template>
                         </svg>
                       </div>
                     </template>
@@ -356,7 +415,9 @@
                   <template if:true={node.leftBranchStraightConnector}>
                     <div class={node.leftBranchStraightConnector.connectorWrapperClass} style={node.leftBranchStraightConnector.connectorContainerStyle}>
                       <svg height={node.leftBranchStraightConnector.svgHeight} width={node.leftBranchStraightConnector.svgWidth} class="straight" style={node.leftBranchStraightConnector.svgStyle}>
-                        <g><path d={node.leftBranchStraightConnector.pathData} stroke={node.leftBranchStraightConnector.strokeColor} stroke-width={node.leftBranchStraightConnector.strokeWidth} fill="none"></path></g>
+                        <template for:each={node.leftBranchStraightConnector.strokeLines} for:item="line">
+                        <g key={line.id} transform={line.transform}><path d={node.leftBranchStraightConnector.pathData} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                      </template>
                       </svg>
                       <div class="connector-badge slds-align_absolute-center">
                         <span class="slds-badge slds-badge_lightest" title={node.leftBranchStraightConnector.connectorLabel}>{node.leftBranchStraightConnector.connectorLabel}</span>
@@ -388,7 +449,9 @@
                   <template if:true={node.rightBranchStraightConnector}>
                     <div class={node.rightBranchStraightConnector.connectorWrapperClass} style={node.rightBranchStraightConnector.connectorContainerStyle}>
                       <svg height={node.rightBranchStraightConnector.svgHeight} width={node.rightBranchStraightConnector.svgWidth} class="straight" style={node.rightBranchStraightConnector.svgStyle}>
-                        <g><path d={node.rightBranchStraightConnector.pathData} stroke={node.rightBranchStraightConnector.strokeColor} stroke-width={node.rightBranchStraightConnector.strokeWidth} fill="none"></path></g>
+                        <template for:each={node.rightBranchStraightConnector.strokeLines} for:item="line">
+                        <g key={line.id} transform={line.transform}><path d={node.rightBranchStraightConnector.pathData} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                      </template>
                       </svg>
                       <div class="connector-badge slds-align_absolute-center">
                         <span class="slds-badge slds-badge_lightest" title={node.rightBranchStraightConnector.connectorLabel}>{node.rightBranchStraightConnector.connectorLabel}</span>
@@ -445,9 +508,11 @@
               <template if:true={node.showLoopPaths}>
                 <!-- For Each connector: center-aligned vertical line -->
                 <template if:true={node.forEachConnector}>
-                  <div class="logic-connector straight has-badge" style={node.forEachConnector.connectorContainerStyle}>
+                  <div class={node.forEachConnector.connectorWrapperClass} style={node.forEachConnector.connectorContainerStyle}>
                     <svg height={node.forEachConnector.svgHeight} width={node.forEachConnector.svgWidth} class="straight" style={node.forEachConnector.svgStyle}>
-                      <g><path d={node.forEachConnector.pathData} stroke={node.forEachConnector.strokeColor} stroke-width={node.forEachConnector.strokeWidth} fill="none"></path></g>
+                      <template for:each={node.forEachConnector.strokeLines} for:item="line">
+                      <g key={line.id} transform={line.transform}><path d={node.forEachConnector.pathData} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                    </template>
                     </svg>
                     <div class="connector-badge slds-align_absolute-center">
                       <span class="slds-badge slds-badge_lightest" title={node.forEachConnector.connectorLabel}>{node.forEachConnector.connectorLabel}</span>
@@ -480,7 +545,9 @@
                 <template if:true={node.afterLastBranch}>
                   <div class="logic-connector loopAfterLast has-badge" style={node.afterLastBranch.containerStyle}>
                     <svg height={node.afterLastBranch.svgHeight} width={node.afterLastBranch.svgWidth} class="loopAfterLast" style={node.afterLastBranch.svgStyle}>
-                      <g><path d={node.afterLastBranch.pathData} stroke={node.afterLastBranch.strokeColor} stroke-width={node.afterLastBranch.strokeWidth} fill="none"></path></g>
+                      <template for:each={node.afterLastBranch.strokeLines} for:item="line">
+                      <g key={line.id} transform={line.transform}><path d={node.afterLastBranch.pathData} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                    </template>
                     </svg>
                     <div class="connector-badge connector-badge-afterlast" style={node.afterLastBranch.badgeStyle}>
                       <span class="slds-badge slds-badge_lightest" title={node.afterLastBranch.connectorLabel}>{node.afterLastBranch.connectorLabel}</span>
@@ -519,9 +586,9 @@
               <template if:true={node.showConnector}>
                 <div class={node.connectorWrapperClass} style={node.connectorContainerStyle}>
                   <svg height={node.svgHeight} width={node.svgWidth} class={node.connectorClass} style={node.svgStyle}>
-                    <g>
-                      <path d={node.pathData} stroke={node.strokeColor} stroke-width={node.strokeWidth} fill="none"></path>
-                    </g>
+                    <template for:each={node.strokeLines} for:item="line">
+                      <g key={line.id} transform={line.transform}><path d={node.pathData} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                    </template>
                   </svg>
                   <template if:true={node.connectorLabel}>
                     <div class="connector-badge slds-align_absolute-center">
@@ -583,7 +650,9 @@
                 <template for:each={node.loopBackPaths} for:item="loopBackPath">
                   <div key={loopBackPath.id} class="logic-connector loopBack" style={loopBackPath.containerStyle}>
                     <svg height={loopBackPath.svgHeight} width={loopBackPath.svgWidth} class="loopBack" style={loopBackPath.svgStyle}>
-                      <g><path d={loopBackPath.pathData} stroke={loopBackPath.strokeColor} stroke-width={loopBackPath.strokeWidth} fill="none"></path></g>
+                      <template for:each={loopBackPath.strokeLines} for:item="line">
+                      <g key={line.id} transform={line.transform}><path d={loopBackPath.pathData} stroke={line.color} stroke-width={line.width} stroke-opacity={line.opacity} fill="none"></path></g>
+                    </template>
                     </svg>
                     <template if:true={isBuildMode}>
                       <div class="trigger-wrapper" style={loopBackPath.triggerStyle}>

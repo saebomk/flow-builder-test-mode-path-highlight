@@ -4,6 +4,7 @@
   top: 0;
   left: 0;
   height: 100%;
+  width: fit-content;
   z-index: 100;
   transform: translateX(-100%);
   transition: transform 0.3s ease-in-out;
@@ -15,23 +16,72 @@
   pointer-events: auto;
 }
 
+/* Panel body: single content slot so list/detail replace each other (no stacking); width matches panel */
 .panel-test-scenarios .slds-panel__body {
   padding: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-test-scenarios .slds-panel__body > * {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .panel-test-scenarios .slds-panel__back {
   margin-right: var(--sds-g-spacing-1, 0.25rem);
 }
 
+/* List view: Manual/Automated tabs touch panel left/right (no horizontal margin) */
+.panel-test-scenarios__list-tabs.slds-tabs_default {
+  padding-left: 0;
+  padding-right: 0;
+}
+.panel-test-scenarios__list-tabs .slds-tabs_default__nav {
+  padding-left: 0;
+  padding-right: 0;
+  flex-shrink: 0;
+}
+
+.panel-test-scenarios__tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .panel-test-scenarios__tabs .slds-tabs_default__nav {
   padding-left: var(--sds-g-spacing-2, 0.5rem);
   padding-right: var(--sds-g-spacing-2, 0.5rem);
+  flex-shrink: 0;
 }
 
-/* No gap between tab bar and tab content (accordion) */
+/* List view: table header row - 12px padding, # items left, Run Selected/Run All right */
+.panel-test-scenarios__list-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+/* Tab content (Setup / Details): fill remaining height and scroll vertically */
 .panel-test-scenarios .slds-tabs_default__content {
   padding-block-start: 0;
   padding-top: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Accordion group below tab bar: no padding or margin */
@@ -43,6 +93,37 @@
 /* Within each accordion section, body: 12px top/bottom, 8px left/right */
 .panel-test-scenarios .panel-test-scenarios__accordion-section-body {
   padding: 12px 8px;
+}
+
+/* Scenario Details: smaller gap between Label and API Name inputs */
+.panel-test-scenarios__scenario-details-body .panel-test-scenarios__label-apiname-row {
+  margin-left: calc(var(--slds-g-spacing-1, 0.25rem) * -1);
+  margin-right: calc(var(--slds-g-spacing-1, 0.25rem) * -1);
+}
+.panel-test-scenarios__scenario-details-body .panel-test-scenarios__label-apiname-row > .slds-col {
+  margin-bottom: 0;
+  padding-left: var(--slds-g-spacing-1, 0.25rem);
+  padding-right: var(--slds-g-spacing-1, 0.25rem);
+}
+.panel-test-scenarios__scenario-details-body .panel-test-scenarios__label-apiname-row .slds-form-element {
+  margin-bottom: 0;
+}
+
+/* Set Data visual pickers: fill container width and prevent overlap */
+.panel-test-scenarios .panel-test-scenarios__accordion-section-body .slds-form-element__control .slds-grid .slds-col {
+  min-width: 0;
+}
+.panel-test-scenarios .panel-test-scenarios__accordion-section-body .slds-form-element__control .slds-visual-picker {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.panel-test-scenarios .panel-test-scenarios__accordion-section-body .slds-form-element__control .slds-visual-picker label {
+  width: 100%;
+}
+.panel-test-scenarios .panel-test-scenarios__accordion-section-body .slds-form-element__control .slds-visual-picker__figure {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .panel-test-scenarios__tabs .slds-accordion__summary-action-icon {
@@ -87,12 +168,245 @@
   fill: var(--slds-g-color-on-surface-1, #fff);
 }
 
+/* Panel: flex column so body is the single replaceable content area; content width matches panel width */
 .panel-test-scenarios {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.panel-test-scenarios__list-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.panel-test-scenarios__tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.panel-test-scenarios__summary-grid {
+  gap: var(--slds-g-spacing-3, 0.75rem);
+  margin-right: var(--slds-g-spacing-3, 0.75rem);
+}
+.panel-test-scenarios__summary-grid .slds-col {
+  min-width: 0;
+}
+
+.panel-test-scenarios__summary-card {
+  text-align: left;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.panel-test-scenarios__summary-card .slds-card__body {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.panel-test-scenarios__summary-card .slds-card__body_inner {
+  padding: 8px 12px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+.panel-test-scenarios__summary-card .panel-test-scenarios__summary-value {
+  word-break: break-word;
+  margin-bottom: var(--slds-g-spacing-1, 0.25rem);
+}
+
+/* Card header: title + icon (e.g. refresh / info); title has no letter-spacing */
+.panel-test-scenarios__card-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-test-scenarios__card-title {
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.panel-test-scenarios__card-header .slds-icon_container_circle {
+  flex-shrink: 0;
+  margin-left: var(--slds-g-spacing-1, 0.25rem);
+}
+
+/* Card empty state: centered message, lighter gray */
+.panel-test-scenarios__card-empty-message {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--slds-g-color-text-weak, #706e6b);
+  line-height: 1.25;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Left card: horizontal stat blocks (Manual, Pass, Fail, Error, Not Run) */
+.panel-test-scenarios__stats-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+}
+.panel-test-scenarios__stat-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--slds-g-spacing-1, 0.25rem);
+  min-width: 0;
+}
+.panel-test-scenarios__stat-block .panel-test-scenarios__stat-label {
+  margin-top: auto;
+}
+.panel-test-scenarios__stat-value-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--slds-g-spacing-1, 0.25rem);
+  flex-shrink: 0;
+}
+.panel-test-scenarios__stat-number {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--slds-g-color-text-default, #080707);
+  line-height: 1.25;
+}
+.panel-test-scenarios__stat-number_success {
+  color: var(--slds-g-color-success, #2e844a);
+}
+.panel-test-scenarios__stat-number_error {
+  color: var(--slds-g-color-error, #ba0517);
+}
+/* Match canvas connector stroke: 2px width, same color tokens */
+.panel-test-scenarios__stat-line {
+  display: block;
+  height: 2px;
+  width: 1.25rem;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+.panel-test-scenarios__stat-line_neutral {
+  background-color: var(--slds-g-color-palette-neutral-40, #706e6b);
+}
+.panel-test-scenarios__stat-line_success {
+  background-color: var(--slds-g-color-success, #2e844a);
+}
+.panel-test-scenarios__stat-line_error {
+  background-color: var(--slds-g-color-error, #ba0517);
+}
+/* Truncation; font size/color from slds-text-body_small slds-text-color_weak (same as "As of...") */
+.panel-test-scenarios__stat-label {
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Right card: Flow Test Coverage – no gap between % and "As of..." */
+.panel-test-scenarios__card-coverage .slds-card__body_inner {
+  gap: 0;
+}
+.panel-test-scenarios__card-coverage .panel-test-scenarios__card-header {
+  margin-bottom: 4px;
+}
+.panel-test-scenarios__card-coverage .panel-test-scenarios__coverage-value {
+  margin-bottom: 0;
+}
+.panel-test-scenarios__card-coverage .panel-test-scenarios__coverage-sub {
+  margin-top: auto;
+  align-items: center;
+}
+.panel-test-scenarios__coverage-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--slds-g-color-success, #2e844a);
+  line-height: 1.25;
+}
+.panel-test-scenarios__coverage-value_has-coverage {
+  color: var(--slds-g-color-palette-blue-30, #014486);
+}
+.panel-test-scenarios__coverage-sub {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.panel-test-scenarios__coverage-sub-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.panel-test-scenarios__coverage-sub .slds-icon_container_circle {
+  flex-shrink: 0;
+}
+
+/* Empty state: SLDS illustration + message */
+.panel-test-scenarios__empty-state {
+  padding: var(--slds-g-spacing-4, 1rem);
+  text-align: center;
+}
+.panel-test-scenarios__empty-state .slds-text-longform {
+  margin-top: var(--slds-g-spacing-2, 0.5rem);
 }
 
 .panel-test-scenarios__table-wrap {
   max-height: calc(100vh - 120px);
+  flex: 1;
+}
+
+/* Test Label column: button variant link styled as text link (applies when datatable content is styleable) */
+.panel-test-scenarios__table-wrap .slds-button_link,
+.panel-test-scenarios__table-wrap button.slds-button_link {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 0;
+  font: inherit;
+  color: var(--slds-g-link-text-color, #0176d3);
+  text-decoration: none;
+}
+.panel-test-scenarios__table-wrap .slds-button_link:hover,
+.panel-test-scenarios__table-wrap button.slds-button_link:hover {
+  text-decoration: underline;
+}
+
+.panel-test-scenarios__table-wrap .slds-cell-shrink {
+  padding: 0 var(--slds-g-spacing-2, 0.5rem);
+}
+
+.panel-test-scenarios .slds-panel__footer.panel-test-scenarios__footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--slds-g-color-border-1, #e5e5e5);
+  padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-3, 0.75rem);
 }
 
 .panel-test-scenarios__resize-handle {
@@ -107,7 +421,7 @@
 
 .panel-test-scenarios__resize-handle:hover,
 .panel-test-scenarios__resize-handle:focus {
-  background-color: var(--slds-g-color-border-1, #e5e5e5);
+  border-right: 3px solid var(--slds-g-color-palette-blue-40, #0b5cab);
 }
 
 .run-details-node-card-border {
@@ -255,7 +569,7 @@
 .panel-test-scenarios__run-detail-title {
   margin: 0;
   min-width: 0;
-  color: var(--slds-g-color-on-surface-1, #080707);
+  color: var(--slds-g-color-text-default, #080707);
 }
 .panel-test-scenarios__run-detail-card-body {
   padding: 8px 12px;
@@ -381,7 +695,7 @@
 .run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .panel-test-scenarios__run-detail-title,
 .run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header p.panel-test-scenarios__run-detail-title,
 .run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .slds-text-body_regular.panel-test-scenarios__run-detail-title {
-  color: #fff;
+  color: var(--slds-g-color-text-default, #080707);
 }
 .run-details-node-card-error.panel-test-scenarios__run-detail-card .panel-test-scenarios__run-detail-card-header .panel-test-scenarios__run-detail-card-actions .slds-button_icon {
   --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-1, #fff);
@@ -406,4 +720,28 @@
 }
 .run-details-node-card-pending.panel-test-scenarios__run-detail-card {
   border-color: var(--slds-g-color-palette-neutral-80, #c9c9c9);
+}
+
+/* Discard Automated Testing modal: full viewport (not constrained by panel) */
+.panel-test-scenarios__fullscreen-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+}
+.panel-test-scenarios__fullscreen-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+}
+.panel-test-scenarios__fullscreen-modal-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.panel-test-scenarios__fullscreen-modal-dialog .slds-modal__container {
+  max-height: calc(100vh - 2rem);
 }

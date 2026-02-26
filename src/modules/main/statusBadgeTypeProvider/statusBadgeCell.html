@@ -1,3 +1,19 @@
 <template>
-  <lightning-badge label={value} class={typeAttributes.statusClass}></lightning-badge>
+  <!-- Success/error: custom badge with white icon (variant="inverse") -->
+  <template if:true={typeAttributes.iconVariant}>
+    <div class={typeAttributes.statusClass} role="status">
+      <lightning-icon icon-name={typeAttributes.iconName} variant="inverse" size="x-small" alternative-text="" class="slds-m-right_xx-small"></lightning-icon>
+      <span class="slds-badge__label">{value}</span>
+    </div>
+  </template>
+  <!-- Light or no icon: use lightning-badge -->
+  <template if:false={typeAttributes.iconVariant}>
+    <lightning-badge
+      label={value}
+      icon-name={typeAttributes.iconName}
+      variant={typeAttributes.variant}
+      class={typeAttributes.statusClass}
+      icon-alternative-text="">
+    </lightning-badge>
+  </template>
 </template>

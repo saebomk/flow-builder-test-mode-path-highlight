@@ -62,6 +62,30 @@
     overscroll-behavior: contain;
 }
 
+.element-details-panel {
+    position: relative;
+}
+
+.element-details-panel__resize-handle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 1;
+}
+
+.element-details-panel__resize-handle:hover,
+.element-details-panel__resize-handle:focus {
+    border-left: 3px solid var(--slds-g-color-palette-blue-40, #0b5cab);
+}
+
+/* No padding when tabs are shown so tab strip and content align to edges */
+.element-details-panel .slds-panel__body:has(.element-details-tabs) {
+    padding: 0;
+}
+
 /* Icon background colors */
 .background-green {
     --sds-c-icon-color-background: var(--slds-g-color-palette-teal-50);

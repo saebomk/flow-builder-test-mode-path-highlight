@@ -32,13 +32,62 @@ export default class PanelElementDetails extends LightningElement {
 
   @track activeTab = 'properties';
   @track mockedOutputs = false;
+  @track panelWidth = 480;
+  panelWidthMin = 400;
+  panelWidthMaxPercent = 0.8;
 
   get isOpen() {
     return !!this._element;
   }
 
   get panelClasses() {
-    return `slds-panel slds-size_large slds-panel_docked slds-panel_docked-right element-details-panel ${this.isOpen ? 'slds-is-open' : ''}`;
+    return `slds-panel slds-panel_docked slds-panel_docked-right element-details-panel ${this.isOpen ? 'slds-is-open' : ''}`;
+  }
+
+  get panelStyle() {
+    return `width: ${this.panelWidth}px; min-width: ${this.panelWidthMin}px; max-width: 80vw;`;
+  }
+
+  get panelMaxWidthPx() {
+    return typeof window !== 'undefined' ? Math.floor(window.innerWidth * this.panelWidthMaxPercent) : 800;
+  }
+
+  get isPanelAtMaxWidth() {
+    return this.panelWidth >= this.panelMaxWidthPx - 2;
+  }
+
+  get expandCollapseIconName() {
+    return this.isPanelAtMaxWidth ? 'utility:arrow_right' : 'utility:arrow_left';
+  }
+
+  get expandCollapseTitle() {
+    return this.isPanelAtMaxWidth ? 'Minimum width' : 'Maximum width';
+  }
+
+  handleExpandCollapseClick() {
+    if (this.isPanelAtMaxWidth) {
+      this.panelWidth = this.panelWidthMin;
+    } else {
+      this.panelWidth = this.panelMaxWidthPx;
+    }
+  }
+
+  handleResizeMouseDown(event) {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = this.panelWidth;
+    const maxW = this.panelMaxWidthPx;
+    const minW = this.panelWidthMin;
+    const move = (e) => {
+      const delta = startX - e.clientX;
+      this.panelWidth = Math.max(minW, Math.min(maxW, startWidth + delta));
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
   }
 
   get panelHidden() {

@@ -1,0 +1,8 @@
+/* Plain link text for scenario table cells - match SLDS link */
+a.outputLookupLink {
+  color: var(--slds-g-link-text-color, #0176d3);
+  text-decoration: none;
+}
+a.outputLookupLink:hover {
+  text-decoration: underline;
+}

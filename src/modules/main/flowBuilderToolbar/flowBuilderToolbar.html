@@ -145,38 +145,20 @@
         </template>
       </template>
       <template if:true={showTestFlowButton}>
-        <button class="builder-toolbar__hideable slds-button slds-button_neutral" onclick={handleOpenTestFlow} title="Test Flow" aria-label="Test Flow">Test Flow</button>
+        <button class="builder-toolbar__hideable slds-button slds-button_neutral" onclick={handleOpenTestFlow} title={testFlowButtonLabel} aria-label={testFlowButtonLabel}>{testFlowButtonLabel}</button>
       </template>
       <template if:true={showSaveAndRunActions}>
-        <template if:true={showSaveAsNewOption}>
-          <div class="builder-toolbar__hideable slds-dropdown-trigger slds-dropdown-trigger_click" aria-expanded={saveAsNewDropdownOpen}>
-            <button class="slds-button slds-button_neutral" title="Save as New Scenario" aria-label="Save as New Scenario" aria-haspopup="true" onclick={handleSaveAsNewDropdownToggle}>Save as New Scenario</button>
-            <div class={saveAsNewDropdownClass} role="menu">
-              <ul class="slds-dropdown__list" role="group">
-                <li class="slds-dropdown__item" role="menuitem">
-                  <a href="#" class="slds-dropdown__item-action" onclick={handleSaveAsNewScenario} role="menuitem" tabindex="-1">Save as New Scenario</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </template>
-        <button class="builder-toolbar__hideable slds-button slds-button_neutral" onclick={handleSaveTestScenario} title="Save Test Scenario" aria-label="Save Test Scenario" disabled={isSaveTestScenarioDisabled}>Save Test Scenario</button>
-        <div class="builder-toolbar__hideable slds-button-group" role="group" aria-label="Run test">
-          <button class={runButtonClass} onclick={handleRun} title="Run" aria-label="Run" disabled={isRunning}>Run</button>
-          <div class={runDropdownTriggerClass} aria-expanded={runDropdownOpen}>
-            <button class="slds-button slds-button_icon slds-button_icon-border-filled" onclick={handleRunDropdownToggle} title="Run options" aria-label="Run options" aria-haspopup="true">
-              <svg class="slds-button__icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 520"><use xlink:href="/public/slds/icons/utility-sprite/svg/symbols.svg#down"></use></svg>
-              <span class="slds-assistive-text">Run options</span>
-            </button>
-            <div class={runDropdownClass} role="menu">
-              <ul class="slds-dropdown__list" role="group">
-                <li class="slds-dropdown__item" role="menuitem">
-                  <a href="#" class="slds-dropdown__item-action" onclick={handleStartNewTest} role="menuitem" tabindex="-1">Start New Test</a>
-                </li>
-              </ul>
-            </div>
-          </div>
+        <div class="builder-toolbar__hideable">
+          <lightning-button-group>
+            <lightning-button label="Save Test Scenario" onclick={handleSaveTestScenario} disabled={isSaveTestScenarioDisabled} title="Save Test Scenario"></lightning-button>
+            <template if:true={showSaveAsNewOption}>
+              <lightning-button-menu alternative-text="Save Test Scenario options" variant="border-filled" menu-alignment="right" onselect={handleSaveAsNewMenuSelect}>
+                <lightning-menu-item label="Save as New Scenario" value="saveAsNew"></lightning-menu-item>
+              </lightning-button-menu>
+            </template>
+          </lightning-button-group>
         </div>
+        <button class={runButtonFullClass} onclick={handleRun} title="Run" aria-label="Run" disabled={isRunning}>Run</button>
       </template>
     </div>
   </div>

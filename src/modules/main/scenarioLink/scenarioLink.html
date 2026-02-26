@@ -1,0 +1,8 @@
+<template>
+  <template if:true={isPlaceholder}>
+    <span class="slds-truncate" title={linkLabel}>{linkLabel}</span>
+  </template>
+  <template if:false={isPlaceholder}>
+    <a href="#" class="slds-truncate outputLookupLink" title={linkLabel} data-scenario-id={recordId} data-mode={mode} onclick={handleClick}>{linkLabel}</a>
+  </template>
+</template>

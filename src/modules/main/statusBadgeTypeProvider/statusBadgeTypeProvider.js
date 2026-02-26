@@ -8,7 +8,7 @@ export default class StatusBadgeTypeProvider extends LightningElement {
       statusBadge: {
         template: statusBadgeCellTemplate,
         standardCellLayout: true,
-        typeAttributes: ['statusClass']
+        typeAttributes: ['statusClass', 'iconName', 'variant', 'iconVariant']
       }
     };
   }

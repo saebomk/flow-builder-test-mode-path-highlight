@@ -6,3 +6,7 @@ site
 .DS_Store
 
 .env
+
+# Figma plugin
+figma-plugin/node_modules
+figma-plugin/dist

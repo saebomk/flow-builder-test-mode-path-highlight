@@ -15,6 +15,8 @@ export default class FlowBuilderToolbar extends LightningElement {
   _isErrorsSelected = false;
   _isTestScenariosPanelOpen = false;
   _showTestFlowButton = false;
+  _testFlowButtonLabel = 'New Test';
+  _hasLastTestSetup = false;
   _showSaveAndRunActions = false;
   _isSaveTestScenarioDisabled = false;
   _showSaveAsNewOption = false;
@@ -35,6 +37,10 @@ export default class FlowBuilderToolbar extends LightningElement {
   set isTestScenariosPanelOpen(v) { this._isTestScenariosPanelOpen = !!v; }
   @api get showTestFlowButton() { return this._showTestFlowButton; }
   set showTestFlowButton(v) { this._showTestFlowButton = !!v; }
+  @api get testFlowButtonLabel() { return this._testFlowButtonLabel || 'New Test'; }
+  set testFlowButtonLabel(v) { this._testFlowButtonLabel = (v != null && v !== '') ? String(v) : 'New Test'; }
+  @api get hasLastTestSetup() { return this._hasLastTestSetup; }
+  set hasLastTestSetup(v) { this._hasLastTestSetup = !!v; }
   @api get showSaveAndRunActions() { return this._showSaveAndRunActions; }
   set showSaveAndRunActions(v) { this._showSaveAndRunActions = !!v; }
   @api get isSaveTestScenarioDisabled() { return this._isSaveTestScenarioDisabled; }
@@ -45,9 +51,6 @@ export default class FlowBuilderToolbar extends LightningElement {
   set hasRun(v) { this._hasRun = !!v; }
   @api get isRunning() { return this._isRunning; }
   set isRunning(v) { this._isRunning = !!v; }
-
-  runDropdownOpen = false;
-  saveAsNewDropdownOpen = false;
 
   _resizeObserver = null;
   _toolbarEl = null;
@@ -138,22 +141,14 @@ export default class FlowBuilderToolbar extends LightningElement {
     return `slds-button slds-button_icon ${this.isTestScenariosPanelOpen ? 'slds-button_icon-border-filled' : 'slds-button_icon-border'}`;
   }
 
-  get runDropdownTriggerClass() {
-    return `slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last ${this.runDropdownOpen ? 'slds-is-open' : ''}`;
-  }
-
-  get runDropdownClass() {
-    return `slds-dropdown slds-dropdown_right slds-dropdown_length-5`;
-  }
-
   /** Run button is brand before first run, neutral after run */
   get runButtonClass() {
-    const base = 'slds-button slds-button_first';
+    const base = 'slds-button';
     return this.hasRun ? `${base} slds-button_neutral` : `${base} slds-button_brand`;
   }
 
-  get saveAsNewDropdownClass() {
-    return `slds-dropdown slds-dropdown_left slds-dropdown_length-5 ${this.saveAsNewDropdownOpen ? 'slds-is-open' : ''}`;
+  get runButtonFullClass() {
+    return `builder-toolbar__hideable ${this.runButtonClass}`;
   }
 
   handleModeSwitch(event) {
@@ -180,37 +175,23 @@ export default class FlowBuilderToolbar extends LightningElement {
   }
 
   handleOpenTestFlow(event) {
-    event.preventDefault();
-    this.dispatchEvent(new CustomEvent('opentestflow', { bubbles: true, composed: true }));
+    if (event) event.preventDefault();
+    this.dispatchEvent(new CustomEvent('opentestflow', { bubbles: true, composed: true, detail: { backToLast: this._hasLastTestSetup } }));
   }
 
   handleSaveTestScenario(event) {
-    event.preventDefault();
+    if (event) event.preventDefault();
     this.dispatchEvent(new CustomEvent('savetestscenario', { bubbles: true, composed: true }));
   }
 
-  handleSaveAsNewDropdownToggle() {
-    this.saveAsNewDropdownOpen = !this.saveAsNewDropdownOpen;
-  }
-
-  handleSaveAsNewScenario(event) {
-    if (event) event.preventDefault();
-    this.saveAsNewDropdownOpen = false;
-    this.dispatchEvent(new CustomEvent('saveasnewscenario', { bubbles: true, composed: true }));
+  handleSaveAsNewMenuSelect(event) {
+    if (event?.detail?.value === 'saveAsNew') {
+      this.dispatchEvent(new CustomEvent('saveasnewscenario', { bubbles: true, composed: true }));
+    }
   }
 
   handleRun(event) {
     if (event) event.preventDefault();
     this.dispatchEvent(new CustomEvent('run', { bubbles: true, composed: true }));
-  }
-
-  handleRunDropdownToggle() {
-    this.runDropdownOpen = !this.runDropdownOpen;
-  }
-
-  handleStartNewTest(event) {
-    if (event) event.preventDefault();
-    this.runDropdownOpen = false;
-    this.dispatchEvent(new CustomEvent('startnewtest', { bubbles: true, composed: true }));
   }
 }

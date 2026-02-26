@@ -1,6 +1,7 @@
 <template>
-  <div class={panelClasses} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={panelHidden} onwheel={handleWheel}>
+  <div class={panelClasses} style={panelStyle} role="dialog" aria-labelledby="element-panel-header-title" aria-hidden={panelHidden} onwheel={handleWheel}>
     <template if:true={element}>
+      <div class="element-details-panel__resize-handle" role="separator" aria-label="Resize panel" onmousedown={handleResizeMouseDown} title="Drag to resize"></div>
       <div class="slds-panel__header slds-panel__header_custom">
         <div class="slds-media slds-media_center slds-has-flexi-truncate">
           <div class="slds-media__figure">
@@ -15,8 +16,17 @@
           </div>
         </div>
         <div class="slds-panel__header-actions">
-          <button 
-            class="slds-button slds-button_icon slds-button_icon-small slds-panel__close" 
+          <button
+            type="button"
+            class="slds-button slds-button_icon slds-button_icon-small"
+            title={expandCollapseTitle}
+            aria-label={expandCollapseTitle}
+            onclick={handleExpandCollapseClick}>
+            <lightning-icon icon-name={expandCollapseIconName} size="x-small" alternative-text={expandCollapseTitle}></lightning-icon>
+            <span class="slds-assistive-text">{expandCollapseTitle}</span>
+          </button>
+          <button
+            class="slds-button slds-button_icon slds-button_icon-small slds-panel__close"
             title="Close Panel"
             aria-label="Close Panel"
             onclick={handleClose}>
